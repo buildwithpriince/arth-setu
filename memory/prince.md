@@ -46,3 +46,11 @@
 - **Tested:** 58 tests pass. The result equals the agreed sample exactly, and bad input returns 400.
 - **Affects others:** Use `import { buildPlan, planInput, planFields } from '@/lib/finance'`. Check input with `planInput` first. Apurva can add report fields with `planInput.safeExtend({ ... })`. Jeet can check one change with `planFields.margin`.
 - **Not done:** Error messages are in English only.
+
+## 16 Dec, 8:40 pm: Scheme tables
+- **What:** A SQL file that adds `scheme_configs` and `alternative_scheme_configs` to Supabase.
+- **Why this way:** The tables only show scheme details. Calculations stay in code, where tests protect them.
+- **Files:** supabase/scheme_tables.sql, lib/finance/scheme-table.test.js
+- **Tested:** 60 tests pass. A test fails if the two given schemes differ between the SQL file and the code.
+- **Affects others:** Jeet must check the Mudra and PMEGP rows and fill in `checked_on`. Also keep them the same as `lib/schemes/rules.js`.
+- **Not done:** Not run on Supabase yet. No route reads these tables yet. No test covers the Mudra and PMEGP rows.
