@@ -1,49 +1,63 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --ink: #3a1140;
+  --page: #ffffff;
+  --sky: #ffb3c7;
+  --roof: #e56a8c;
+  --kite-yellow: #ffe14d;
+  --kite-purple: #7b2cbf;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+  /* Always shown with a word and an icon, never colour alone. */
+  --good: #2e6b3e;
+  --tight: #8a5a00;
+  --bad: #a3211b;
 
-html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --tap-size: 48px;
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--page);
+  /* The phone's own letters. It already has English, Hindi and Gujarati, so nothing is downloaded. */
+  font-family: system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: var(--tap-size);
+  cursor: pointer;
 }
 
 a {
   color: inherit;
-  text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+:focus-visible {
+  outline: 3px solid var(--kite-purple);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 }

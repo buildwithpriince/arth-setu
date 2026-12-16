@@ -13,7 +13,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 ## Project
-UdyamKhata helps a first-time rural entrepreneur answer: "Will this business work in my village?", "What loan can I get?" and "How much must I sell to repay it?"
+ArthSetu helps a first-time rural entrepreneur answer: "Will this business work in my village?", "What loan can I get?" and "How much must I sell to repay it?"
 
 **Main rule: code calculates, AI explains.** The AI never produces a result. Results come from our code, and each one carries its source. The chatbot may *read* a number the user typed, but our code checks it and does the calculation.
 

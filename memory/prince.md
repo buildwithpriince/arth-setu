@@ -46,3 +46,27 @@
 - **Tested:** 58 tests pass. The result equals the agreed sample exactly, and bad input returns 400.
 - **Affects others:** Use `import { buildPlan, planInput, planFields } from '@/lib/finance'`. Check input with `planInput` first. Apurva can add report fields with `planInput.safeExtend({ ... })`. Jeet can check one change with `planFields.margin`.
 - **Not done:** Error messages are in English only.
+
+## 16 Dec, 8:40 pm: Scheme tables
+- **What:** A SQL file that adds `scheme_configs` and `alternative_scheme_configs` to Supabase.
+- **Why this way:** The tables only show scheme details. Calculations stay in code, where tests protect them.
+- **Files:** supabase/scheme_tables.sql, lib/finance/scheme-table.test.js
+- **Tested:** 60 tests pass. A test fails if the two given schemes differ between the SQL file and the code.
+- **Affects others:** Jeet must check the Mudra and PMEGP rows and fill in `checked_on`. Also keep them the same as `lib/schemes/rules.js`.
+- **Not done:** Not run on Supabase yet. No route reads these tables yet. No test covers the Mudra and PMEGP rows.
+
+## 16 Dec, 9:36 pm: ArthSetu name, language switch and colours
+- **What:** The app is now called ArthSetu. `useLanguage()` gives text in the chosen language and remembers the choice. New colours for the kite design.
+- **Why this way:** No downloaded fonts, because most users have low-cost phones. The Hindi and Gujarati fonts were 257 KB and 159 KB, and phones already have those letters.
+- **Files:** components/language/, app/layout.js, app/globals.css, messages/en/screens.json, docs/prd/screens.md, and the name in README.md, AGENTS.md, package.json and docs/
+- **Tested:** 64 tests pass. In a browser at 360px, the switch works and the choice stays after a reload.
+- **Affects others:** Jeet can use `const { t } = useLanguage('chat')` from `@/components/language/useLanguage`. Apurva can translate `messages/en/screens.json`; missing lines show in English.
+- **Not done:** No cover page yet. Not tested on a real phone. The scheme tables from the last entry are now live in Supabase, and their values match the file.
+
+## 16 Dec, 9:40 pm: Kite cover
+- **What:** The cover page. Three loan sizes change the kite, and one that is too big lifts the person off the roof. Also a header with a language list, and an empty `/start` page.
+- **Why this way:** Only `transform` moves, and only after a tap, so it stays smooth on low-cost phones. The three results come from `buildPlan()`, not from typed text.
+- **Files:** app/page.js, app/start/page.js, components/cover/, components/Header.jsx, components/StatusLabel.jsx, components/formatRupees.js, messages/en/screens.json
+- **Tested:** 65 tests pass. It fits 360x640 and works at 320px wide. With a laptop processor slowed 6 times, every frame took under 34 ms. The first visit downloads about 154 KB.
+- **Affects others:** `t()` can fill blanks: `t('cover_example', { sales: '₹500' })`. Apurva must keep `{sales}` in the translations. Jeet can use `formatRupees()` and `<StatusLabel />`.
+- **Not done:** Hindi and Gujarati text is missing, so those buttons show English. Not tested on a real phone. "See an example" is hidden until Jeet's page is merged.

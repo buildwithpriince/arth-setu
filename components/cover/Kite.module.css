@@ -1,0 +1,96 @@
+.scene {
+  position: relative;
+  width: 320px;
+  height: 210px;
+  align-self: center;
+  overflow: hidden;
+}
+
+.roof,
+.farRoof {
+  position: absolute;
+  bottom: 0;
+  background: var(--roof);
+  border-top: 6px solid var(--ink);
+}
+
+.roof {
+  left: 0;
+  width: 110px;
+  height: 32px;
+}
+
+.farRoof {
+  right: 0;
+  width: 84px;
+  height: 18px;
+  border-top: 0;
+}
+
+/* Only transform changes. The phone's graphics chip can do that without redrawing the page. */
+.kite,
+.person,
+.string {
+  position: absolute;
+  transition: transform 0.4s ease-out;
+  will-change: transform;
+}
+
+.kite {
+  left: -55px;
+  top: -68px;
+  width: 110px;
+  height: 156px;
+  transform-origin: 55px 68px;
+}
+
+.person {
+  left: -20px;
+  top: -72px;
+  width: 50px;
+  height: 74px;
+  transform-origin: 20px 72px;
+}
+
+/* 100px long, so scaleX(1.5) makes it 150px. It starts at the hand. */
+.string {
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: 0 0;
+}
+
+/* A small kite: easy to hold. */
+.comfortable .kite {
+  transform: translate(230px, 70px) rotate(8deg) scale(0.45);
+}
+.comfortable .person {
+  transform: translate(58px, 178px);
+}
+.comfortable .string {
+  transform: translate(82px, 122px) rotate(-19.4deg) scaleX(1.57);
+}
+
+/* A bigger kite: it starts to pull. */
+.tight .kite {
+  transform: translate(216px, 76px) rotate(4deg) scale(0.75);
+}
+.tight .person {
+  transform: translate(70px, 178px) rotate(10deg);
+}
+.tight .string {
+  transform: translate(103px, 127px) rotate(-24.3deg) scaleX(1.24);
+}
+
+/* Too big: it lifts the person off the roof. */
+.not_affordable .kite {
+  transform: translate(240px, 74px) rotate(-10deg) scale(1.15);
+}
+.not_affordable .person {
+  transform: translate(112px, 148px) rotate(28deg);
+}
+.not_affordable .string {
+  transform: translate(159px, 110px) rotate(-24deg) scaleX(0.89);
+}

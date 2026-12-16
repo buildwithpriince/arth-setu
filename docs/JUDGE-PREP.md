@@ -3,7 +3,7 @@
 Don't memorise these. Understand them, then say them in your own words.
 
 ## 30-second pitch
-"With ₹1 lakh of savings, you can apply for a ₹9 lakh loan. Nobody tells you that a shop keeping ₹20 from every ₹100, with ₹12,000 of monthly costs, must then sell about ₹5,200 every day to repay it. UdyamKhata does, in Gujarati, Hindi or English. Our code does every calculation, AI only explains it, and every number shows its source."
+"With ₹1 lakh of savings, you can apply for a ₹9 lakh loan. Nobody tells you that a shop keeping ₹20 from every ₹100, with ₹12,000 of monthly costs, must then sell about ₹5,200 every day to repay it. ArthSetu does, in Gujarati, Hindi or English. Our code does every calculation, AI only explains it, and every number shows its source."
 
 ## Why this technology?
 | Choice | Why | Why not the alternative | When we'd change |

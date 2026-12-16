@@ -1,0 +1,67 @@
+.cover {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 100vh;
+  /* On a wide screen, the content stays 440px wide and the sky fills the rest. */
+  padding: 10px max(20px, calc(50% - 220px)) 16px;
+  background: var(--sky);
+}
+
+.name {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.language,
+.loan {
+  padding: 4px 2px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: transparent;
+  line-height: 1.2;
+}
+
+.loan {
+  background: #fff;
+}
+
+.language[aria-pressed='true'],
+.loan[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.question {
+  font-size: 27px;
+  line-height: 1.2;
+}
+
+.note {
+  line-height: 1.35;
+}
+
+.start {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  margin-top: auto;
+  border-radius: 10px;
+  background: var(--kite-yellow);
+  font-size: 21px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (min-width: 600px) {
+  .start {
+    margin-top: 12px;
+  }
+}
