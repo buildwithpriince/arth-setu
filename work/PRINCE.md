@@ -19,7 +19,7 @@
   **Done when:** all eight cases pass completely and every table ends at 0.
 
 ### Thursday
-- [ ] **4. Sales calculator.** `money.md`, Part C.
+- [x] **4. Sales calculator.** `money.md`, Part C.
   **Done when:** the three examples in the table match.
 - [ ] **5. Cover and language switch.** `docs/prd/screens.md`.
   **Done when:** it works at 360px wide in three languages.

@@ -38,3 +38,11 @@
 - **Tested:** 38 tests pass. The three examples in `money.md` and the sales numbers in the sample match.
 - **Affects others:** Nothing to use yet. `buildPlan()` comes next.
 - **Not done:** Doesn't handle seasonal sales. `/api/finance/plan` still returns the sample.
+
+## 16 Dec, 8:19 pm: buildPlan() and the real finance route
+- **What:** `buildPlan(input)` returns the full plan. `POST /api/finance/plan` now checks the input and returns real results, not the sample.
+- **Why this way:** The input limits are in one place, so the route, the report and the chatbot all follow the same rules.
+- **Files:** lib/finance/plan.js, lib/finance/input.js, lib/finance/index.js, lib/finance/build-plan.test.js, app/api/finance/plan/route.js
+- **Tested:** 58 tests pass. The result equals the agreed sample exactly, and bad input returns 400.
+- **Affects others:** Use `import { buildPlan, planInput, planFields } from '@/lib/finance'`. Check input with `planInput` first. Apurva can add report fields with `planInput.safeExtend({ ... })`. Jeet can check one change with `planFields.margin`.
+- **Not done:** Error messages are in English only.
