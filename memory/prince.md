@@ -62,3 +62,11 @@
 - **Tested:** 64 tests pass. In a browser at 360px, the switch works and the choice stays after a reload.
 - **Affects others:** Jeet can use `const { t } = useLanguage('chat')` from `@/components/language/useLanguage`. Apurva can translate `messages/en/screens.json`; missing lines show in English.
 - **Not done:** No cover page yet. Not tested on a real phone. The scheme tables from the last entry are now live in Supabase, and their values match the file.
+
+## 16 Dec, 9:40 pm: Kite cover
+- **What:** The cover page. Three loan sizes change the kite, and one that is too big lifts the person off the roof. Also a header with a language list, and an empty `/start` page.
+- **Why this way:** Only `transform` moves, and only after a tap, so it stays smooth on low-cost phones. The three results come from `buildPlan()`, not from typed text.
+- **Files:** app/page.js, app/start/page.js, components/cover/, components/Header.jsx, components/StatusLabel.jsx, components/formatRupees.js, messages/en/screens.json
+- **Tested:** 65 tests pass. It fits 360x640 and works at 320px wide. With a laptop processor slowed 6 times, every frame took under 34 ms. The first visit downloads about 154 KB.
+- **Affects others:** `t()` can fill blanks: `t('cover_example', { sales: '₹500' })`. Apurva must keep `{sales}` in the translations. Jeet can use `formatRupees()` and `<StatusLabel />`.
+- **Not done:** Hindi and Gujarati text is missing, so those buttons show English. Not tested on a real phone. "See an example" is hidden until Jeet's page is merged.

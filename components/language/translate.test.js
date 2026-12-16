@@ -20,6 +20,11 @@ it('shows the key when no language has the line', () => {
   expect(translate(messages, 'gu', 'unknown_line')).toBe('unknown_line');
 });
 
+it('fills the blanks, and leaves unknown ones visible', () => {
+  const lines = { en: { sells: 'Sells {sales} in {place}' } };
+  expect(translate(lines, 'en', 'sells', { sales: '₹500' })).toBe('Sells ₹500 in {place}');
+});
+
 it('accepts only our three languages', () => {
   expect(isLanguage('gu')).toBe(true);
   expect(isLanguage('fr')).toBe(false);

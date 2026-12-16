@@ -1,0 +1,25 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 20px;
+  background: var(--sky);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  font-size: 22px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.language {
+  min-height: var(--tap-size);
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}

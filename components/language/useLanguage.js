@@ -56,6 +56,6 @@ export function useLanguage(file) {
     document.documentElement.lang = language;
   }, [language]);
 
-  const t = (key) => translate(MESSAGES[file], language, key);
+  const t = (key, values) => translate(MESSAGES[file], language, key, values);
   return { language, setLanguage, t };
 }

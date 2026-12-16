@@ -1,11 +1,13 @@
 {
   "app_name": "ArthSetu",
   "cover_question": "How big a loan can you hold?",
-  "example_label": "Example",
+  "cover_example": "Example: a clothes business that sells {sales} a month.",
   "status_comfortable": "You can repay this",
   "status_tight": "Possible, but tight",
   "status_not_affordable": "This loan is too big for now",
   "start": "Check my business",
   "see_example": "See an example",
-  "choose_language": "Choose your language"
+  "choose_language": "Choose your language",
+  "choose_loan": "Choose a loan amount",
+  "start_coming": "The questions will be here soon."
 }
