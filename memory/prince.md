@@ -9,3 +9,24 @@
 - **Tested:** Lint and build pass. All eight routes return 200 and match their samples. `getDb()` gives a clear error when keys are missing.
 - **Affects others:** Replace the sample in your own `route.js`. For the database, use `import { getDb } from '@/lib/db'`.
 - **Not done:** Not tested with a real Supabase project. No live link yet. Routes don't check input. `npm test` fails until the first test file is added.
+
+## 16 Dec, 7:55 pm: Base is live
+- **What:** The base is merged and running at https://arth-setu-beta.vercel.app.
+- **Tested:** All eight live routes match their samples. `getDb()` can read all five Supabase tables from Prince's computer. A fresh clone installs and builds without keys.
+- **Not done:** The tables are empty until Shivam loads them. The Supabase keys on Vercel are not tested, because no route uses the database yet.
+
+## 16 Dec, 7:55 pm: Loan and scheme
+- **What:** Works out the project cost, scheme, loan, own money, extra cash and unused savings.
+- **Why this way:** Scheme rules are a list, so a new scheme is one new entry. 90% uses whole numbers, because 0.9 is not exact in JavaScript.
+- **Files:** lib/finance/schemes.js, lib/finance/plan.js, lib/finance/plan.test.js
+- **Tested:** 13 tests pass, including the loan parts of all eight agreed cases.
+- **Affects others:** Nothing to use yet. `buildSchedule()` for Jeet comes next.
+- **Not done:** No payments or interest yet. Savings limits are not checked here; the API route will do that.
+
+## 16 Dec, 8:05 pm: Payment table
+- **What:** `buildSchedule()` gives the payment every 3 months, the total paid and the table for every quarter.
+- **Why this way:** Every amount is rounded to whole rupees, and the last payment clears the few rupees left over, so the balance ends at 0.
+- **Files:** lib/finance/schedule.js, lib/finance/index.js, lib/finance/schedule.test.js, vitest.config.mjs
+- **Tested:** 26 tests pass. All eight agreed cases and every row of the sample table match.
+- **Affects others:** Jeet can use `import { buildSchedule } from '@/lib/finance'`. **Pass `rate: 1200` for 12%, not `12`.** Everyone's tests can now use `@/` and load files that start with `server-only`.
+- **Not done:** `buildPlan()` is not ready. `/api/finance/plan` still returns the sample.

@@ -11,11 +11,11 @@
 
 ## Tasks
 ### Wednesday
-- [ ] **1. Base** (by 8:30 pm). `docs/prd/money.md`, Part A. Do the website steps (Supabase, GitHub, Vercel) yourself.
+- [x] **1. Base** (by 8:30 pm). `docs/prd/money.md`, Part A. Do the website steps (Supabase, GitHub, Vercel) yourself.
   **Done when:** the live link opens, every API returns its sample JSON, and the other three can clone and run it.
-- [ ] **2. Loan and scheme.** `money.md`, Part B, steps 1 to 4.
+- [x] **2. Loan and scheme.** `money.md`, Part B, steps 1 to 4.
   **Done when:** scheme, loan and own money match all cases in `contracts/finance-test-cases.json`.
-- [ ] **3. Payment table.** `money.md`, Part B, steps 5 to 8. **Jeet is waiting for `buildSchedule()`.**
+- [x] **3. Payment table.** `money.md`, Part B, steps 5 to 8. **Jeet is waiting for `buildSchedule()`.**
   **Done when:** all eight cases pass completely and every table ends at 0.
 
 ### Thursday
