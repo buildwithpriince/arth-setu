@@ -53,5 +53,8 @@
   "ready_term_interest_time": "At first, you pay only the interest on your loan.",
   "ready_term_regular_payment": "You pay this amount once every three months.",
   "ready_term_stock": "You use this money to buy stock and pay daily costs.",
-  "ready_term_own_money": "You put in this money from your own savings."
+  "ready_term_own_money": "You put in this money from your own savings.",
+  "what_if_ask_again": "Enter the new amount again.",
+  "what_if_need_profit": "Enter what you keep from every ₹100 sold.",
+  "what_if_need_costs": "Enter your costs every month."
 }
