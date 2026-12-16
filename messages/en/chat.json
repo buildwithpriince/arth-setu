@@ -49,5 +49,11 @@
   "ready_shops_map_zero": "The map found none within {radius} km. It can miss similar shops.",
   "ready_shops_map": "The map shows {count} within {radius} km. It can miss similar shops.",
   "ready_shops_counted": "You counted {count} similar shops.",
-  "ready_next_steps": "Check if you can sell {daily} a day. Check the estimate with your bank or agency."
+  "ready_next_steps": "Check if you can sell {daily} a day. Check the estimate with your bank or agency.",
+  "ready_term_sales": "You sell this much to pay back the loan.",
+  "ready_term_yearly_interest": "You use this rate to work out interest for one year.",
+  "ready_term_interest_time": "At first, you pay only the interest on your loan.",
+  "ready_term_regular_payment": "You pay this amount once every three months.",
+  "ready_term_stock": "You use this money to buy stock and pay daily costs.",
+  "ready_term_own_money": "You put in this money from your own savings."
 }
