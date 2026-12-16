@@ -102,3 +102,11 @@
 - **Tested:** Not tested. Only checked that the font has the rupee sign.
 - **Affects others:** Use `var(--font-main)` if you need to name the font. Most parts get it without any change.
 - **Not done:** Not looked at on a laptop or phone yet.
+
+## 16 Dec, 11:19 pm: Questions page
+- **What:** `/start` asks five questions: village, business, savings, similar shops and sales. The loan and daily sales update while typing. The last step shows a short result. "Use my location" finds the nearest village.
+- **Why this way:** All answers sit in one `useState`, so going back loses nothing. The village list comes with the page, so search works at once on a slow connection. The location is compared on the phone and never sent.
+- **Files:** app/start/page.js, components/start/, components/home/villages.js, components/home/Home.jsx, lib/finance/schemes.js, lib/finance/input.js, messages/en/screens.json
+- **Tested:** 80 tests pass, 15 of them new. Lint is clean and the app builds. The page is about 28 KB when compressed.
+- **Affects others:** Shivam, the screen does not call `/api/villages`. It will call `/api/shops` when real shops are ready. Apurva, there are new lines in screens.json.
+- **Not done:** Not opened in a browser or on a phone. Answers are lost if the page is refreshed. No speaking yet.

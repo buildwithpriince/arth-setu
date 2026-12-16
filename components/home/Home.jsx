@@ -19,7 +19,7 @@ const FEATURES = [
   { id: 'roadmap', icon: 'road', link: '#loan' },
   { id: 'schemes', icon: 'cmp', link: '#schemes' },
   { id: 'area', icon: 'pin', link: '#area' },
-  { id: 'sales', icon: 'day' },
+  { id: 'sales', icon: 'day', link: '/start' },
   { id: 'advice', icon: 'tip' },
   { id: 'ask', icon: 'ask' },
   { id: 'speak', icon: 'mic' },

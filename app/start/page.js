@@ -1,15 +1,8 @@
-'use client';
+import { readVillages } from '@/components/home/villages';
+import Questions from '@/components/start/Questions';
 
-import Header from '@/components/Header';
-import { useLanguage } from '@/components/language/useLanguage';
-
-// A placeholder. The questions replace it in Task 6.
-export default function Start() {
-  const { t } = useLanguage('screens');
-  return (
-    <>
-      <Header />
-      <main style={{ padding: 20 }}>{t('start_coming')}</main>
-    </>
-  );
+// The village list is read while building and sent with the page.
+// Searching then works at once, even on a slow connection.
+export default function Page() {
+  return <Questions villages={readVillages()} />;
 }
