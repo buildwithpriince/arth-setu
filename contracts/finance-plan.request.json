@@ -1,0 +1,8 @@
+{
+  "margin": 100000,
+  "category": "textiles",
+  "profit_per_100": 20,
+  "monthly_fixed_cost": 12000,
+  "expected_monthly_sales": 140000,
+  "interest_only_mode": "pay"
+}

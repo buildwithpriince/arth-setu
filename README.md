@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UdyamKhata
 
-## Getting Started
+A business adviser and loan planner for first-time rural entrepreneurs, in English, Hindi and Gujarati.
 
-First, run the development server:
+**Code calculates. AI explains. Every number shows its source.**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Start here
+1. **Your own file in `work/`:** your tasks in order, ready to give to your AI
+2. `docs/PLAN.md`: roles, 3-day schedule, Git steps
+3. `docs/PRD.md`: what we are building
+4. `docs/CONTRACTS.md`: data shapes
+5. `docs/prd/`: full details of each part
+6. `docs/WORDS.md`: the simple words we use
+7. `docs/JUDGE-PREP.md`: questions to practise
+8. `memory/`: what each person has built so far
+
+`AGENTS.md` holds the rules for AI coding tools.
+
+## How it fits together
+```
+Browser → Next.js server → lib/finance    loan, sales calculator
+                         → lib/schemes    given schemes, Mudra, PMEGP
+                         → lib/location   Redis → Overpass → Supabase copy
+                         → lib/advice     Gemini → checks → ready-made backup
+                         → lib/chat       question → Gemini → our calculation → checked reply
+                         → Supabase       villages, shops, rates, prices, reports
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it
+*These commands work once Prince has merged the base.*
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+npm install
+copy .env.example .env.local      # Windows; use cp on Mac or Linux, then fill it in
+npm run dev
+```
+Open http://localhost:3000. Run the tests with `npm test`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Data credits
+- Village coordinates: [indian_village_boundaries by gggodhwani](https://github.com/gggodhwani/indian_village_boundaries), CC0
+- Village codes and names: [DataMeet](https://github.com/datameet/indian_village_boundaries), Open Database License (ODbL). `data/villages_vadodara.csv` is derived from it and shared under the same licence
+- People nearby: [WorldPop](https://www.worldpop.org) R2025A, University of Southampton, CC BY 4.0, DOI 10.5258/SOTON/WP00840
+- Shops: © OpenStreetMap contributors, ODbL
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Limits
+Results are estimates for planning, not a loan approval. The app covers Vadodara district as drawn in 2011. People counts are modelled estimates, and shop data is incomplete.

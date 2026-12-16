@@ -1,0 +1,8 @@
+{
+  "project_cost": 1000000,
+  "margin": 100000,
+  "category": "textiles",
+  "activity": "make",
+  "special_group": false,
+  "bank_rate_percent": 12
+}

@@ -1,0 +1,13 @@
+{
+  "language": "en",
+  "village_code": "519894",
+  "category": "textiles",
+  "activity": "make",
+  "radius_km": 10,
+  "shops_user_count": null,
+  "margin": 100000,
+  "profit_per_100": 20,
+  "monthly_fixed_cost": 12000,
+  "expected_monthly_sales": 140000,
+  "interest_only_mode": "pay"
+}

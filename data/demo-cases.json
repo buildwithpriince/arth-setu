@@ -1,0 +1,56 @@
+[
+  {
+    "id": "dairy-savita",
+    "name": "Savita",
+    "is_example": true,
+    "expected_result": "comfortable",
+    "inputs": {
+      "village_code": "519894",
+      "category": "dairy",
+      "activity": "make",
+      "radius_km": 10,
+      "shops_user_count": 8,
+      "margin": 50000,
+      "profit_per_100": 30,
+      "monthly_fixed_cost": 8000,
+      "expected_monthly_sales": 70000,
+      "interest_only_mode": "pay"
+    }
+  },
+  {
+    "id": "shop-ramesh",
+    "name": "Ramesh",
+    "is_example": true,
+    "expected_result": "tight",
+    "inputs": {
+      "village_code": "519883",
+      "category": "retail",
+      "activity": "sell",
+      "radius_km": 10,
+      "shops_user_count": null,
+      "margin": 12000,
+      "profit_per_100": 12,
+      "monthly_fixed_cost": 4000,
+      "expected_monthly_sales": 68000,
+      "interest_only_mode": "pay"
+    }
+  },
+  {
+    "id": "tailor-farida",
+    "name": "Farida",
+    "is_example": true,
+    "expected_result": "not_affordable",
+    "inputs": {
+      "village_code": "520023",
+      "category": "textiles",
+      "activity": "make",
+      "radius_km": 10,
+      "shops_user_count": 5,
+      "margin": 150000,
+      "profit_per_100": 35,
+      "monthly_fixed_cost": 25000,
+      "expected_monthly_sales": 110000,
+      "interest_only_mode": "pay"
+    }
+  }
+]

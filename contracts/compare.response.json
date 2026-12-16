@@ -1,0 +1,64 @@
+{
+  "rules_checked_on": "2026-12-16",
+  "options": [
+    {
+      "id": "nsfdc",
+      "name": "Term Loan Scheme",
+      "fit": "check",
+      "reasons": [
+        "SC_FAMILIES_ONLY"
+      ],
+      "own_money": 100000,
+      "extra_cash_needed": 0,
+      "government_help": 0,
+      "loan_amount": 900000,
+      "annual_rate_percent": 8,
+      "rate_type": "fixed_by_scheme",
+      "total_quarters": 28,
+      "interest_only_quarters": 2,
+      "quarterly_instalment": 44729,
+      "total_repayment": 1198965,
+      "total_paid_by_user": 1298965
+    },
+    {
+      "id": "mudra",
+      "name": "PM Mudra Loan",
+      "fit": "check",
+      "reasons": [
+        "BANK_DECIDES"
+      ],
+      "own_money": 200000,
+      "extra_cash_needed": 100000,
+      "government_help": 0,
+      "loan_amount": 800000,
+      "annual_rate_percent": 12,
+      "rate_type": "example",
+      "total_quarters": 28,
+      "interest_only_quarters": 4,
+      "quarterly_instalment": 47238,
+      "total_repayment": 1229710,
+      "total_paid_by_user": 1429710
+    },
+    {
+      "id": "pmegp",
+      "name": "PMEGP",
+      "fit": "check",
+      "reasons": [
+        "PMEGP_NEW_UNITS_ONLY",
+        "PMEGP_HELP_LOCKED_3_YEARS",
+        "PMEGP_STATUS_CHECK"
+      ],
+      "own_money": 100000,
+      "extra_cash_needed": 0,
+      "government_help": 250000,
+      "loan_amount": 650000,
+      "annual_rate_percent": 12,
+      "rate_type": "example",
+      "total_quarters": 28,
+      "interest_only_quarters": 2,
+      "quarterly_instalment": 36360,
+      "total_repayment": 984359,
+      "total_paid_by_user": 1084359
+    }
+  ]
+}

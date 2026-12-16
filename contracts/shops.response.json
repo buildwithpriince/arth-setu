@@ -1,0 +1,23 @@
+{
+  "_note": "SAMPLE: people, shops and prices are placeholders. Never show them as real.",
+  "village_code": "519894",
+  "category": "textiles",
+  "radius_km": 10,
+  "count": 2,
+  "source": "live_map",
+  "fetched_at": "2026-12-16T12:00:00Z",
+  "shops": [
+    {
+      "name": "Sample Tailor",
+      "distance_km": 1.2,
+      "lat": 22.14,
+      "lon": 73.19
+    },
+    {
+      "name": null,
+      "distance_km": 4.8,
+      "lat": 22.16,
+      "lon": 73.22
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "margin": 10000,
+    "interest_only_mode": "pay",
+    "scheme_id": "micro_finance",
+    "project_cost": 100000,
+    "loan_amount": 90000,
+    "own_contribution": 10000,
+    "quarterly_instalment": 9001,
+    "last_payment": 9002,
+    "total_interest": 10475,
+    "warnings": []
+  },
+  {
+    "margin": 13888,
+    "interest_only_mode": "pay",
+    "scheme_id": "micro_finance",
+    "project_cost": 138880,
+    "loan_amount": 124992,
+    "own_contribution": 13888,
+    "quarterly_instalment": 12501,
+    "last_payment": 12496,
+    "total_interest": 14545,
+    "warnings": []
+  },
+  {
+    "margin": 14000,
+    "interest_only_mode": "pay",
+    "scheme_id": "micro_finance",
+    "project_cost": 140000,
+    "loan_amount": 125000,
+    "own_contribution": 15000,
+    "quarterly_instalment": 12501,
+    "last_payment": 12505,
+    "total_interest": 14546,
+    "warnings": [
+      "LOAN_CAP_SHORTFALL"
+    ]
+  },
+  {
+    "margin": 14001,
+    "interest_only_mode": "pay",
+    "scheme_id": "term_loan",
+    "project_cost": 140010,
+    "loan_amount": 126009,
+    "own_contribution": 14001,
+    "quarterly_instalment": 6263,
+    "last_payment": 6248,
+    "total_interest": 41854,
+    "warnings": []
+  },
+  {
+    "margin": 100000,
+    "interest_only_mode": "pay",
+    "scheme_id": "term_loan",
+    "project_cost": 1000000,
+    "loan_amount": 900000,
+    "own_contribution": 100000,
+    "quarterly_instalment": 44729,
+    "last_payment": 44740,
+    "total_interest": 298965,
+    "warnings": []
+  },
+  {
+    "margin": 100000,
+    "interest_only_mode": "capitalise",
+    "scheme_id": "term_loan",
+    "project_cost": 1000000,
+    "loan_amount": 900000,
+    "own_contribution": 100000,
+    "quarterly_instalment": 46536,
+    "last_payment": 46548,
+    "total_interest": 309948,
+    "warnings": []
+  },
+  {
+    "margin": 500000,
+    "interest_only_mode": "pay",
+    "scheme_id": "term_loan",
+    "project_cost": 5000000,
+    "loan_amount": 4500000,
+    "own_contribution": 500000,
+    "quarterly_instalment": 223647,
+    "last_payment": 223632,
+    "total_interest": 1494807,
+    "warnings": []
+  },
+  {
+    "margin": 600000,
+    "interest_only_mode": "pay",
+    "scheme_id": "term_loan",
+    "project_cost": 5000000,
+    "loan_amount": 4500000,
+    "own_contribution": 500000,
+    "quarterly_instalment": 223647,
+    "last_payment": 223632,
+    "total_interest": 1494807,
+    "warnings": [
+      "PROJECT_CAPPED"
+    ]
+  }
+]

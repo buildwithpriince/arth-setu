@@ -1,0 +1,20 @@
+{
+  "kind": "what_if",
+  "source": "ai",
+  "reply": "With savings of ₹2,00,000, you could apply for up to ₹18,00,000. You would pay ₹89,459 every 3 months, so you would need to sell about ₹8,043 a day. With the sales you expect now, this loan is too big. A safer amount is about ₹7,72,647.",
+  "changes": {
+    "margin": 200000
+  },
+  "result": {
+    "loan_amount": 1800000,
+    "quarterly_instalment": 89459,
+    "minimum_daily_sales": 8043,
+    "status": "not_affordable",
+    "safer_loan_amount": 772647
+  },
+  "suggestions": [
+    "daily_sales",
+    "safer_loan",
+    "compare_schemes"
+  ]
+}

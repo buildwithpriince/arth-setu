@@ -1,0 +1,295 @@
+{
+  "scheme": {
+    "id": "term_loan",
+    "name": "Term Loan Scheme",
+    "annual_rate_percent": 8,
+    "total_quarters": 28,
+    "interest_only_quarters": 2
+  },
+  "margin_available": 100000,
+  "project_cost": 1000000,
+  "loan_amount": 900000,
+  "own_contribution": 100000,
+  "extra_cash_needed": 0,
+  "unused_margin": 0,
+  "quarterly_instalment": 44729,
+  "monthly_saving_needed": 14910,
+  "total_interest": 298965,
+  "total_repayment": 1198965,
+  "interest_only_mode": "pay",
+  "schedule": [
+    {
+      "quarter": 1,
+      "phase": "interest_only",
+      "opening": 900000,
+      "interest": 18000,
+      "principal": 0,
+      "payment": 18000,
+      "closing": 900000
+    },
+    {
+      "quarter": 2,
+      "phase": "interest_only",
+      "opening": 900000,
+      "interest": 18000,
+      "principal": 0,
+      "payment": 18000,
+      "closing": 900000
+    },
+    {
+      "quarter": 3,
+      "phase": "repayment",
+      "opening": 900000,
+      "interest": 18000,
+      "principal": 26729,
+      "payment": 44729,
+      "closing": 873271
+    },
+    {
+      "quarter": 4,
+      "phase": "repayment",
+      "opening": 873271,
+      "interest": 17465,
+      "principal": 27264,
+      "payment": 44729,
+      "closing": 846007
+    },
+    {
+      "quarter": 5,
+      "phase": "repayment",
+      "opening": 846007,
+      "interest": 16920,
+      "principal": 27809,
+      "payment": 44729,
+      "closing": 818198
+    },
+    {
+      "quarter": 6,
+      "phase": "repayment",
+      "opening": 818198,
+      "interest": 16364,
+      "principal": 28365,
+      "payment": 44729,
+      "closing": 789833
+    },
+    {
+      "quarter": 7,
+      "phase": "repayment",
+      "opening": 789833,
+      "interest": 15797,
+      "principal": 28932,
+      "payment": 44729,
+      "closing": 760901
+    },
+    {
+      "quarter": 8,
+      "phase": "repayment",
+      "opening": 760901,
+      "interest": 15218,
+      "principal": 29511,
+      "payment": 44729,
+      "closing": 731390
+    },
+    {
+      "quarter": 9,
+      "phase": "repayment",
+      "opening": 731390,
+      "interest": 14628,
+      "principal": 30101,
+      "payment": 44729,
+      "closing": 701289
+    },
+    {
+      "quarter": 10,
+      "phase": "repayment",
+      "opening": 701289,
+      "interest": 14026,
+      "principal": 30703,
+      "payment": 44729,
+      "closing": 670586
+    },
+    {
+      "quarter": 11,
+      "phase": "repayment",
+      "opening": 670586,
+      "interest": 13412,
+      "principal": 31317,
+      "payment": 44729,
+      "closing": 639269
+    },
+    {
+      "quarter": 12,
+      "phase": "repayment",
+      "opening": 639269,
+      "interest": 12785,
+      "principal": 31944,
+      "payment": 44729,
+      "closing": 607325
+    },
+    {
+      "quarter": 13,
+      "phase": "repayment",
+      "opening": 607325,
+      "interest": 12147,
+      "principal": 32582,
+      "payment": 44729,
+      "closing": 574743
+    },
+    {
+      "quarter": 14,
+      "phase": "repayment",
+      "opening": 574743,
+      "interest": 11495,
+      "principal": 33234,
+      "payment": 44729,
+      "closing": 541509
+    },
+    {
+      "quarter": 15,
+      "phase": "repayment",
+      "opening": 541509,
+      "interest": 10830,
+      "principal": 33899,
+      "payment": 44729,
+      "closing": 507610
+    },
+    {
+      "quarter": 16,
+      "phase": "repayment",
+      "opening": 507610,
+      "interest": 10152,
+      "principal": 34577,
+      "payment": 44729,
+      "closing": 473033
+    },
+    {
+      "quarter": 17,
+      "phase": "repayment",
+      "opening": 473033,
+      "interest": 9461,
+      "principal": 35268,
+      "payment": 44729,
+      "closing": 437765
+    },
+    {
+      "quarter": 18,
+      "phase": "repayment",
+      "opening": 437765,
+      "interest": 8755,
+      "principal": 35974,
+      "payment": 44729,
+      "closing": 401791
+    },
+    {
+      "quarter": 19,
+      "phase": "repayment",
+      "opening": 401791,
+      "interest": 8036,
+      "principal": 36693,
+      "payment": 44729,
+      "closing": 365098
+    },
+    {
+      "quarter": 20,
+      "phase": "repayment",
+      "opening": 365098,
+      "interest": 7302,
+      "principal": 37427,
+      "payment": 44729,
+      "closing": 327671
+    },
+    {
+      "quarter": 21,
+      "phase": "repayment",
+      "opening": 327671,
+      "interest": 6553,
+      "principal": 38176,
+      "payment": 44729,
+      "closing": 289495
+    },
+    {
+      "quarter": 22,
+      "phase": "repayment",
+      "opening": 289495,
+      "interest": 5790,
+      "principal": 38939,
+      "payment": 44729,
+      "closing": 250556
+    },
+    {
+      "quarter": 23,
+      "phase": "repayment",
+      "opening": 250556,
+      "interest": 5011,
+      "principal": 39718,
+      "payment": 44729,
+      "closing": 210838
+    },
+    {
+      "quarter": 24,
+      "phase": "repayment",
+      "opening": 210838,
+      "interest": 4217,
+      "principal": 40512,
+      "payment": 44729,
+      "closing": 170326
+    },
+    {
+      "quarter": 25,
+      "phase": "repayment",
+      "opening": 170326,
+      "interest": 3407,
+      "principal": 41322,
+      "payment": 44729,
+      "closing": 129004
+    },
+    {
+      "quarter": 26,
+      "phase": "repayment",
+      "opening": 129004,
+      "interest": 2580,
+      "principal": 42149,
+      "payment": 44729,
+      "closing": 86855
+    },
+    {
+      "quarter": 27,
+      "phase": "repayment",
+      "opening": 86855,
+      "interest": 1737,
+      "principal": 42992,
+      "payment": 44729,
+      "closing": 43863
+    },
+    {
+      "quarter": 28,
+      "phase": "repayment",
+      "opening": 43863,
+      "interest": 877,
+      "principal": 43863,
+      "payment": 44740,
+      "closing": 0
+    }
+  ],
+  "sales_target": {
+    "profit_per_100": 20,
+    "monthly_fixed_cost": 12000,
+    "selling_days": 26,
+    "minimum_monthly_sales": 134549,
+    "minimum_daily_sales": 5175,
+    "comfortable_monthly_sales": 153186,
+    "comfortable_daily_sales": 5892
+  },
+  "affordability": {
+    "expected_monthly_sales": 140000,
+    "quarterly_surplus": 48000,
+    "coverage_ratio": 1.07,
+    "status": "tight",
+    "safer_loan_amount": 772647
+  },
+  "budget_split": {
+    "working_capital": 148000,
+    "equipment_and_setup": 852000
+  },
+  "warnings": []
+}
