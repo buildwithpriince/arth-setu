@@ -29,3 +29,10 @@
 - **Why this way** — The calculator runs once. An unaffordable or tight result includes the safer amount.
 - **Files** — `lib/chat/what-if.js`, its tests, `lib/chat/messages.js`, and `messages/en/chat.json`.
 - **Tested** — 172 tests, lint and build passed. The ₹2,00,000 scenario matches the chat contract numbers.
+
+## 17 Dec, 2:07 am: Chat route and offline fallback
+- **What** — Connected typed chat to the route, added the facts adapter, and removed the typed sample reply.
+- **Why this way** — The model path uses one injected provider call. The route gives a ready answer while the provider is unavailable.
+- **Files** — `app/api/chat/route.js`, `lib/chat/`, `components/chat/`, and `messages/en/chat.json`.
+- **Tested** — 191 offline tests, lint and build passed. At 360 × 800, a typed question got the fallback and a ready question made no request.
+- **Pending** — Merge and wire Apurva's advice helpers and the comparison branch, then run the 23 live cases and hand checks. Tasks 1 and 6 are unticked.
