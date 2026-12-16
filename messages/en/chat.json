@@ -70,5 +70,7 @@
   "fact_business_retail": "packets",
   "fact_business_textiles": "blouses",
   "fact_interest_period": "Interest-only time for {quarters} payments",
-  "fact_map_shops": "At least {count} on the map within {radius} km. The map can miss shops."
+  "fact_map_shops": "At least {count} on the map within {radius} km. The map can miss shops.",
+  "chat_fallback": "Try a ready question. If you want to change an amount, enter it again.",
+  "chat_bad_request": "Check your last message and try again."
 }
