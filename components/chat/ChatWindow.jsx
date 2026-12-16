@@ -12,13 +12,16 @@ const READY_QUESTIONS = [
 function ChatMessages({ messages, t, listRef }) {
   return (
     <ol ref={listRef} className={styles.messages} aria-live="polite" aria-relevant="additions">
-      {messages.map(({ source, messageKey, questionKey, sample, text }, index) => (
+      {messages.map(({ source, messageKey, questionKey, sample, text, values, details }, index) => (
         <li key={index} className={source ? styles.reply : styles.question}>
           {source && <span className={styles.source}>
             {t(source === 'ai' ? 'ai_answer' : 'ready_answer')}
             {sample && <> · {t('sample_answer')}</>}
           </span>}
-          {messageKey ? t(messageKey) : questionKey ? t(questionKey) : text}
+          {messageKey ? t(messageKey, values) : questionKey ? t(questionKey) : text}
+          {details?.map((line, position) => (
+            <p key={position}>{t(line.messageKey, line.values)}</p>
+          ))}
         </li>
       ))}
     </ol>

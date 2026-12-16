@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { sampleReadyReply, sampleTypedReply } from './fake-chat-reply.js';
+import { getReadyAnswer } from '@/lib/chat/ready-made.js';
+import { sampleTypedReply } from './fake-chat-reply.js';
 
 export const TYPED_QUESTION_LIMIT = 15;
 
@@ -16,7 +17,7 @@ export function useChatVisit(report) {
   }
 
   function askReady(questionKey) {
-    append({ questionKey }, sampleReadyReply(report));
+    append({ questionKey }, { ...getReadyAnswer(questionKey, report), source: 'ready_made' });
   }
 
   async function getReply(text) {
