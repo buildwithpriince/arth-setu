@@ -21,5 +21,17 @@
   "limit": "You can still use the ready questions.",
   "ready_answer": "Ready answer",
   "ai_answer": "AI answer",
-  "sample_answer": "Sample reply"
+  "sample_answer": "Sample reply",
+  "ready_report_missing": "Start the questions to get your report.",
+  "ready_add_costs": "Enter what you keep from every ₹100 sold. Add your costs every month.",
+  "ready_add_expected_sales": "Enter how much you expect to sell each month.",
+  "ready_daily_sales": "Aim to sell {daily} a day. That is {monthly} a month.",
+  "ready_status_comfortable": "You can repay this, based on the sales you expect.",
+  "ready_status_tight": "Possible, but tight.",
+  "ready_status_not_affordable": "This loan is too big for now.",
+  "ready_safer_amount": "A safer amount for you is about {amount}.",
+  "ready_interest_payment": "For the first {quarters} payments, you pay only interest of {amount} each.",
+  "ready_interest_period": "For the first {quarters} payments, you pay only interest.",
+  "ready_interest_added": "Interest is added to your loan for the first {quarters} periods.",
+  "ready_regular_payment": "You pay {amount} every 3 months."
 }
