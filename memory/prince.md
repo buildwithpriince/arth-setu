@@ -22,3 +22,11 @@
 - **Tested:** 13 tests pass, including the loan parts of all eight agreed cases.
 - **Affects others:** Nothing to use yet. `buildSchedule()` for Jeet comes next.
 - **Not done:** No payments or interest yet. Savings limits are not checked here; the API route will do that.
+
+## 16 Dec, 8:05 pm: Payment table
+- **What:** `buildSchedule()` gives the payment every 3 months, the total paid and the table for every quarter.
+- **Why this way:** Every amount is rounded to whole rupees, and the last payment clears the few rupees left over, so the balance ends at 0.
+- **Files:** lib/finance/schedule.js, lib/finance/index.js, lib/finance/schedule.test.js, vitest.config.mjs
+- **Tested:** 26 tests pass. All eight agreed cases and every row of the sample table match.
+- **Affects others:** Jeet can use `import { buildSchedule } from '@/lib/finance'`. **Pass `rate: 1200` for 12%, not `12`.** Everyone's tests can now use `@/` and load files that start with `server-only`.
+- **Not done:** `buildPlan()` is not ready. `/api/finance/plan` still returns the sample.
