@@ -1,11 +1,29 @@
 .cover {
+  /* On a wide screen, the words stay 440px wide and the picture fills the rest. */
+  --side: max(20px, 50vw - 220px);
+
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: 100vh;
-  /* On a wide screen, the content stays 440px wide and the sky fills the rest. */
-  padding: 10px max(20px, calc(50% - 220px)) 16px;
+  min-height: var(--screen);
+  padding: 10px var(--side) 16px;
   background: var(--sky);
+}
+
+/* Safari shows this colour behind its own bars. */
+:global(body):has(.cover) {
+  background: var(--sky);
+}
+
+.top,
+.languages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top {
+  justify-content: space-between;
 }
 
 .name {
@@ -14,7 +32,7 @@
   line-height: 1.3;
 }
 
-.row {
+.loans {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
@@ -29,8 +47,15 @@
   line-height: 1.2;
 }
 
+.language {
+  width: var(--tap-size);
+  font-weight: 700;
+}
+
 .loan {
   background: #fff;
+  /* Slightly smaller on 320px phones, so the biggest amount fits. */
+  font-size: min(18px, 5vw);
 }
 
 .language[aria-pressed='true'],
@@ -52,16 +77,9 @@
   display: grid;
   place-items: center;
   min-height: 56px;
-  margin-top: auto;
   border-radius: 10px;
   background: var(--kite-yellow);
   font-size: 21px;
   font-weight: 700;
   text-decoration: none;
-}
-
-@media (min-width: 600px) {
-  .start {
-    margin-top: 12px;
-  }
 }

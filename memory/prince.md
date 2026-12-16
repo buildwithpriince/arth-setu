@@ -70,3 +70,11 @@
 - **Tested:** 65 tests pass. It fits 360x640 and works at 320px wide. With a laptop processor slowed 6 times, every frame took under 34 ms. The first visit downloads about 154 KB.
 - **Affects others:** `t()` can fill blanks: `t('cover_example', { sales: '₹500' })`. Apurva must keep `{sales}` in the translations. Jeet can use `formatRupees()` and `<StatusLabel />`.
 - **Not done:** Hindi and Gujarati text is missing, so those buttons show English. Not tested on a real phone. "See an example" is hidden until Jeet's page is merged.
+
+## 16 Dec, 9:47 pm: Cover picture fills the screen
+- **What:** The kite picture now grows with the phone, and the roofs reach both edges. The language buttons are A, अ and અ beside the name. The kite has a ₹ sign and a curved string.
+- **Why this way:** The old picture was always 210px high, so tall phones showed a gap. On an iPhone, Safari's bar also covered part of the start button. `--screen` uses `100svh`, which leaves out the browser's bars.
+- **Files:** components/cover/, components/language/translate.js, app/globals.css, app/layout.js
+- **Tested:** 65 tests pass. Looked at six sizes from 320x568 to 1280x720. The button is fully visible from 360x640 up. With a laptop processor slowed 6 times, every frame took under 34 ms.
+- **Affects others:** Use `var(--screen)` instead of `100vh` for full-height pages.
+- **Not done:** This version has not been opened on a real phone yet.
