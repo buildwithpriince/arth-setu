@@ -1,1 +1,25 @@
-{}
+{
+  "open": "Chat",
+  "title": "Ask about your report",
+  "close": "Close chat",
+  "intro": "I can explain your report. I can make mistakes, so check with the bank or agency before you decide.",
+  "privacy": "We do not save this chat. It goes away when you leave the page.",
+  "ready_questions": "Ready questions",
+  "daily_sales": "How much must I sell each day?",
+  "safer_loan": "What is a safer loan for me?",
+  "payment_time": "When do I start paying, and how much?",
+  "compare_schemes": "Which schemes can I look at?",
+  "nearby_shops": "How many similar shops are nearby?",
+  "next_steps": "What should I do next?",
+  "sample_ready_reply": "Check your report for the loan and sales figures.",
+  "sample_before_report": "Open your report to see what you can ask about.",
+  "question": "Your question",
+  "send": "Send",
+  "sending": "Getting your answer…",
+  "send_error": "We could not get an answer. Try again.",
+  "retry": "Try again",
+  "limit": "You can still use the ready questions.",
+  "ready_answer": "Ready answer",
+  "ai_answer": "AI answer",
+  "sample_answer": "Sample reply"
+}
