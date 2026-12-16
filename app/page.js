@@ -1,20 +1,30 @@
-import Cover from '@/components/cover/Cover';
+import Home from '@/components/home/Home';
+import { villagesAround } from '@/components/home/villages';
+import comparison from '@/contracts/compare.response.json';
+import demoCases from '@/data/demo-cases.json';
 import { buildPlan } from '@/lib/finance';
 
-// One invented business with three loan sizes. It is labelled "Example" on screen.
-const EXAMPLE_BUSINESS = {
-  category: 'textiles',
-  profit_per_100: 20,
-  monthly_fixed_cost: 12000,
-  expected_monthly_sales: 140000,
-};
-const EXAMPLE_SAVINGS = [50000, 100000, 200000];
+function exampleFor({ id, name, inputs }) {
+  const plan = buildPlan(inputs);
+  return {
+    id,
+    name,
+    category: inputs.category,
+    savings: inputs.margin,
+    loan: plan.loan_amount,
+    mustSell: plan.sales_target.minimum_daily_sales,
+    expects: Math.round(inputs.expected_monthly_sales / plan.sales_target.selling_days),
+    status: plan.affordability.status,
+  };
+}
 
-// Runs on the server while building, so phones do not download the loan code.
-export default function Home() {
-  const examples = EXAMPLE_SAVINGS.map((margin) => {
-    const plan = buildPlan({ ...EXAMPLE_BUSINESS, margin });
-    return { loan: plan.loan_amount, status: plan.affordability.status };
-  });
-  return <Cover examples={examples} sales={EXAMPLE_BUSINESS.expected_monthly_sales} />;
+// Runs while building, so phones get only the finished numbers.
+export default function Page() {
+  return (
+    <Home
+      examples={demoCases.map(exampleFor)}
+      areas={villagesAround(demoCases.map((demo) => demo.inputs.village_code))}
+      schemes={comparison.options}
+    />
+  );
 }

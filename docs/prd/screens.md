@@ -2,16 +2,17 @@
 
 **Your job:** make it usable by someone who has never filled in an online form, and memorable to a judge in 10 seconds.
 
-## Design idea: the kite
-Everyone in Gujarat knows Uttarayan. On the cover, the kite is the loan. A small kite is easy to hold. One that is too big lifts you off the roof. This shows our main question, "You can borrow it, but should you?", almost without words.
+## Design: simple, green and off-white
+The home page looks like a full product and shows every feature. The detail is inside the report. The pictures are parts of the app: a village street you can tap, a loan bridge ("Setu" means bridge) with one pillar for each payment, and a map of real villages.
 
 | Part | Choice |
 |---|---|
-| Cover | Pink sky `#FFB3C7`, kite in yellow `#FFE14D` and purple `#7B2CBF` |
-| Questions and report | White page, so numbers are easy to read |
-| Text | Dark plum `#3A1140` |
-| Good / tight / bad | Green `#2E6B3E`, amber `#8A5A00`, red `#A3211B`, always with a word and icon |
-| Letters | The phone's own letters (`system-ui`), in all three scripts |
+| Page | Off-white `#FAFAF6`, with white cards |
+| Main colour | Green `#1B5E3A` for buttons and headings that act as links |
+| Text | `#1E2A23`, and `#55625A` for small notes |
+| Highlight | Yellow `#F2B233`, for interest and the chosen tab |
+| Good / tight / bad | Green, amber and red, each on a light tint, always with a word and icon |
+| Letters | Hind Vadodara for English, kept inside our app. The phone's own letters for Hindi and Gujarati |
 
 Avoid purple gradients, glass cards, robot icons and emoji.
 
@@ -19,11 +20,11 @@ Avoid purple gradients, glass cards, robot icons and emoji.
 - The kite is a small drawing in code. No photos, video or animation library.
 - Only `transform` moves, and only after a tap. Nothing moves in a loop.
 - No blur, shadows or gradients, because they are slow to draw.
-- No downloaded fonts. The Hindi and Gujarati ones we tried were 257 KB and 159 KB, and phones already have good letters for both.
+- Only one small downloaded font, for English. The Hindi and Gujarati ones we tried were 257 KB and 159 KB, and phones already have good letters for both.
 - If the user's phone asks for less motion, nothing moves.
 
 ## Screens
-**1. Cover** (`/`). One question, three language buttons, three loan sizes that change the kite, a start button, and **See an example**. The loan sizes are labelled "Example".
+**1. Home** (`/`). What ArthSetu does, a village street with the three example shops, all features, four steps, the loan planner with the bridge, the scheme table and the village map. A feature without a link in `components/home/Home.jsx` shows "Coming soon". Add its link when it works.
 
 **2. Examples** (`/examples`, built by Jeet). Three cards from `data/demo-cases.json`. One tap fills in everything and opens the report.
 
@@ -56,7 +57,7 @@ Label them "Example. Not a real person." Their inputs are invented, but the repo
 7. Chances, strengths and weaknesses, risks, next steps
 8. Where the numbers come from
 
-The chat button sits at the bottom right. It is Jeet's component: place `<ChatButton report={report} />` on the report page, and `<ChatButton report={null} />` on the cover. Use `<SavePdf />` and `<ReadAloud />` at the top of the report. Until they are merged, leave them out.
+The chat button sits at the bottom right. It is Jeet's component: place `<ChatButton report={report} />` on the report page, and `<ChatButton report={null} />` on the home page. Use `<SavePdf />` and `<ReadAloud />` at the top of the report. Until they are merged, leave them out.
 
 Every fact has a small label: Measured, Partial, You told us, Estimate or Not available.
 

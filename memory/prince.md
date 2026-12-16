@@ -78,3 +78,19 @@
 - **Tested:** 65 tests pass. Looked at six sizes from 320x568 to 1280x720. The button is fully visible from 360x640 up. With a laptop processor slowed 6 times, every frame took under 34 ms.
 - **Affects others:** Use `var(--screen)` instead of `100vh` for full-height pages.
 - **Not done:** This version has not been opened on a real phone yet.
+
+## 16 Dec, 10:39 pm: New home page in green and off-white
+- **What:** The home page replaces the pink cover. Four savings amounts change the loan, daily sales, answer and kite. Below that are three "How it works" steps. One header with language buttons is now on every page.
+- **Why this way:** Judges and users see the app working straight away. `buildPlan()` calculates the example while the app is built, so phones don't download the loan code.
+- **Files:** app/page.js, app/globals.css, app/layout.js, components/home/, components/Header.jsx, components/StatusLabel.module.css, components/language/translate.js, messages/en/screens.json, docs/prd/screens.md
+- **Tested:** 65 tests pass. Looked at phone and laptop sizes, and measured five widths from 320 to 1280. With a laptop processor slowed 6 times, every frame took under 34 ms.
+- **Affects others:** Apurva, the lines in messages/en/screens.json changed. Keep the names inside { } as they are. Everyone, use `var(--brand)`, `var(--card)` and `var(--line)`. The old pink colours are gone.
+- **Not done:** Speak and See an example are hidden. Hindi and Gujarati text is missing. Not opened on a real phone.
+
+## 16 Dec, 11:10 pm: Full home page with street, loan bridge and village map
+- **What:** This replaces the 10:39 pm home page. It shows all features, a street with our three example shops, a loan planner, a bridge with one pillar for each payment, the scheme table and a map of real villages. The header has a menu.
+- **Why this way:** A judge can see the whole solution on one page. Our own drawings need no photos. Everything except the loan planner is worked out while the app is built, so phones do less work.
+- **Files:** app/page.js, app/layout.js, app/globals.css, components/home/, components/bridge/, components/art/, components/Header.jsx, messages/en/screens.json, docs/prd/screens.md
+- **Tested:** 65 tests pass, lint is clean and the app builds. Looked at 360 and 1366 wide. Nothing is wider than the screen at 320, 360 and 1366.
+- **Affects others:** Apurva, the lines in screens.json changed again. Jeet, the scheme table shows the agreed sample from contracts/. Everyone, give your feature a link in Home.jsx when it works.
+- **Not done:** Features that are not built show "Coming soon". Not opened on a real phone, and speed was not measured again.

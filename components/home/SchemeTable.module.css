@@ -1,0 +1,17 @@
+.table { width: 100%; border: 1px solid var(--line); border-radius: 14px; border-spacing: 0; overflow: hidden; background: var(--card); }
+.table th, .table td { padding: 13px 18px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.table tr:last-child > * { border-bottom: 0; }
+.table thead th { background: var(--leaf); color: var(--deep); line-height: 1.25; }
+.table tbody th { width: 24%; color: var(--quiet); font-weight: 400; }
+.table td { font-weight: 700; }
+.table small { display: block; color: var(--quiet); font-size: 16px; font-weight: 400; line-height: 1.4; }
+
+/* On a phone each label sits above its three answers, so nothing scrolls sideways. */
+@media (max-width: 600px) {
+  .table, .table thead, .table tbody { display: block; font-size: 16px; }
+  .table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  .table thead tr { background: var(--leaf); }
+  .table tr > * { padding: 2px 6px; border: 0; }
+  .table tr > :first-child { grid-column: 1 / -1; width: auto; }
+  .table small { font-size: 15px; }
+}
