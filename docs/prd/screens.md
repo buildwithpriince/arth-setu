@@ -2,22 +2,28 @@
 
 **Your job:** make it usable by someone who has never filled in an online form, and memorable to a judge in 10 seconds.
 
-## Design idea: the bahi-khata
-Indian shopkeepers have long kept accounts in a red cloth-bound ledger. Our report looks like a page from one. Users know the object, and it doesn't look like a generic AI app.
+## Design idea: the kite
+Everyone in Gujarat knows Uttarayan. On the cover, the kite is the loan. A small kite is easy to hold. One that is too big lifts you off the roof. This shows our main question, "You can borrow it, but should you?", almost without words.
 
 | Part | Choice |
 |---|---|
-| Cover and header | Deep ledger red `#8E1B1B` |
-| Page | Warm paper `#FBF6EA` with thin ruled lines |
-| Text | Ink `#23201C` |
+| Cover | Pink sky `#FFB3C7`, kite in yellow `#FFE14D` and purple `#7B2CBF` |
+| Questions and report | White page, so numbers are easy to read |
+| Text | Dark plum `#3A1140` |
 | Good / tight / bad | Green `#2E6B3E`, amber `#8A5A00`, red `#A3211B`, always with a word and icon |
-| Headings | Rasa (Gujarati and Latin); Mukta for Hindi |
-| Body | Mukta Vaani (Gujarati and Latin); Mukta for Hindi |
+| Letters | The phone's own letters (`system-ui`), in all three scripts |
 
-Load fonts with `next/font/google`. Avoid purple gradients, glass cards, robot icons and emoji. Use one signature detail: the red spine and stitched edge down the left side of the report.
+Avoid purple gradients, glass cards, robot icons and emoji.
+
+### Made for low-cost phones
+- The kite is a small drawing in code. No photos, video or animation library.
+- Only `transform` moves, and only after a tap. Nothing moves in a loop.
+- No blur, shadows or gradients, because they are slow to draw.
+- No downloaded fonts. The Hindi and Gujarati ones we tried were 257 KB and 159 KB, and phones already have good letters for both.
+- If the user's phone asks for less motion, nothing moves.
 
 ## Screens
-**1. Cover** (`/`). One sentence, three large language buttons, and **See an example**.
+**1. Cover** (`/`). One question, three language buttons, three loan sizes that change the kite, a start button, and **See an example**. The loan sizes are labelled "Example".
 
 **2. Examples** (`/examples`, built by Jeet). Three cards from `data/demo-cases.json`. One tap fills in everything and opens the report.
 

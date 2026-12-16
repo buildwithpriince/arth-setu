@@ -1,1 +1,11 @@
-{}
+{
+  "app_name": "ArthSetu",
+  "cover_question": "How big a loan can you hold?",
+  "example_label": "Example",
+  "status_comfortable": "You can repay this",
+  "status_tight": "Possible, but tight",
+  "status_not_affordable": "This loan is too big for now",
+  "start": "Check my business",
+  "see_example": "See an example",
+  "choose_language": "Choose your language"
+}

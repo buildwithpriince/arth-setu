@@ -55,7 +55,7 @@ Never cut the money tests, source labels, simple words or practice time.
 git config --global user.name "Your Name"
 git config --global user.email "the-email-on-your-github-account"
 git clone <repo-url>
-cd udyam-khata
+cd arth-setu
 npm install
 ```
 If the email doesn't match your GitHub account, your work won't appear under your name.

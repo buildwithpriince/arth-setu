@@ -1,4 +1,4 @@
-# UdyamKhata
+# ArthSetu
 
 A business adviser and loan planner for first-time rural entrepreneurs, in English, Hindi and Gujarati.
 

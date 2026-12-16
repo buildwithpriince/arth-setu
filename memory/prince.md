@@ -54,3 +54,11 @@
 - **Tested:** 60 tests pass. A test fails if the two given schemes differ between the SQL file and the code.
 - **Affects others:** Jeet must check the Mudra and PMEGP rows and fill in `checked_on`. Also keep them the same as `lib/schemes/rules.js`.
 - **Not done:** Not run on Supabase yet. No route reads these tables yet. No test covers the Mudra and PMEGP rows.
+
+## 16 Dec, 9:36 pm: ArthSetu name, language switch and colours
+- **What:** The app is now called ArthSetu. `useLanguage()` gives text in the chosen language and remembers the choice. New colours for the kite design.
+- **Why this way:** No downloaded fonts, because most users have low-cost phones. The Hindi and Gujarati fonts were 257 KB and 159 KB, and phones already have those letters.
+- **Files:** components/language/, app/layout.js, app/globals.css, messages/en/screens.json, docs/prd/screens.md, and the name in README.md, AGENTS.md, package.json and docs/
+- **Tested:** 64 tests pass. In a browser at 360px, the switch works and the choice stays after a reload.
+- **Affects others:** Jeet can use `const { t } = useLanguage('chat')` from `@/components/language/useLanguage`. Apurva can translate `messages/en/screens.json`; missing lines show in English.
+- **Not done:** No cover page yet. Not tested on a real phone. The scheme tables from the last entry are now live in Supabase, and their values match the file.

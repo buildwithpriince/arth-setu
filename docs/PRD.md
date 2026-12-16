@@ -1,6 +1,6 @@
-# Master PRD: UdyamKhata
+# Master PRD: ArthSetu
 
-*Working name. Change it freely before the first commit.*
+*"Setu" means bridge: from savings to a business.*
 
 ## Problem
 Government schemes lend first-time rural entrepreneurs up to 90% of a project's cost. Many still fail because they pick a business by hearsay and don't understand the repayments.
