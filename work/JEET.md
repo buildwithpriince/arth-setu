@@ -16,7 +16,7 @@
   **Done when:** you've tried 10 questions, including "What if I save 2 lakh?" in Gujarati and Hindi, and noted what went wrong.
 - [x] **2. Chat window.** `chatbot.md`, "Screen rules". Use the sample reply.
   **Done when:** it opens, closes, shows messages and works at 360px wide.
-- [ ] **3. Six ready questions.** `chatbot.md`
+- [x] **3. Six ready questions.** `chatbot.md`
   **Done when:** all six answer correctly from the sample report, without AI.
 
 ### Thursday

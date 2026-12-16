@@ -16,3 +16,10 @@
 - **Files** — `components/chat/` and `messages/en/chat.json`.
 - **Tested** — 136 tests passed, along with lint and build. Browser checks passed for mobile and desktop, including retry at the limit. Jeet confirmed 360 × 800.
 - **Pending** — P3 connects the ready questions to the report. P6 replaces the isolated sample reply with the chat route.
+
+## 17 Dec, 1:58 am: Six ready questions
+- **What** — The six buttons explain the report or give a short definition before a report exists.
+- **Why this way** — Each answer uses report values and translation keys. Missing counts and skipped inputs get their own messages.
+- **Files** — `lib/chat/ready-made.js`, its tests, `components/chat/`, and `messages/en/chat.json`.
+- **Tested** — 153 tests, lint and build passed. All six answers worked at 360 × 800 with and without a report and made zero chat requests.
+- **Affects others** — Prince can mount the chat button on the report. Apurva can translate the new chat keys.
