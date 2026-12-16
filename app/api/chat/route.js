@@ -1,6 +1,7 @@
-import sample from '@/contracts/chat.response.json';
+import { answerChat } from '@/lib/chat';
 
-// Sample data until the real code is merged.
-export async function POST() {
-  return Response.json(sample);
+export async function POST(request) {
+  const payload = await request.json().catch(() => null);
+  const { status, body } = await answerChat(payload);
+  return Response.json(body, { status });
 }

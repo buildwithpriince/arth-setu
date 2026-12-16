@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { MAX_MESSAGE_LENGTH } from '@/lib/chat/history.js';
 import { useLanguage } from '@/components/language/useLanguage';
 import { useChatVisit } from './useChatVisit.js';
 import styles from './chat.module.css';
@@ -12,11 +13,10 @@ const READY_QUESTIONS = [
 function ChatMessages({ messages, t, listRef }) {
   return (
     <ol ref={listRef} className={styles.messages} aria-live="polite" aria-relevant="additions">
-      {messages.map(({ source, messageKey, questionKey, sample, text, values, details }, index) => (
+      {messages.map(({ source, messageKey, questionKey, text, values, details }, index) => (
         <li key={index} className={source ? styles.reply : styles.question}>
           {source && <span className={styles.source}>
             {t(source === 'ai' ? 'ai_answer' : 'ready_answer')}
-            {sample && <> · {t('sample_answer')}</>}
           </span>}
           {messageKey ? t(messageKey, values) : questionKey ? t(questionKey) : text}
           {details?.map((line, position) => (
@@ -55,7 +55,7 @@ function ChatComposer({ visit, t }) {
           <label>
             {t('question')}
             <input type="text" value={draft} onChange={(event) => editDraft(event.target.value)}
-              readOnly={sending} />
+              maxLength={MAX_MESSAGE_LENGTH} readOnly={sending} />
           </label>
           <button type="submit" disabled={sending || !draft.trim()}>{t('send')}</button>
         </form>
@@ -65,8 +65,8 @@ function ChatComposer({ visit, t }) {
 }
 
 export default function ChatWindow({ dialog, id, onClose, report }) {
-  const { t } = useLanguage('chat');
-  const visit = useChatVisit(report);
+  const { t, language } = useLanguage('chat');
+  const visit = useChatVisit(report, language);
   const messages = useRef(null);
   const messageCount = visit.messages.length;
 
