@@ -12,7 +12,7 @@ The home page looks like a full product and shows every feature. The detail is i
 | Text | `#1E2A23`, and `#55625A` for small notes |
 | Highlight | Yellow `#F2B233`, for interest and the chosen tab |
 | Good / tight / bad | Green, amber and red, each on a light tint, always with a word and icon |
-| Letters | Hind Vadodara for English, kept inside our app. The phone's own letters for Hindi and Gujarati |
+| Letters | Manrope for English, kept inside our app. The phone's own letters for Hindi and Gujarati |
 
 Avoid purple gradients, glass cards, robot icons and emoji.
 

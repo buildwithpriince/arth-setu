@@ -94,3 +94,19 @@
 - **Tested:** 65 tests pass, lint is clean and the app builds. Looked at 360 and 1366 wide. Nothing is wider than the screen at 320, 360 and 1366.
 - **Affects others:** Apurva, the lines in screens.json changed again. Jeet, the scheme table shows the agreed sample from contracts/. Everyone, give your feature a link in Home.jsx when it works.
 - **Not done:** Features that are not built show "Coming soon". Not opened on a real phone, and speed was not measured again.
+
+## 16 Dec, 11:10 pm: New font for the whole website
+- **What:** English text now uses Manrope instead of Hind Vadodara. Headings are bolder and a little smaller. Number and label sizes were adjusted, because Manrope letters are wider.
+- **Why this way:** Manrope looks more professional, is easy to read and has the rupee sign. One file holds every thickness. Hindi and Gujarati use the phone's own letters.
+- **Files:** app/layout.js, app/globals.css, components/Header.module.css, components/home/, components/bridge/LoanBridge.jsx, docs/prd/screens.md
+- **Tested:** Not tested. Only checked that the font has the rupee sign.
+- **Affects others:** Use `var(--font-main)` if you need to name the font. Most parts get it without any change.
+- **Not done:** Not looked at on a laptop or phone yet.
+
+## 16 Dec, 11:19 pm: Questions page
+- **What:** `/start` asks five questions: village, business, savings, similar shops and sales. The loan and daily sales update while typing. The last step shows a short result. "Use my location" finds the nearest village.
+- **Why this way:** All answers sit in one `useState`, so going back loses nothing. The village list comes with the page, so search works at once on a slow connection. The location is compared on the phone and never sent.
+- **Files:** app/start/page.js, components/start/, components/home/villages.js, components/home/Home.jsx, lib/finance/schemes.js, lib/finance/input.js, messages/en/screens.json
+- **Tested:** 80 tests pass, 15 of them new. Lint is clean and the app builds. The page is about 28 KB when compressed.
+- **Affects others:** Shivam, the screen does not call `/api/villages`. It will call `/api/shops` when real shops are ready. Apurva, there are new lines in screens.json.
+- **Not done:** Not opened in a browser or on a phone. Answers are lost if the page is refreshed. No speaking yet.

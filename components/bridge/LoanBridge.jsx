@@ -50,7 +50,7 @@ function Pillar({ row, index, size, chosen }) {
 
 function Walker({ size, x, label }) {
   const { small, deck, bank, width } = size;
-  const labelWidth = label.length * (small ? 8.6 : 10) + 24;
+  const labelWidth = label.length * (small ? 9 : 10.6) + 24;
   const left = Math.max(x - labelWidth / 2, small ? 6 : bank / 2 + 52);
   const labelX = Math.min(left, width - labelWidth - 6);
   const top = deck - (small ? 104 : 112);
@@ -64,7 +64,7 @@ function Walker({ size, x, label }) {
       <path d={`M${x - 8} ${top + 35}h16l-8 9Z`} fill="var(--ink)" />
       <text
         x={labelX + labelWidth / 2} y={top + 24} textAnchor="middle"
-        fontSize={small ? 16 : 19} fontWeight="700" fill="#fff"
+        fontSize={small ? 15 : 18} fontWeight="700" fill="#fff"
       >
         {label}
       </text>

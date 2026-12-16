@@ -1,8 +1,9 @@
-import { Hind_Vadodara } from 'next/font/google';
+import { Manrope } from 'next/font/google';
 import './globals.css';
 
 // Next.js keeps a copy with our app, so the phone never asks Google for it.
-const hind = Hind_Vadodara({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-hind' });
+// One file holds every thickness.
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-main' });
 
 export const metadata = {
   title: 'ArthSetu',
@@ -14,7 +15,7 @@ export const viewport = { themeColor: '#ffffff' };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={hind.variable}>
+    <html lang="en" className={manrope.variable}>
       <body>{children}</body>
     </html>
   );

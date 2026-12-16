@@ -3,18 +3,19 @@
 .kite { transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1); }
 
 .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
-.tabs button { min-height: 54px; padding: 6px; border: 0; border-top: 4px solid transparent; background: #f3f5ef; color: var(--quiet); font-size: 17px; font-weight: 700; }
+.tabs button { min-height: 54px; padding: 6px; border: 0; border-top: 4px solid transparent; background: #f3f5ef; color: var(--quiet); font-size: 16px; font-weight: 700; }
 .tabs button[aria-pressed='true'] { border-top-color: var(--sun); background: var(--card); color: var(--deep); }
 
 .answer { padding: 18px 22px; }
 .top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
 .numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
 .numbers dt { color: var(--quiet); font-size: 16px; line-height: 1.3; }
-.numbers dd { color: var(--deep); font-size: 25px; font-weight: 700; line-height: 1.3; }
+.numbers dd { color: var(--deep); font-size: 23px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
 .note { color: var(--quiet); font-size: 16px; }
 
 @media (max-width: 600px) {
   .answer { padding: 16px; }
-  .tabs button { font-size: 16px; }
-  .numbers dd { font-size: 20px; }
+  .tabs button { font-size: 15px; }
+  .numbers { grid-template-columns: repeat(3, auto); }
+  .numbers dd { font-size: 17px; }
 }
