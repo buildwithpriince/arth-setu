@@ -4,7 +4,7 @@ const KM_PER_DEGREE = 111;
 const MAP_KM = 15;
 const RADIUS_KM = 10;
 const MAX_NAMES = 11;
-const KM_PER_LETTER = 0.45;
+const KM_PER_LETTER = 0.48;
 // The space our shop drawing and its name take up.
 const SHOP = { left: -3, right: 3, north: 0 };
 

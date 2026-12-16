@@ -94,3 +94,11 @@
 - **Tested:** 65 tests pass, lint is clean and the app builds. Looked at 360 and 1366 wide. Nothing is wider than the screen at 320, 360 and 1366.
 - **Affects others:** Apurva, the lines in screens.json changed again. Jeet, the scheme table shows the agreed sample from contracts/. Everyone, give your feature a link in Home.jsx when it works.
 - **Not done:** Features that are not built show "Coming soon". Not opened on a real phone, and speed was not measured again.
+
+## 16 Dec, 11:10 pm: New font for the whole website
+- **What:** English text now uses Manrope instead of Hind Vadodara. Headings are bolder and a little smaller. Number and label sizes were adjusted, because Manrope letters are wider.
+- **Why this way:** Manrope looks more professional, is easy to read and has the rupee sign. One file holds every thickness. Hindi and Gujarati use the phone's own letters.
+- **Files:** app/layout.js, app/globals.css, components/Header.module.css, components/home/, components/bridge/LoanBridge.jsx, docs/prd/screens.md
+- **Tested:** Not tested. Only checked that the font has the rupee sign.
+- **Affects others:** Use `var(--font-main)` if you need to name the font. Most parts get it without any change.
+- **Not done:** Not looked at on a laptop or phone yet.

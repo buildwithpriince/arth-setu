@@ -8,10 +8,10 @@
 
 /* On a phone each label sits above its three answers, so nothing scrolls sideways. */
 @media (max-width: 600px) {
-  .table, .table thead, .table tbody { display: block; font-size: 16px; }
+  .table, .table thead, .table tbody { display: block; font-size: 15px; }
   .table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 4px; border-bottom: 1px solid var(--line); }
   .table thead tr { background: var(--leaf); }
   .table tr > * { padding: 2px 6px; border: 0; }
   .table tr > :first-child { grid-column: 1 / -1; width: auto; }
-  .table small { font-size: 15px; }
+  .table small { font-size: 14px; }
 }
