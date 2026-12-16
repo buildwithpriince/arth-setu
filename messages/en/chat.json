@@ -56,5 +56,12 @@
   "ready_term_own_money": "You put in this money from your own savings.",
   "what_if_ask_again": "Enter the new amount again.",
   "what_if_need_profit": "Enter what you keep from every ₹100 sold.",
-  "what_if_need_costs": "Enter your costs every month."
+  "what_if_need_costs": "Enter your costs every month.",
+  "what_if_change_margin": "With savings of {amount}, here is your estimate.",
+  "what_if_change_profit_per_100": "You would keep ₹{amount} from every ₹100 sold.",
+  "what_if_change_monthly_fixed_cost": "Your costs would be {amount} a month.",
+  "what_if_change_expected_monthly_sales": "You expect to sell {amount} a month.",
+  "what_if_loan": "You could apply for up to {loan}.",
+  "what_if_daily_sales": "You would need to sell about {daily} a day.",
+  "what_if_capped": "Your savings are more than this scheme can use."
 }
