@@ -30,3 +30,11 @@
 - **Tested:** 26 tests pass. All eight agreed cases and every row of the sample table match.
 - **Affects others:** Jeet can use `import { buildSchedule } from '@/lib/finance'`. **Pass `rate: 1200` for 12%, not `12`.** Everyone's tests can now use `@/` and load files that start with `server-only`.
 - **Not done:** `buildPlan()` is not ready. `/api/finance/plan` still returns the sample.
+
+## 16 Dec, 8:12 pm: Sales calculator
+- **What:** Works out the sales needed per month and per day, if the user can repay, a safer loan, and how the money splits.
+- **Why this way:** The ratio is rounded down, so 0.996 never shows as 1.00. The safer loan keeps the same scheme's interest and time, so it is an estimate.
+- **Files:** lib/finance/sales.js, lib/finance/sales.test.js. schedule.js now exports `RATE_DIVISOR`.
+- **Tested:** 38 tests pass. The three examples in `money.md` and the sales numbers in the sample match.
+- **Affects others:** Nothing to use yet. `buildPlan()` comes next.
+- **Not done:** Doesn't handle seasonal sales. `/api/finance/plan` still returns the sample.
