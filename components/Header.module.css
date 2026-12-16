@@ -1,25 +1,26 @@
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 20px;
-  background: var(--sky);
+.header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: var(--card); }
+.row { display: flex; gap: 22px; align-items: center; width: min(1200px, 100% - 40px); min-height: 72px; margin-inline: auto; }
+.name { display: flex; gap: 10px; align-items: center; min-height: 48px; color: var(--deep); font-size: 25px; font-weight: 700; text-decoration: none; }
+.links { display: flex; gap: 4px; margin-inline: auto; }
+.links a { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: 8px; color: var(--quiet); font-size: 17px; text-decoration: none; white-space: nowrap; }
+.links a:hover { background: var(--leaf); color: var(--deep); }
+.languages { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.languages button { min-width: 44px; border: 0; background: none; font-weight: 700; }
+.languages button[aria-pressed='true'] { background: var(--brand); color: #fff; }
+.start { display: flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 10px; background: var(--brand); color: #fff; font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.menu { display: none; }
+
+@media (max-width: 1120px) {
+  .links { position: absolute; inset: 100% 0 auto; display: none; padding: 8px 20px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .open { display: grid; }
+  .languages { margin-left: auto; }
+  .menu { display: grid; place-items: center; width: 48px; border: 1px solid var(--line); border-radius: 10px; background: none; }
 }
 
-.name {
-  display: flex;
-  align-items: center;
-  min-height: var(--tap-size);
-  font-size: 22px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.language {
-  min-height: var(--tap-size);
-  padding: 0 10px;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: #fff;
+@media (max-width: 600px) {
+  .row { gap: 10px; width: calc(100% - 32px); min-height: 64px; }
+  .start { display: none; }
+  .name { gap: 7px; font-size: 20px; }
+  .name svg { width: 32px; height: 32px; }
+  .languages button { min-width: 40px; }
 }

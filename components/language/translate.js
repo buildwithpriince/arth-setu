@@ -1,6 +1,6 @@
 export const DEFAULT_LANGUAGE = 'en';
 export const LANGUAGE_NAMES = { en: 'English', hi: 'हिन्दी', gu: 'ગુજરાતી' };
-// For the small buttons on the cover: the first letter of each alphabet.
+// Shown on narrow phones, where the full names do not fit.
 export const LANGUAGE_LETTERS = { en: 'A', hi: 'अ', gu: 'અ' };
 
 export function isLanguage(value) {

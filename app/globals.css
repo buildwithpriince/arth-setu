@@ -1,11 +1,15 @@
 :root {
-  --ink: #3a1140;
-  --page: #ffffff;
-  --sky: #ffb3c7;
-  --roof: #e56a8c;
-  --roof-dark: #c94f72;
-  --kite-yellow: #ffe14d;
-  --kite-purple: #7b2cbf;
+  --ink: #1e2a23;
+  --quiet: #55625a;
+  --page: #fafaf6;
+  --card: #ffffff;
+  --line: #dfe3da;
+  --brand: #1b5e3a;
+  --deep: #12402a;
+  --leaf: #e2eee2;
+  --sky: #dcecec;
+  --water: #a9d3d6;
+  --sun: #f2b233;
 
   /* Always shown with a word and an icon, never colour alone. */
   --good: #2e6b3e;
@@ -31,16 +35,45 @@
 
 html {
   color-scheme: light;
+  scroll-behavior: smooth;
+  /* Keeps headings out from under the header when a menu link jumps to them. */
+  scroll-padding-top: 88px;
 }
 
 body {
   min-height: var(--screen);
   color: var(--ink);
   background: var(--page);
-  /* The phone's own letters. It already has English, Hindi and Gujarati, so nothing is downloaded. */
-  font-family: system-ui, sans-serif;
+  /* Hind Vadodara is only for English. Hindi and Gujarati use the phone's own letters. */
+  font-family: var(--font-hind), system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--deep);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(34px, 4.5vw, 58px);
+}
+
+h2 {
+  font-size: clamp(28px, 3.1vw, 42px);
+}
+
+h3 {
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+/* Saves a 28 KB download. Phones already have good Gujarati letters. */
+:lang(gu) {
+  font-family: system-ui, sans-serif;
 }
 
 button,
@@ -60,11 +93,15 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--kite-purple);
+  outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   * {
     animation: none !important;
     transition: none !important;
