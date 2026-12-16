@@ -22,7 +22,7 @@
 ### Thursday
 - [ ] **4. Compare schemes.** `docs/prd/schemes.md`. Needs Prince's `buildSchedule()`.
   **Done when:** the results match `contracts/compare.response.json` and the test table.
-- [ ] **5. "What if" calculation.** `chatbot.md`. Needs Prince's `buildPlan()`.
+- [x] **5. "What if" calculation.** `chatbot.md`. Needs Prince's `buildPlan()`.
   **Done when:** the numbers match `contracts/chat.response.json`, and bad values are refused.
 - [ ] **6. Connect Gemini.** Needs Apurva's `askGemini()`, `buildFacts()` and `checkText()`.
   **Done when:** every test in `chatbot.md` passes, and you've tried the "Ignore your rules" message by hand.

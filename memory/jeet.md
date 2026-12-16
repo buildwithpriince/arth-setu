@@ -23,3 +23,9 @@
 - **Files** — `lib/chat/ready-made.js`, its tests, `components/chat/`, and `messages/en/chat.json`.
 - **Tested** — 153 tests, lint and build passed. All six answers worked at 360 × 800 with and without a report and made zero chat requests.
 - **Affects others** — Prince can mount the chat button on the report. Apurva can translate the new chat keys.
+
+## 17 Dec, 2:01 am: What-if calculation
+- **What** — Checks proposed changes and repeats their amounts in a reply based on the updated plan.
+- **Why this way** — The calculator runs once. An unaffordable or tight result includes the safer amount.
+- **Files** — `lib/chat/what-if.js`, its tests, `lib/chat/messages.js`, and `messages/en/chat.json`.
+- **Tested** — 172 tests, lint and build passed. The ₹2,00,000 scenario matches the chat contract numbers.
