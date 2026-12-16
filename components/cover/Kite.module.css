@@ -1,30 +1,56 @@
+/*
+  --u is one step of the drawing, which is 320 steps wide and 250 high.
+  It grows with the phone. So the picture fills the space, and the words still fit.
+*/
 .scene {
+  --words-height: 390px;
+  --u: clamp(0.8px, (var(--screen) - var(--words-height)) / 250, min(100vw / 320, 1.9px));
+
   position: relative;
-  width: 320px;
-  height: 210px;
-  align-self: center;
+  flex: 1;
+  min-height: calc(var(--u) * 250);
+  /* Pulls the roofs out to both edges of the screen. */
+  margin: 0 calc(-1 * var(--side));
   overflow: hidden;
 }
 
+.stage {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--u) * 160);
+  width: calc(var(--u) * 320);
+  height: calc(var(--u) * 250);
+}
+
 .roof,
-.farRoof {
+.farRoof,
+.farRoof::before {
   position: absolute;
   bottom: 0;
   background: var(--roof);
-  border-top: 6px solid var(--ink);
 }
 
 .roof {
   left: 0;
-  width: 110px;
-  height: 32px;
+  width: calc(50% - var(--u) * 50);
+  height: calc(var(--u) * 50);
+  border-top: calc(var(--u) * 9) solid var(--ink);
 }
 
 .farRoof {
   right: 0;
-  width: 84px;
-  height: 18px;
-  border-top: 0;
+  width: calc(50% - var(--u) * 66);
+  height: calc(var(--u) * 34);
+}
+
+/* The small room on the far roof. */
+.farRoof::before {
+  content: '';
+  bottom: 100%;
+  left: calc(var(--u) * 46);
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 24);
+  background: var(--roof-dark);
 }
 
 /* Only transform changes. The phone's graphics chip can do that without redrawing the page. */
@@ -36,61 +62,61 @@
   will-change: transform;
 }
 
+/* Drawn at its biggest size, because making it smaller keeps the edges sharp. */
 .kite {
-  left: -55px;
-  top: -68px;
-  width: 110px;
-  height: 156px;
-  transform-origin: 55px 68px;
+  left: calc(var(--u) * -74.25);
+  top: calc(var(--u) * -91.8);
+  width: calc(var(--u) * 148.5);
+  height: calc(var(--u) * 210.6);
+  transform-origin: calc(var(--u) * 74.25) calc(var(--u) * 91.8);
 }
 
 .person {
-  left: -20px;
-  top: -72px;
-  width: 50px;
-  height: 74px;
-  transform-origin: 20px 72px;
+  left: calc(var(--u) * -20);
+  top: calc(var(--u) * -72);
+  width: calc(var(--u) * 50);
+  height: calc(var(--u) * 74);
+  transform-origin: calc(var(--u) * 20) calc(var(--u) * 72);
 }
 
-/* 100px long, so scaleX(1.5) makes it 150px. It starts at the hand. */
+/* 100 steps long, so scaleX(1.5) makes it 150. It starts at the hand. */
 .string {
   left: 0;
   top: 0;
-  width: 100px;
-  height: 2px;
-  background: var(--ink);
+  width: calc(var(--u) * 100);
+  height: calc(var(--u) * 20);
   transform-origin: 0 0;
 }
 
 /* A small kite: easy to hold. */
 .comfortable .kite {
-  transform: translate(230px, 70px) rotate(8deg) scale(0.45);
+  transform: translate(calc(var(--u) * 235), calc(var(--u) * 65)) rotate(8deg) scale(0.4);
 }
 .comfortable .person {
-  transform: translate(58px, 178px);
+  transform: translate(calc(var(--u) * 60), calc(var(--u) * 200));
 }
 .comfortable .string {
-  transform: translate(82px, 122px) rotate(-19.4deg) scaleX(1.57);
+  transform: translate(calc(var(--u) * 84), calc(var(--u) * 144)) rotate(-27.6deg) scaleX(1.7);
 }
 
 /* A bigger kite: it starts to pull. */
 .tight .kite {
-  transform: translate(216px, 76px) rotate(4deg) scale(0.75);
+  transform: translate(calc(var(--u) * 220), calc(var(--u) * 78)) rotate(4deg) scale(0.68);
 }
 .tight .person {
-  transform: translate(70px, 178px) rotate(10deg);
+  transform: translate(calc(var(--u) * 74), calc(var(--u) * 200)) rotate(10deg);
 }
 .tight .string {
-  transform: translate(103px, 127px) rotate(-24.3deg) scaleX(1.24);
+  transform: translate(calc(var(--u) * 107), calc(var(--u) * 149)) rotate(-32.2deg) scaleX(1.33);
 }
 
 /* Too big: it lifts the person off the roof. */
 .not_affordable .kite {
-  transform: translate(240px, 74px) rotate(-10deg) scale(1.15);
+  transform: translate(calc(var(--u) * 238), calc(var(--u) * 90)) rotate(-10deg);
 }
 .not_affordable .person {
-  transform: translate(112px, 148px) rotate(28deg);
+  transform: translate(calc(var(--u) * 112), calc(var(--u) * 165)) rotate(28deg);
 }
 .not_affordable .string {
-  transform: translate(159px, 110px) rotate(-24deg) scaleX(0.89);
+  transform: translate(calc(var(--u) * 159), calc(var(--u) * 127)) rotate(-25.1deg) scaleX(0.87);
 }

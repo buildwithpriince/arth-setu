@@ -3,6 +3,7 @@
   --page: #ffffff;
   --sky: #ffb3c7;
   --roof: #e56a8c;
+  --roof-dark: #c94f72;
   --kite-yellow: #ffe14d;
   --kite-purple: #7b2cbf;
 
@@ -12,6 +13,14 @@
   --bad: #a3211b;
 
   --tap-size: 48px;
+  --screen: 100vh;
+}
+
+/* 100vh also counts the part behind the phone browser's bar. 100svh does not. */
+@supports (height: 100svh) {
+  :root {
+    --screen: 100svh;
+  }
 }
 
 * {
@@ -25,7 +34,7 @@ html {
 }
 
 body {
-  min-height: 100vh;
+  min-height: var(--screen);
   color: var(--ink);
   background: var(--page);
   /* The phone's own letters. It already has English, Hindi and Gujarati, so nothing is downloaded. */
