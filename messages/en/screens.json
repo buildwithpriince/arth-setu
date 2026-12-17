@@ -236,5 +236,6 @@
   "shops_you_told_us": "Shops you told us about",
   "shops_you_told_us_note": "Entered by you in Step 1 — kept separate from map data",
   "skipped": "Skipped",
-  "no_shops_on_map": "No shops on the map"
+  "no_shops_on_map": "No shops on the map",
+  "location_coarse": "Your browser only gave an approximate network location. Please type or pick your village manually."
 }

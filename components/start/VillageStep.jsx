@@ -14,7 +14,8 @@ function askPhone(onPlace, onError) {
     onError({ code: 0 });
     return;
   }
-  const found = ({ coords }) => onPlace({ lat: coords.latitude, lon: coords.longitude });
+  const found = ({ coords }) =>
+    onPlace({ lat: coords.latitude, lon: coords.longitude, accuracy: coords.accuracy });
   navigator.geolocation.getCurrentPosition(found, onError, {
     enableHighAccuracy: true,
     timeout: LOCATION_WAIT_MS,
@@ -113,8 +114,14 @@ export default function VillageStep({ answers, change, villages, quickVillages }
 
   const findMe = () => {
     setLocationSource(null);
+    setText('');
+    change({ village: null });
     setMessage('finding_location');
-    const onPlace = async ({ lat, lon }) => {
+    const onPlace = async ({ lat, lon, accuracy }) => {
+      if (Number.isFinite(accuracy) && accuracy > 3000) {
+        setMessage('location_coarse');
+        return;
+      }
       try {
         const res = await fetch(`/api/villages?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&radius_km=15`);
         if (res.ok) {
