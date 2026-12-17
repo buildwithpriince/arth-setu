@@ -22,7 +22,11 @@
   position: fixed;
   z-index: 5;
   inset-inline-end: max(1rem, env(safe-area-inset-right));
-  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  inset-block-end: var(--chat-bottom, 1rem);
+  margin-block-end: max(
+    0px,
+    max(env(safe-area-inset-bottom), var(--chat-keyboard, 0px) + 1rem) - var(--chat-bottom, 1rem)
+  );
   inline-size: 4rem;
   block-size: 4rem;
   border-radius: 50%;
@@ -33,7 +37,7 @@
   inset: 0 0 0 auto;
   inline-size: min(100%, 30rem);
   max-inline-size: none;
-  block-size: 100dvh;
+  block-size: min(100dvh, var(--chat-visible-height, 100dvh));
   max-block-size: none;
   margin: 0;
   overflow: hidden;
