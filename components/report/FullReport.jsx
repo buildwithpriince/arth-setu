@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Area } from '../area/AreaReport';
+import SavePdf from '../extras/SavePdf';
 import { formatRupees } from '../formatRupees';
 import { useLanguage } from '../language/useLanguage';
 import SchemeCompare from '../schemes/SchemeCompare';
@@ -68,6 +69,7 @@ export default function FullReport({ villages }) {
     <ReportFrame>
       {(answers, plan) => (
         <>
+          <div className={styles.save}><SavePdf /></div>
           <CanRepay plan={plan} />
           <KeyNumbers plan={plan} />
           <PaymentSummary plan={plan} />
