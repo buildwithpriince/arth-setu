@@ -20,8 +20,8 @@ describe('schemes follow the answers', () => {
     expect(pmegp).toMatchObject({ fit: 'unlikely', loan_amount: 130000 });
   });
 
-  it('gives repairs the service limit without the selling warning', () => {
-    const [, , pmegp] = compare({ margin: 300000, category: 'repair', activity: undefined });
+  it.each(['repair', 'other'])('gives %s the service limit without the selling warning', (category) => {
+    const [, , pmegp] = compare({ margin: 300000, category, activity: undefined });
     // Help is 25% of 20,00,000, not of the full 30,00,000.
     expect(pmegp).toMatchObject({ fit: 'check', government_help: 500000 });
     expect(pmegp.reasons).not.toContain('PMEGP_SELLING_ONLY_LIMITED');
