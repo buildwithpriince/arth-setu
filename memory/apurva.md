@@ -33,3 +33,8 @@
 
 ## Task 6 (complete): Translate chat.json
 - Translated all 72 keys of Jeet's `messages/en/chat.json` (PR #11 & #12) into `messages/hi/chat.json` and `messages/gu/chat.json` with exact `{placeholders}` and `WORDS.md` phrasing.
+
+## Task 7 (Part 1) & Task 8: Wire compareSchemes() + Saved reports
+- Wired real `compareSchemes()` from `lib/schemes` into `app/api/report/route.js` (keeping sample `location` until Shivam merges `lib/location`).
+- Added `lib/advice/save.js` (`saveReport`, `loadReport`), wired `saveReport()` into `POST /api/report` (graceful `report_id: null` fallback if Supabase is unconfigured), and implemented `GET /api/report/[id]` in `app/api/report/[id]/route.js`.
+- Added `lib/advice/save-report.test.js`.
