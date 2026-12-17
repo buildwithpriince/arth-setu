@@ -19,6 +19,7 @@
   "limit": "You can still use the ready questions.",
   "ready_answer": "Ready answer",
   "ai_answer": "AI answer",
+  "sample_answer": "Sample reply",
   "ready_report_missing": "Start the questions to get your report.",
   "ready_add_costs": "Enter what you keep from every ₹100 sold. Add your costs every month.",
   "ready_add_expected_sales": "Enter how much you expect to sell each month.",
