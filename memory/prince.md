@@ -199,3 +199,11 @@
 - **Tested:** Not tested yet.
 - **Affects others:** Jeet, this changes your `components/chat/`, only the look and the press outside to close. Apurva, please check three draft lines in Hindi and Gujarati: `open`, `open_more` and `helper`.
 - **Not done:** Not opened on a real phone.
+
+## 17 Dec, 6:52 pm: Save as PDF and examples in the app
+- **What:** The full report has Jeet's "Save as PDF" button at the top. The menu on every page has "See an example", which opens Jeet's examples page.
+- **Why this way:** Both were already built, but no page led to them. The words were already in all three languages, so there is no new text.
+- **Files:** components/report/FullReport.jsx, components/report/Report.module.css, components/Header.jsx
+- **Tested:** Not tested yet.
+- **Affects others:** Jeet, `app/print.css` makes every background clear, so the coloured bars in the report will probably be missing from the PDF.
+- **Not done:** The PDF was not checked on a computer or a real phone.
