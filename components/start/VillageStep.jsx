@@ -37,7 +37,9 @@ function VillageButton({ village, chosen, onChoose }) {
 
 export default function VillageStep({ answers, change, villages, quickVillages }) {
   const { t } = useLanguage('screens');
-  const [text, setText] = useState(answers.village?.name || '');
+  const [typedText, setTypedText] = useState(answers.village?.name || '');
+  const [isTyping, setIsTyping] = useState(false);
+  const text = isTyping ? typedText : (answers.village?.name || typedText);
   const [remoteMatches, setRemoteMatches] = useState(null);
   const [searching, setSearching] = useState(false);
   const [message, setMessage] = useState(null);
@@ -98,7 +100,8 @@ export default function VillageStep({ answers, change, villages, quickVillages }
   const choose = (village) => {
     isUserTypingRef.current = false;
     setRemoteMatches(null);
-    setText(village.name);
+    setIsTyping(false);
+    setTypedText(village.name);
     setMessage(null);
     change({ village });
   };
@@ -125,7 +128,8 @@ export default function VillageStep({ answers, change, villages, quickVillages }
           autoComplete="off"
           onChange={(event) => {
             isUserTypingRef.current = true;
-            setText(event.target.value);
+            setIsTyping(true);
+            setTypedText(event.target.value);
           }}
         />
       </label>

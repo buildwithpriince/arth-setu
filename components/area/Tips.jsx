@@ -14,6 +14,7 @@ export default function Tips({ category, answers }) {
   const { language, t: adviceText } = useLanguage('advice');
   const hasTips = HAS_TIPS.includes(category);
   const [reportState, setReportState] = useState({ payload: null, data: null });
+  const [speaking, setSpeaking] = useState(false);
 
   const hasSalesPair = answers?.profit_per_100 != null && answers?.monthly_fixed_cost != null;
   const payload = hasTips && answers?.village?.code && answers?.margin
@@ -91,9 +92,41 @@ export default function Tips({ category, answers }) {
       ? adviceText('source_gemini')
       : adviceText('source_ready_made');
 
+  const toggleSpeak = () => {
+    if (typeof window === 'undefined' || !window.speechSynthesis || !activeAdvice) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    const text = [
+      activeAdvice.headline,
+      activeAdvice.money,
+      ...Object.values(lists).flat(),
+    ].filter(Boolean).join('. ');
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = language === 'hi' ? 'hi-IN' : language === 'gu' ? 'gu-IN' : 'en-IN';
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    window.speechSynthesis.cancel();
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  };
+
   return (
     <section className={styles.card}>
-      <h2>{adviceText('section_title')}</h2>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+        <h2>{adviceText('section_title')}</h2>
+        {hasTips && activeAdvice && (
+          <button
+            type="button"
+            onClick={toggleSpeak}
+            style={{ padding: '6px 12px', borderRadius: '999px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
+          >
+            {speaking ? adviceText('stop_listening') : adviceText('listen_advice')}
+          </button>
+        )}
+      </div>
       <p className={styles.note}>
         {hasTips ? `${t('tips_note')} (${sourceLabel})` : t('not_available')}
       </p>

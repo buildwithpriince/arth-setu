@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { buildPlan, planFields } from '@/lib/finance';
 import { compareSchemes } from '@/lib/schemes';
+import { haversineKm } from '@/lib/geo/haversine';
+import { GET as getShops } from '@/app/api/shops/route';
 import { buildReport } from '@/lib/advice';
 import { saveReport } from '@/lib/advice/save';
 import { readVillages } from '@/components/home/villages';
 
 export const maxDuration = 60;
 
-// Villages found by name search are not in our list, so the request gives their name.
 function findVillage({ village_code, village_name, block_name }) {
   const known = readVillages().find(({ code }) => code === village_code);
   if (known) return { village_code, name: known.name, block: known.block, lat: known.lat, lon: known.lon };
@@ -16,25 +17,15 @@ function findVillage({ village_code, village_name, block_name }) {
   return { village_code, name: village_name, block: block_name ?? '', lat: null, lon: null };
 }
 
-const missing = (source) => ({ value: null, source, quality: 'missing', as_of: null });
-
-// Everything we do not know yet is 'missing'. Sample numbers must never reach a real report.
-function locationFor(village, { category, radius_km, shops_user_count }) {
-  return {
-    village,
-    area_type: null,
-    category,
-    radius_km,
-    villages_in_radius: missing('DataMeet village map'),
-    people: missing('WorldPop estimate'),
-    shops_on_map: missing('Overture Maps'),
-    shops_user_count: shops_user_count == null ? missing('You') : { value: shops_user_count, source: 'You', quality: 'measured', as_of: null },
-    people_per_shop: missing('Calculated'),
-    usual_profit_per_100: { low: null, high: null, source: null, quality: 'missing' },
-    prices: [],
-    nearest_shops: [],
-    warnings: ['SHOPS_INCOMPLETE'],
-  };
+function countVillagesInRadius(center, radiusKm) {
+  const list = readVillages();
+  if (!list.length || !Number.isFinite(center?.lat) || !Number.isFinite(center?.lon)) return null;
+  let count = 0;
+  for (const v of list) {
+    if (v.code === center.village_code) continue;
+    if (haversineKm(center.lat, center.lon, v.lat, v.lon) <= radiusKm) count += 1;
+  }
+  return count;
 }
 
 const ReportRequestShape = z
@@ -59,6 +50,81 @@ const ReportRequestShape = z
     'Give both profit_per_100 and monthly_fixed_cost, or neither.'
   );
 
+async function buildRealLocation(resolvedVillage, inputs) {
+  let geo = null;
+  if (Number.isFinite(resolvedVillage.lat) && Number.isFinite(resolvedVillage.lon)) {
+    try {
+      const params = new URLSearchParams({
+        lat: String(resolvedVillage.lat),
+        lon: String(resolvedVillage.lon),
+        category: inputs.category,
+        village_code: resolvedVillage.village_code,
+        region_label: `${resolvedVillage.name}, ${resolvedVillage.block}`,
+      });
+      if (inputs.shops_user_count != null) params.set('user_count', String(inputs.shops_user_count));
+      const geoRes = await getShops(new Request(`http://localhost/api/shops?${params.toString()}`));
+      if (geoRes.ok) geo = await geoRes.json();
+    } catch {
+      geo = null;
+    }
+  }
+
+  const peopleValue = inputs.radius_km === 5 ? (geo?.people_5km ?? null) : (geo?.people_10km ?? null);
+  const mappedShops = inputs.radius_km === 5 ? (geo?.competitors_5km ?? []) : (geo?.competitors_10km ?? []);
+  const hasMappedCoverage = geo && geo.data_source !== 'supabase_empty' && geo.osm_coverage_level !== 'none';
+  const shopsOnMapValue = hasMappedCoverage ? mappedShops.length : null;
+  const peoplePerShop =
+    peopleValue != null && shopsOnMapValue != null && shopsOnMapValue > 0
+      ? Math.round(peopleValue / shopsOnMapValue)
+      : null;
+
+  return {
+    village: resolvedVillage,
+    area_type: resolvedVillage.block === 'Vadodara' ? 'near_city' : 'rural',
+    category: inputs.category,
+    radius_km: inputs.radius_km,
+    villages_in_radius: {
+      value: countVillagesInRadius(resolvedVillage, inputs.radius_km),
+      source: 'DataMeet village map',
+      quality: Number.isFinite(resolvedVillage.lat) ? 'measured' : 'missing',
+      as_of: null,
+    },
+    people: {
+      value: peopleValue,
+      source: 'WorldPop estimate',
+      quality: peopleValue == null ? 'missing' : 'estimate',
+      as_of: geo?.people_year ?? null,
+    },
+    shops_on_map: {
+      value: shopsOnMapValue,
+      source: 'OpenStreetMap',
+      quality: shopsOnMapValue == null ? 'missing' : 'partial',
+      as_of: geo?.retrieved_at ? geo.retrieved_at.slice(0, 10) : null,
+    },
+    shops_user_count: {
+      value: inputs.shops_user_count ?? null,
+      source: 'You',
+      quality: inputs.shops_user_count == null ? 'missing' : 'measured',
+      as_of: null,
+    },
+    people_per_shop: {
+      value: peoplePerShop,
+      source: 'Calculated',
+      quality: peoplePerShop == null ? 'missing' : 'estimate',
+      as_of: null,
+    },
+    usual_profit_per_100: { low: null, high: null, source: null, quality: 'missing' },
+    prices: [],
+    nearest_shops: mappedShops.slice(0, 5).map((s) => ({
+      name: s.name ?? null,
+      distance_km: s.distance_km ?? null,
+      lat: s.lat,
+      lon: s.lon,
+    })),
+    warnings: ['PEOPLE_IS_ESTIMATE', 'SHOPS_INCOMPLETE'],
+  };
+}
+
 export async function POST(request) {
   try {
     const body = await request.json();
@@ -73,6 +139,7 @@ export async function POST(request) {
     const inputs = parsed.data;
     const village = findVillage(inputs);
     if (!village) return NextResponse.json({ error: 'Unknown village' }, { status: 400 });
+
     const plan = buildPlan({
       margin: inputs.margin,
       category: inputs.category,
@@ -91,7 +158,6 @@ export async function POST(request) {
       special_group: false,
       bank_rate_percent: 12,
     });
-    // Align with components/schemes/compareFor.js: repair is a service, not selling-only
     const compare = isService
       ? {
           ...rawCompare,
@@ -103,7 +169,7 @@ export async function POST(request) {
         }
       : rawCompare;
 
-    const location = locationFor(village, inputs);
+    const location = await buildRealLocation(village, inputs);
 
     const report = await buildReport({
       inputs,

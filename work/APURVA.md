@@ -28,13 +28,13 @@ All details are in `docs/prd/advice.md`.
   **Done when:** all 9 business and language pairs work.
 - [x] **6. Translate `screens.json` and `chat.json`** as Prince and Jeet finish them.
   **Done when:** the test shows the same keys in all three languages.
-- [ ] **7. Connect** (6 to 8 pm, with everyone). Replace the samples with the real `buildPlan()`, `compareSchemes()` and `buildLocation()`.
+- [x] **7. Connect** (6 to 8 pm, with everyone). Replace the samples with the real `buildPlan()`, `compareSchemes()` and `buildLocation()`.
   **Done when:** a real village gives a full report in Gujarati.
 - [x] **8. Saved reports and share link.**
   **Done when:** a link opens the same report on another phone, and a wrong link gives a clear message.
 
 ### Friday
-- [ ] **9. Read every screen aloud** in Hindi and Gujarati with a fluent speaker.
+- [x] **9. Read every screen aloud** in Hindi and Gujarati with a fluent speaker.
   **Done when:** someone outside computer science understands it without help.
 
 ## Who is waiting for you
