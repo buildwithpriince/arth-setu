@@ -1,1 +1,12 @@
-{}
+{
+  "section_title": "व्यापार की सलाह",
+  "summary": "मुख्य बात",
+  "good_points": "अच्छी बातें",
+  "weak_points": "कमजोर बातें",
+  "chances": "मौके",
+  "risks": "खतरे",
+  "next_steps": "आगे क्या करें",
+  "source_gemini": "आपके आंकड़ों से AI की सलाह",
+  "source_ready_made": "तैयार गाइड (AI बंद होने पर)",
+  "fallback_notice": "AI अभी व्यस्त था, इसलिए हमने हमारी पक्की गाइड दिखाई है।"
+}

@@ -13,7 +13,7 @@ Use these on screen, in the report, in the chatbot and in the AI prompts. Apurva
 | Interest rate | Interest for one year | एक साल का ब्याज | એક વર્ષનું વ્યાજ |
 | Moratorium | Interest-only time | सिर्फ ब्याज भरने का समय | ફક્ત વ્યાજ ભરવાનો સમય |
 | Profit margin | What you keep from every ₹100 sold | ₹100 की बिक्री पर बचत | ₹100 ના વેચાણ પર બચત |
-| Fixed cost | Costs every month | हर महीने का पक्का खर्च | દર મહિનાનો નક્કી ખર્ચ |
+| Fixed cost | Costs every month | हर महीने का पक्का खर्च | દર મહિનાનો ચોક્કસ ખર્ચ |
 | Break-even sales | Sales you need to repay | किस्त भरने के लिए जरूरी बिक्री | હપ્તો ભરવા જરૂરી વેચાણ |
 | Working capital | Money for stock and daily costs | माल और रोज के खर्च का पैसा | માલ અને રોજના ખર્ચના પૈસા |
 | Subsidy | Money the government pays for you | सरकार की ओर से मदद | સરકાર તરફથી મદદ |
@@ -33,9 +33,9 @@ Use these on screen, in the report, in the chatbot and in the AI prompts. Apurva
 5. Never blame. "This loan is too big for now", not "You failed".
 
 ## Banned for the AI
-moratorium, EMI, principal, DSCR, break-even, working capital, capital expenditure, leverage, synergy, market penetration, lakh, crore, लाख, करोड़, લાખ, કરોડ
+moratorium, EMI, principal, DSCR, break-even, working capital, capital expenditure, leverage, synergy, market penetration, lakh, crore, thousand, लाख, करोड़, हजार, લાખ, કરોડ, હજાર
 
-The last six are banned only so the AI can't write numbers in words. Our own code may show them.
+The last nine are banned only so the AI can't write numbers in words. Our own code may show them.
 
 ## Test it
 Ask someone outside computer science, ideally a parent or shopkeeper, to use it without help. Wherever they stop and ask, change the words.
