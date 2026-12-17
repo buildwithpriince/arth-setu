@@ -14,11 +14,11 @@
 All details are in `docs/prd/advice.md`.
 
 ### Wednesday
-- [ ] **1. Gemini key and words.** Make the key in Google AI Studio and share it privately with the team. Read `docs/WORDS.md` aloud and fix anything that sounds like a bank letter. You don't need the base for this.
+- [x] **1. Gemini key and words.** Make the key in Google AI Studio and share it privately with the team. Read `docs/WORDS.md` aloud and fix anything that sounds like a bank letter. You don't need the base for this.
   **Done when:** Prince has the key and the exact model name, and the word list is checked.
-- [ ] **2. Facts, blanks and checks.** `facts.js` and `check.js`. **Jeet is waiting for these.**
+- [x] **2. Facts, blanks and checks.** `facts.js` and `check.js`. **Jeet is waiting for these.**
   **Done when:** digits in all three scripts, unknown blanks and banned words are refused.
-- [ ] **3. English ready-made advice** for dairy, retail and textiles.
+- [x] **3. English ready-made advice** for dairy, retail and textiles.
   **Done when:** `/api/report` returns a full report with no AI.
 
 ### Thursday
