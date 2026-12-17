@@ -20,7 +20,7 @@ function askPhone(onPlace, onError) {
 
 function VillageButton({ village, chosen, onChoose }) {
   return (
-    <button type="button" aria-pressed={village === chosen} onClick={() => onChoose(village)}>
+    <button type="button" aria-pressed={village.code === chosen?.code} onClick={() => onChoose(village)}>
       {/* Some villages share a name, so the block is shown too. */}
       <b>{village.name}</b>
       <span>{village.block}</span>
@@ -68,7 +68,7 @@ export default function VillageStep({ answers, change, villages, quickVillages }
       <p>{t('quick_villages')}</p>
       <div className={styles.choice}>
         {quickVillages.map((village) => (
-          <button key={village.code} type="button" aria-pressed={village === answers.village} onClick={() => chooseQuick(village)}>
+          <button key={village.code} type="button" aria-pressed={village.code === answers.village?.code} onClick={() => chooseQuick(village)}>
             {village.name}, {village.block}
           </button>
         ))}

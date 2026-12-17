@@ -8,8 +8,8 @@
 
 .step { margin-top: 20px; padding: 24px; border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); }
 .step h2 { font-size: 26px; }
-/* Only the three questions with an id are numbered. */
-.step[id] h2::before { content: counter(step) '. '; counter-increment: step; color: var(--brand); }
+/* Numbers the three questions. */
+.step h2::before { content: counter(step) '. '; counter-increment: step; color: var(--brand); }
 
 .field { display: block; margin-bottom: 18px; font-weight: 700; }
 .box { display: block; width: 100%; max-width: 420px; min-height: 56px; margin-top: 6px; padding: 0 16px; border: 1px solid var(--quiet); border-radius: var(--corner); background: var(--card); font-size: 20px; }
@@ -51,7 +51,6 @@
 .total dt { color: var(--ink); font-weight: 600; }
 .total dd { color: var(--deep); font-size: 24px; }
 
-.answer { display: grid; gap: 12px; justify-items: start; padding-top: 16px; border-top: 1px dashed var(--line); font-size: 20px; }
 
 @media (max-width: 960px) {
   .columns { grid-template-columns: minmax(0, 1fr); gap: 20px; }

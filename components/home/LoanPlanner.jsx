@@ -6,44 +6,12 @@ import { buildPlan } from '@/lib/finance/plan.js';
 import LoanBridge from '../bridge/LoanBridge';
 import { formatRupees } from '../formatRupees';
 import { useLanguage } from '../language/useLanguage';
+import PaymentPicker from '../payments/PaymentPicker';
 import styles from './Home.module.css';
 
 const SAVINGS = [5000, 10000, 12000, 14000, 20000, 30000, 50000, 75000, 100000, 150000, 200000, 300000, 400000, 500000];
 const QUICK_SAVINGS = [12000, 50000, 100000, 200000];
 const FIRST_FULL_PAYMENT = 2;
-
-function paymentText(t, schedule, index) {
-  const { payment, interest, principal, phase } = schedule[index];
-  const line = t('payment_line', {
-    number: index + 1, total: schedule.length, months: (index + 1) * 3, amount: formatRupees(payment),
-  });
-  const more = phase === 'interest_only'
-    ? t('payment_interest_only')
-    : t('payment_split', { interest: formatRupees(interest), payback: formatRupees(principal) });
-  return <><b>{line}</b> {more}</>;
-}
-
-function PaymentPicker({ schedule, chosen, onChoose }) {
-  const { t } = useLanguage('screens');
-  const last = schedule.length - 1;
-  return (
-    <>
-      <div className={styles.picker}>
-        <button aria-label={t('earlier_payment')} onClick={() => onChoose(Math.max(0, chosen - 1))}>−</button>
-        <input
-          type="range" min="0" max={last} value={chosen} aria-label={t('choose_payment')}
-          onChange={(event) => onChoose(Number(event.target.value))}
-        />
-        <button aria-label={t('later_payment')} onClick={() => onChoose(Math.min(last, chosen + 1))}>+</button>
-      </div>
-      <p className={styles.paymentLine} aria-live="polite">{paymentText(t, schedule, chosen)}</p>
-      <p className={styles.key}>
-        <span><i style={{ background: 'var(--sun)' }} />{t('interest')}</span>
-        <span><i style={{ background: 'var(--brand)' }} />{t('pays_back')}</span>
-      </p>
-    </>
-  );
-}
 
 export default function LoanPlanner() {
   const { t } = useLanguage('screens');

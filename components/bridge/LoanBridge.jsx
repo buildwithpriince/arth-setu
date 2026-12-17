@@ -36,8 +36,8 @@ function Pillar({ row, index, size, chosen }) {
   return (
     <g data-payment={index} style={{ cursor: 'pointer' }}>
       <rect x={bank + step * index} y={deck} width={step} height={height - deck} fill="transparent" />
-      <rect x={x} y={deck + 9} width={pillar} height={interest} fill="var(--sun)" />
-      <rect x={x} y={deck + 9 + interest} width={pillar} height={payback} fill="var(--brand)" />
+      <rect x={x} y={deck + 9} width={pillar} height={interest} fill="var(--interest)" />
+      <rect x={x} y={deck + 9 + interest} width={pillar} height={payback} fill="var(--payback)" />
       {chosen && (
         <rect
           x={x - 3} y={deck + 6} width={pillar + 6} height={interest + payback + 6}

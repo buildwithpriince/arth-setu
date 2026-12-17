@@ -44,9 +44,13 @@ Label them "Example. Not a real person." Their inputs are invented, but the repo
 2. Your business. For textiles, also ask: "Will you make or stitch things?" Similar shops nearby are optional. Empty means "I don't know", which is `null` and never 0
 3. Your savings: a number box, a slider and four quick amounts
 
-The loan sheet changes while typing. Its button, "Check if I can repay", opens the sales questions and a live answer. These move to the report when it is built. **Try an example** in the header fills in everything from `data/demo-cases.json`.
+The loan sheet changes while typing. Its button, "Check if I can repay", opens the report. **Try an example** in the header fills in everything from `data/demo-cases.json`.
 
-**4. Report** (`/report`, and `/report/[id]` for saved ones), most important first:
+**4. Report** (`/report`, and `/report/[id]` for saved ones).
+
+The "Your loan" part is built. It shows the main numbers, the sales questions with a live answer and a slider, the choice to pay the first interest or add it to the loan, a chart and table of every payment, and how to use the money. It uses our own loan code on the phone. Comparing schemes and "Your area" come next.
+
+The full list, most important first:
 1. **Can you repay it?** Comfortable, tight or too much
 2. Sales you need per day, next to what you expect
 3. Loan: total cost, loan, your money. "You can borrow X. A safer amount is Y", only when Y is lower
@@ -63,7 +67,7 @@ Every fact has a small label: Measured, Partial, You told us, Estimate or Not av
 ## Server and client components
 In the App Router, components run on the **server** unless the file starts with `'use client'`. Questions and the calculator need clicks and typing, so they are client components. Keep the rest as server components where you can.
 
-Keep the answers in `useState` in one parent component, `components/start/Questions.jsx`. No state library.
+The first page and the report share the answers through `components/start/useAnswers.js`. It keeps them in `sessionStorage`, on the phone only, until the tab closes. No state library.
 
 ## Rules
 - Build against `contracts/report.response.json` until the real one is merged.
