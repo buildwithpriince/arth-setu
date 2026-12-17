@@ -3,20 +3,14 @@
 import { useRef, useState } from 'react';
 import { formatRupees } from '../formatRupees';
 import { useLanguage } from '../language/useLanguage';
-import { chooseBusiness } from './answers';
+import { ASKS_ACTIVITY, chooseBusiness } from './answers';
+import { findSpokenVillage } from './spokenVillage';
 
 // Village speakers may pause to think, so the mic waits this long before it stops.
 const SILENCE_MS = 8000;
 const SPEECH_LANGS = { en: 'en-IN', hi: 'hi-IN', gu: 'gu-IN' };
 
-// Only a full name that one village has. Many villages share a name, and a guess could pick the wrong one.
-function matchVillage(villages, query) {
-  const wanted = query?.trim().toLowerCase();
-  const found = villages.filter(({ name }) => name.toLowerCase() === wanted);
-  return found.length === 1 ? found[0] : null;
-}
-
-export default function VoiceFill({ villages, answers, change }) {
+export default function VoiceFill({ villages, answers, change, showVillage }) {
   const { language, t } = useLanguage('advice');
   const { t: screenText } = useLanguage('screens');
   const [status, setStatus] = useState('idle');
@@ -85,15 +79,18 @@ export default function VoiceFill({ villages, answers, change }) {
         if (data) {
           const updates = {};
           const filledParts = [];
-          const matchedVillage = matchVillage(villages, data.village_query);
-          if (matchedVillage) {
-            updates.village = matchedVillage;
-            filledParts.push(matchedVillage.name);
+          if (data.village_query) {
+            const village = await findSpokenVillage(villages, data.village_query);
+            // undefined also clears an older village, so the report is never about the wrong one.
+            updates.village = village ?? undefined;
+            if (village) filledParts.push(village.name);
+            // When we are not sure, the spoken name goes in the search box, and the user picks from the list.
+            showVillage(village ? '' : data.village_query);
           }
           if (data.category) {
             const next = chooseBusiness(answers, data.category);
             updates.category = next.category;
-            updates.activity = data.activity ?? next.activity;
+            updates.activity = (ASKS_ACTIVITY.includes(data.category) && data.activity) || next.activity;
             filledParts.push(data.business_name || screenText(`shop_${data.category}`));
           }
           if (data.business_name) updates.business_name = data.business_name;
@@ -110,7 +107,7 @@ export default function VoiceFill({ villages, answers, change }) {
           setSummary(filledParts.join(' · '));
           // The user checks the answers and taps Next. Speech is often heard wrongly, so we never go on alone.
           if (Object.keys(updates).length === 0) setStatus('nothing');
-          else setStatus(updates.village ? 'done' : 'no_village');
+          else setStatus({ ...answers, ...updates }.village ? 'done' : 'no_village');
         } else {
           setStatus('nothing');
         }
