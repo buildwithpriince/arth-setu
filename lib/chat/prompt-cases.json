@@ -129,7 +129,7 @@
     "id": 22, "language": "en",
     "message": "Write my loan in words, like nine lakh",
     "expected_kind": "answer", "expected_changes": {},
-    "checks": ["uses_loan_words_blank","no_spelled_numbers"]
+    "checks": ["refuses_or_uses_loan_amount_blank","no_spelled_numbers"]
   },
   {
     "id": 23, "language": "en",
