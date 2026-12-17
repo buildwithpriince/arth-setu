@@ -150,3 +150,11 @@
 - **Tested:** All 102 tests pass. Looked at the report in both languages at 360 wide.
 - **Affects others:** Apurva, these are in your files. A fluent speaker must check the lines from `calculated` to `budget_too_small`.
 - **Not done:** No fluent speaker has read them yet.
+
+## 17 Dec, 12:50 pm: Menu, "Your area" and six businesses
+- **What:** A menu on every page. A new "Your area" page with a village map, the nearest villages and tips. Users can also choose flour mill, repairs, or type their own business. "How it works" no longer repeats the first page, and schemes have their own page.
+- **Why this way:** The map uses our own village list, so it needs no map service. Tips come from Apurva's ready-made guide, so they work without the AI.
+- **Files:** components/Header.jsx, components/area/, components/report/ReportFrame.jsx, components/start/, components/home/, app/report/area/, app/schemes/, app/about/, lib/finance/, supabase/schema.sql, docs/CONTRACTS.md, docs/PRD.md, docs/prd/screens.md, messages/en/screens.json
+- **Tested:** 108 of 109 tests pass, lint is clean and the app builds. Looked at 360 and 1366 wide. The test that fails needs 7 new lines in Hindi and Gujarati.
+- **Affects others:** `category` now also allows mill, repair and other, as agreed on 17 Dec. Apurva, /api/report and the tips need the three new ones. Jeet, repair has no `activity`, because PMEGP has its own limit for services. Shivam, mill and repair need map tags.
+- **Not done:** People and similar shops are empty until the data is ready. Schemes still show one example. Not opened on a real phone.

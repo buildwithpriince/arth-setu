@@ -3,23 +3,20 @@
 import Link from 'next/link';
 import Icon from '../art/Icon';
 import { longStreet } from '../art/drawings';
-import { formatRupees } from '../formatRupees';
 import Header from '../Header';
 import { useLanguage } from '../language/useLanguage';
-import AreaMap from './AreaMap';
 import styles from './Home.module.css';
 import LoanPlanner from './LoanPlanner';
-import SchemeTable from './SchemeTable';
 import ShopStreet from './ShopStreet';
 
-const POINTS = { point_loan: 'loan', point_roadmap: 'road', point_schemes: 'cmp', point_sales: 'day', point_area: 'pin', point_advice: 'tip' };
 // Only features that work. Add a line here when yours is ready.
 const FEATURES = [
-  { id: 'loan', icon: 'loan', link: '#loan' },
-  { id: 'roadmap', icon: 'road', link: '#loan' },
-  { id: 'schemes', icon: 'cmp', link: '#schemes' },
-  { id: 'area', icon: 'pin', link: '#area' },
-  { id: 'sales', icon: 'day', link: '/' },
+  { id: 'loan', icon: 'loan', link: '/' },
+  { id: 'sales', icon: 'day', link: '/report' },
+  { id: 'roadmap', icon: 'road', link: '/report' },
+  { id: 'area', icon: 'pin', link: '/report/area' },
+  { id: 'advice', icon: 'tip', link: '/report/area' },
+  { id: 'schemes', icon: 'cmp', link: '/schemes' },
 ];
 const STEPS = ['how_1', 'how_2', 'how_3', 'how_4'];
 const LONG_STREET = { __html: longStreet() };
@@ -28,15 +25,11 @@ function Hero({ t, examples }) {
   return (
     <div className={`${styles.wrap} ${styles.hero}`}>
       <div>
-        <h1>{t('home_question')}</h1>
+        <h1>{t('nav_how')}</h1>
         <p className={styles.lead}>{t('home_intro')}</p>
         <div className={styles.buttons}>
           <Link className={styles.main} href="/">{t('start')}</Link>
-          <a className={styles.second} href="#features">{t('see_features')}</a>
         </div>
-        <ul className={styles.points}>
-          {Object.entries(POINTS).map(([key, icon]) => <li key={key}><Icon name={icon} />{t(key)}</li>)}
-        </ul>
       </div>
       <ShopStreet examples={examples} />
     </div>
@@ -46,23 +39,31 @@ function Hero({ t, examples }) {
 function Feature({ t, id, icon, link }) {
   return (
     <li>
-      <a href={link}>
+      <Link href={link}>
         <Icon name={icon} size={32} />
         <h3>{t(`feature_${id}`)}</h3>
         <p>{t(`feature_${id}_more`)}</p>
-      </a>
+      </Link>
     </li>
   );
 }
 
-export default function Home({ examples, areas, schemes }) {
+export default function Home({ examples }) {
   const { t } = useLanguage('screens');
   return (
     <>
       <Header />
       <main>
         <Hero t={t} examples={examples} />
-        <section className={`${styles.band} ${styles.white}`} id="features">
+        <section className={`${styles.band} ${styles.white}`}>
+          <div className={styles.wrap}>
+            <h2>{t('how_title')}</h2>
+            <ol className={styles.steps}>
+              {STEPS.map((step) => <li key={step}><h3>{t(step)}</h3><p>{t(`${step}_more`)}</p></li>)}
+            </ol>
+          </div>
+        </section>
+        <section className={styles.band}>
           <div className={styles.wrap}>
             <h2>{t('features_title')}</h2>
             <p className={styles.lead}>{t('features_intro')}</p>
@@ -71,24 +72,7 @@ export default function Home({ examples, areas, schemes }) {
             </ul>
           </div>
         </section>
-        <section className={styles.band} id="how">
-          <div className={styles.wrap}>
-            <h2>{t('how_title')}</h2>
-            <ol className={styles.steps}>
-              {STEPS.map((step) => <li key={step}><h3>{t(step)}</h3><p>{t(`${step}_more`)}</p></li>)}
-            </ol>
-          </div>
-        </section>
         <LoanPlanner />
-        <section className={`${styles.band} ${styles.white}`} id="schemes">
-          <div className={styles.wrap}>
-            <h2>{t('schemes_title')}</h2>
-            <p className={styles.lead}>{t('schemes_intro', { amount: formatRupees(schemes[0].own_money) })}</p>
-            <SchemeTable options={schemes} />
-            <p className={styles.note}>{t('schemes_note')}</p>
-          </div>
-        </section>
-        <AreaMap areas={areas} />
         <section className={styles.end}>
           <h2>{t('end_title')}</h2>
           <p>{t('end_intro')}</p>

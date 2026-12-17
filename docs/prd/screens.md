@@ -27,7 +27,9 @@ Avoid purple gradients, glass cards, robot icons and emoji.
 - If the user's phone asks for less motion, nothing moves.
 
 ## Screens
-**1. About** (`/about`). The earlier home page: what ArthSetu does, a village street with the three example shops, the features that work, four steps, the loan planner with the bridge, the scheme table and the village map. When your feature works, add a line for it to `FEATURES` in `components/home/Home.jsx`.
+**Menu.** A green bar on every page: Check my business, Loan planner, Your area, Schemes and How it works. When your page works, add it to `MENU` in `components/Header.jsx`.
+
+**1. How it works** (`/about`). A village street with the three example shops, four steps, the features that work, and the loan planner with the bridge. When your feature works, add a line for it to `FEATURES` in `components/home/Home.jsx`. `/schemes` shows one agreed example until Jeet's comparison is merged.
 
 **2. Examples** (`/examples`, built by Jeet). Three cards from `data/demo-cases.json`. One tap fills in everything and opens the report.
 
@@ -41,14 +43,16 @@ Label them "Example. Not a real person." Their inputs are invented, but the repo
 
 **3. First page** (`/`), all on one page, with the loan sheet beside it on a laptop and below it on a phone:
 1. Your village: search our list, tap one of four villages, or use the phone's location
-2. Your business. For textiles, also ask: "Will you make or stitch things?" Similar shops nearby are optional. Empty means "I don't know", which is `null` and never 0
+2. Your business: dairy, kirana, tailoring, flour mill, repairs or "other". For "other", users type their own, and it stays on the phone. For textiles and "other", also ask: "Will you make or stitch things?" Similar shops nearby are optional. Empty means "I don't know", which is `null` and never 0
 3. Your savings: a number box, a slider and four quick amounts
 
 The loan sheet changes while typing. Its button, "Check if I can repay", opens the report. **Try an example** in the header fills in everything from `data/demo-cases.json`.
 
 **4. Report** (`/report`, and `/report/[id]` for saved ones).
 
-The "Your loan" part is built. It shows the main numbers, the sales questions with a live answer and a slider, the choice to pay the first interest or add it to the loan, a chart and table of every payment, and how to use the money. It uses our own loan code on the phone. Comparing schemes and "Your area" come next.
+The "Your loan" part is built. It shows the main numbers, the sales questions with a live answer and a slider, the choice to pay the first interest or add it to the loan, a chart and table of every payment, and how to use the money. It uses our own loan code on the phone. Comparing schemes comes next.
+
+"Your area" (`/report/area`) is built. It shows a map of the real villages within 5 and 10 km, the nearest five, and Apurva's ready-made tips. People and similar shops show "Not available yet" until Shivam's data is ready. Only dairy, kirana and tailoring have tips.
 
 The full list, most important first:
 1. **Can you repay it?** Comfortable, tight or too much

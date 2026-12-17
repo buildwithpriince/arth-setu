@@ -1,9 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import styles from './Header.module.css';
 import { LANGUAGE_NAMES } from './language/translate';
 import { useLanguage } from './language/useLanguage';
+
+// Only pages that work. Add a line here when yours is ready.
+const MENU = {
+  '/': 'start',
+  '/report': 'nav_loan',
+  '/report/area': 'nav_area',
+  '/schemes': 'nav_schemes',
+  '/about': 'nav_how',
+};
 
 // A small bridge, because "Setu" means bridge.
 function Logo() {
@@ -29,22 +39,36 @@ function Languages() {
   );
 }
 
+function Menu() {
+  const { t } = useLanguage('screens');
+  const page = usePathname();
+  return (
+    <nav className={styles.menu} aria-label={t('menu')}>
+      <div>
+        {Object.entries(MENU).map(([href, key]) => (
+          <Link key={href} href={href} aria-current={href === page ? 'page' : undefined}>{t(key)}</Link>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 // The same on every page. A page can add its own control as children.
 export default function Header({ children }) {
   const { t } = useLanguage('screens');
   return (
-    <header className={styles.header}>
-      <div className={styles.row}>
-        <Link className={styles.name} href="/">
-          <Logo />
-          <span>{t('app_name')}<small>{t('app_subtitle')}</small></span>
-        </Link>
-        <Languages />
-        <div className={styles.more}>
-          <Link href="/about">{t('nav_how')}</Link>
+    <>
+      <header className={styles.header}>
+        <div className={styles.row}>
+          <Link className={styles.name} href="/">
+            <Logo />
+            <span>{t('app_name')}<small>{t('app_subtitle')}</small></span>
+          </Link>
           {children}
+          <Languages />
         </div>
-      </div>
-    </header>
+      </header>
+      <Menu />
+    </>
   );
 }

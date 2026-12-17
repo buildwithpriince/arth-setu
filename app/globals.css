@@ -44,7 +44,7 @@ html {
   color-scheme: light;
   scroll-behavior: smooth;
   /* Keeps headings out from under the header when a menu link jumps to them. */
-  scroll-padding-top: 88px;
+  scroll-padding-top: 70px;
 }
 
 body {

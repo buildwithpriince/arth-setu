@@ -15,6 +15,8 @@ export const EMPTY_ANSWERS = {
   village: undefined,
   category: undefined,
   activity: undefined,
+  // Only for 'other': the user's own words. They stay on this phone.
+  business_name: '',
   // A starting point for the slider, so the loan sheet shows how it works at once.
   margin: 50000,
   shops_user_count: null,
@@ -38,9 +40,13 @@ export function readNumber(text) {
 export const savingsAreOk = ({ margin }) => margin >= MIN_SAVINGS && margin <= MAX_SAVINGS;
 export const profitIsOk = ({ profit_per_100: profit }) => profit > 0 && profit <= 100;
 
-// Dairy always makes and kirana always sells. Only textiles is asked.
+// Repair work is neither making nor selling, so it has no activity yet.
+const ACTIVITIES = { dairy: 'make', retail: 'sell', textiles: 'make', mill: 'make', other: 'make' };
+// For these the user can change 'make' to 'sell'.
+export const ASKS_ACTIVITY = ['textiles', 'other'];
+
 export function chooseBusiness(answers, category) {
-  return { ...answers, category, activity: category === 'retail' ? 'sell' : 'make' };
+  return { ...answers, category, activity: ACTIVITIES[category] };
 }
 
 // Gives the name of the first step that is not complete, or null when all are.
