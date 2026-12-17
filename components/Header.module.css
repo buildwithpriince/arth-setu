@@ -8,7 +8,7 @@
 .row select { min-height: 48px; max-width: 190px; padding: 0 12px; border: 1px solid var(--ink); border-radius: var(--corner); background: var(--card); font-size: 16px; font-weight: 600; }
 
 /* Stays on screen while scrolling, so every feature is one tap away. */
-.menu { position: sticky; top: 0; z-index: 20; background: var(--deep); }
+.menu { position: sticky; top: 0; z-index: 1100; background: var(--deep); }
 .menu div { display: flex; flex-wrap: wrap; gap: 0 30px; width: min(1200px, 100% - 40px); margin-inline: auto; }
 .menu a { display: flex; align-items: center; min-height: 50px; border-block: 3px solid transparent; color: #fff; font-size: 17px; font-weight: 600; text-decoration: none; }
 .menu a:hover, .menu a[aria-current] { border-bottom-color: var(--sun); }
