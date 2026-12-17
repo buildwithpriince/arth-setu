@@ -91,6 +91,9 @@
   "area_title": "See what is around your village",
   "area_intro": "These are real villages in Vadodara district. Choose one to look around it.",
   "villages_within": "Villages within {km} km",
+  "shops_within_5km": "Shops within 5 km",
+  "shops_within_10km": "Shops within 10 km",
+  "demand_anchors": "Schools, markets & clinics",
   "measured_map": "Measured, from the DataMeet village map",
   "similar_shops": "Similar shops",
   "you_tell_us": "You tell us",
@@ -223,5 +226,14 @@
   "source_mudra": "PM Mudra terms: State Bank of India.",
   "source_pmegp": "PMEGP terms: the PMEGP scheme rules.",
   "source_map": "Villages and distances: the DataMeet village map.",
-  "source_budget": "How to use the money: an official sample report or rule."
+  "source_budget": "How to use the money: an official sample report or rule.",
+  "checking_nearby_shops": "Checking nearby shops and landmarks...",
+  "osm_data_heading": "OpenStreetMap Data",
+  "your_local_input_heading": "Your Local Input",
+  "shops_within_5km": "Mapped shops within 5 km",
+  "shops_within_10km": "Mapped shops within 10 km",
+  "demand_anchors": "Schools, markets & clinics (10 km)",
+  "shops_you_told_us": "Shops you told us about",
+  "shops_you_told_us_note": "Entered by you in Step 1 — kept separate from map data",
+  "skipped": "Skipped"
 }
