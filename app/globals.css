@@ -25,6 +25,16 @@
   --corner: 6px;
   --tap-size: 48px;
   --screen: 100vh;
+
+  /* Keeps the chat button above the step bar, which is about 71px tall. */
+  --chat-bottom: 88px;
+}
+
+/* The step bar has two rows on a phone, about 93px. */
+@media (max-width: 600px) {
+  :root {
+    --chat-bottom: 108px;
+  }
 }
 
 /* 100vh also counts the part behind the phone browser's bar. 100svh does not. */

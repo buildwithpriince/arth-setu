@@ -1,7 +1,9 @@
 'use client';
 
+import ChatButton from '../chat/ChatButton';
 import Header from '../Header';
 import { useLanguage } from '../language/useLanguage';
+import { reportForChat } from '../report/reportForChat';
 import { BUSINESSES, chooseBusiness, LIMITS, savingsAreOk } from '../start/answers';
 import SavingsStep from '../start/SavingsStep';
 import { changeAnswers, useAnswers } from '../start/useAnswers';
@@ -42,6 +44,7 @@ export default function Schemes() {
         )}
         {isReady && <SchemeCompare answers={answers} />}
       </main>
+      <ChatButton report={reportForChat(answers)} />
       <StepButtons />
     </>
   );
