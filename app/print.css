@@ -1,0 +1,71 @@
+[data-report-print] {
+  min-height: var(--tap-size, 48px);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--brand);
+  border-radius: var(--corner);
+  background: var(--brand);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-report-print]:focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 2px;
+}
+
+@page arthsetu-report {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  body:has([data-report-print]) {
+    min-height: auto;
+    background: white;
+  }
+
+  body:has([data-report-print]) :is(header, nav, button, dialog, input, select, textarea, a[href^="/"]) {
+    display: none !important;
+  }
+
+  body:has([data-report-print]) main {
+    page: arthsetu-report;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body:has([data-report-print]) main :where(*) {
+    color: black !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  body:has([data-report-print]) main details:has(table)::details-content {
+    content-visibility: visible;
+  }
+
+  body:has([data-report-print]) main [role="region"]:has(table) {
+    overflow: visible;
+  }
+
+  body:has([data-report-print]) main :is(h1, h2, h3, summary) {
+    break-after: avoid-page;
+  }
+
+  body:has([data-report-print]) main thead {
+    display: table-header-group;
+  }
+
+  body:has([data-report-print]) main tr {
+    break-inside: avoid;
+  }
+
+  body:has([data-report-print]) main :is(th, td) {
+    white-space: normal;
+  }
+}
