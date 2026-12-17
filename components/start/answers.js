@@ -42,6 +42,8 @@ export const profitIsOk = ({ profit_per_100: profit }) => profit > 0 && profit <
 
 // Repair work is neither making nor selling, so it has no activity yet.
 const ACTIVITIES = { dairy: 'make', retail: 'sell', textiles: 'make', mill: 'make', other: 'make' };
+// In the order the screens show them.
+export const BUSINESSES = ['dairy', 'retail', 'textiles', 'mill', 'repair', 'other'];
 // For these the user can change 'make' to 'sell'.
 export const ASKS_ACTIVITY = ['textiles', 'other'];
 

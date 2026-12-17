@@ -19,10 +19,15 @@ function AnswerFirst({ problem }) {
   );
 }
 
+// For 'other', the user's own words. They may be empty.
+export function businessName(answers, t) {
+  return answers.category === 'other' ? answers.business_name.trim() : t(`shop_${answers.category}`);
+}
+
 function Title({ answers, otherPage }) {
   const { t } = useLanguage('screens');
   const village = answers.village.name;
-  const business = answers.category === 'other' ? answers.business_name.trim() : t(`shop_${answers.category}`);
+  const business = businessName(answers, t);
   return (
     <>
       <div className={styles.top}>
@@ -37,7 +42,7 @@ function Title({ answers, otherPage }) {
   );
 }
 
-// Shared by "Your loan" and "Your area". children is a function that gets the answers and the plan.
+// Shared by the loan planner, "Your area" and the full report. children is a function that gets the answers and the plan.
 export default function ReportFrame({ otherPage, children }) {
   // null while the saved answers load, so "choose your village" never flashes by mistake.
   const answers = useAnswers(null);

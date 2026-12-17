@@ -5,6 +5,7 @@
 .table tbody th { width: 24%; color: var(--quiet); font-weight: 400; }
 .table td { font-weight: 700; }
 .table small { display: block; color: var(--quiet); font-size: 16px; font-weight: 400; line-height: 1.4; }
+.table .unlikely { color: var(--tight); font-weight: 700; }
 
 /* On a phone each label sits above its three answers, so nothing scrolls sideways. */
 @media (max-width: 600px) {

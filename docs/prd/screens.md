@@ -5,7 +5,7 @@
 ## Design: like a printed bank passbook
 The team agreed this look on 17 Dec. The page is being rebuilt as three screens: questions on `/`, then a report with two tabs, "Your loan" and "Your area".
 
-The home page looks like a full product and shows every feature. The detail is inside the report. The pictures are parts of the app: a village street you can tap, a loan bridge ("Setu" means bridge) with one pillar for each payment, and a map of real villages.
+The home page looks like a full product and shows every feature. The detail is inside the report. The pictures are parts of the app: a village street you can tap and a map of real villages.
 
 | Part | Choice |
 |---|---|
@@ -27,9 +27,11 @@ Avoid purple gradients, glass cards, robot icons and emoji.
 - If the user's phone asks for less motion, nothing moves.
 
 ## Screens
-**Menu.** A green bar on every page: Check my business, Loan planner, Your area, Schemes and How it works. When your page works, add it to `MENU` in `components/Header.jsx`.
+**Menu.** A green bar on every page: Check my business, Loan planner, Your area, Schemes, Full report and How it works. When your page works, add it to `MENU` in `components/Header.jsx`.
 
-**1. How it works** (`/about`). A village street with the three example shops, four steps, the features that work, and the loan planner with the bridge. When your feature works, add a line for it to `FEATURES` in `components/home/Home.jsx`. `/schemes` shows one agreed example until Jeet's comparison is merged.
+**1. How it works** (`/about`). Four steps, a village street with the three example shops, and what you get. When your page works, add a line for it to `PAGES` in `components/home/Home.jsx`.
+
+**Schemes** (`/schemes`). Jeet's comparison for the user's own savings and business. Both can be changed there, and they change in the loan planner too. The special group answer lives only on the open page.
 
 **2. Examples** (`/examples`, built by Jeet). Three cards from `data/demo-cases.json`. One tap fills in everything and opens the report.
 
@@ -50,9 +52,11 @@ The loan sheet changes while typing. Its button, "Check if I can repay", opens t
 
 **4. Report** (`/report`, and `/report/[id]` for saved ones).
 
-The "Your loan" part is built. It shows the main numbers, the sales questions with a live answer and a slider, the choice to pay the first interest or add it to the loan, a chart and table of every payment, and how to use the money. It uses our own loan code on the phone. Comparing schemes comes next.
+The "Your loan" part is built. It shows the main numbers, the sales questions with a live answer and a slider, the choice to pay the first interest or add it to the loan, a chart and table of every payment, and how to use the money. It uses our own loan code on the phone. How to use the money changes with the business. The shares come from official sample reports in `lib/finance/budget-examples.js`.
 
 "Your area" (`/report/area`) is built. It shows a map of the real villages within 5 and 10 km, the nearest five, and Apurva's ready-made tips. People and similar shops show "Not available yet" until Shivam's data is ready. Only dairy, kirana and tailoring have tips.
+
+**Full report** (`/report/full`) puts everything on one page to show the bank or agency. Prices and people are still missing.
 
 The full list, most important first:
 1. **Can you repay it?** Comfortable, tight or too much

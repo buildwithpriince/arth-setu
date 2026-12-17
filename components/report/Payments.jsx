@@ -29,6 +29,17 @@ function InterestChoice({ plan, change }) {
   );
 }
 
+export function Totals({ plan }) {
+  const { t } = useLanguage('screens');
+  return (
+    <dl className={styles.totals}>
+      <div><dt>{t('payment_3_months')}</dt><dd>{formatRupees(plan.quarterly_instalment)}</dd></div>
+      <div><dt>{t('total_interest')}</dt><dd>{formatRupees(plan.total_interest)}</dd></div>
+      <div><dt>{t('pay_in_total')}</dt><dd>{formatRupees(plan.total_repayment)}</dd></div>
+    </dl>
+  );
+}
+
 export default function Payments({ plan, change }) {
   const { t } = useLanguage('screens');
   const { schedule } = plan;
@@ -40,11 +51,7 @@ export default function Payments({ plan, change }) {
       <h2>{t('feature_roadmap')}</h2>
       <p className={styles.note}>{t('feature_roadmap_more')}</p>
       <InterestChoice plan={plan} change={change} />
-      <dl className={styles.totals}>
-        <div><dt>{t('payment_3_months')}</dt><dd>{formatRupees(plan.quarterly_instalment)}</dd></div>
-        <div><dt>{t('total_interest')}</dt><dd>{formatRupees(plan.total_interest)}</dd></div>
-        <div><dt>{t('pay_in_total')}</dt><dd>{formatRupees(plan.total_repayment)}</dd></div>
-      </dl>
+      <Totals plan={plan} />
       <PaymentChart schedule={schedule} instalment={plan.quarterly_instalment} chosen={chosen} onChoose={setPayment} />
       <PaymentPicker schedule={schedule} chosen={chosen} onChoose={setPayment} />
       <PaymentTable schedule={schedule} />

@@ -19,6 +19,7 @@ export default function KeyNumbers({ plan }) {
   ];
   return (
     <section className={styles.card}>
+      <h2>{t('feature_loan')}</h2>
       <p><b>{scheme.name}</b>, {t('payment_time', { years, months })}</p>
       <dl className={styles.numbers}>
         {numbers.map(({ label, value, source }) => (
