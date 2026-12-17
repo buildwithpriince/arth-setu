@@ -1,47 +1,34 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { buildPlan, planFields } from '@/lib/finance';
 import { buildReport } from '@/lib/advice';
+import sampleReport from '@/contracts/report.response.json';
 
 export const maxDuration = 60;
 
-const ReportInput = z.object({
-  business: z.enum(['dairy', 'retail', 'textiles']).default('dairy'),
-  language: z.enum(['en', 'hi', 'gu']).default('en'),
-  own_money: z.number().positive(),
-  village_code: z.string().optional(),
-});
-
-// Sample data matching contracts/report.response.json until Prince, Jeet, and Shivam merge
-const SAMPLE_PLAN = {
-  own_contribution: 100000,
-  project_cost: 1000000,
-  loan_amount: 900000,
-  quarterly_instalment: 44729,
-  total_repayment: 1198965,
-  scheme: { name: 'Term Loan Scheme', annual_rate_percent: 8 },
-  sales_target: {
-    minimum_daily_sales: 2100,
-    minimum_monthly_sales: 54600,
-    expected_monthly_sales: 140000,
-  },
-  affordability: { status: 'comfortable', safer_loan: 750000 },
-};
-
-const SAMPLE_COMPARE = {
-  options: [{ id: 'pmegp', government_help: 350000 }],
-};
-
-const SAMPLE_LOCATION = {
-  village: { name: 'Por', block: 'Vadodara' },
-  radius_km: 10,
-  people: { value: 99999 },
-  shops_on_map: { value: 2 },
-};
+const ReportRequestShape = z
+  .object({
+    language: z.enum(['en', 'hi', 'gu']).default('en'),
+    village_code: z.string().min(1),
+    category: planFields.category,
+    activity: z.enum(['make', 'trade']).default('make'),
+    radius_km: z.union([z.literal(5), z.literal(10)]).default(10),
+    shops_user_count: z.number().int().min(0).nullish().default(null),
+    margin: planFields.margin,
+    profit_per_100: planFields.profit_per_100.default(null),
+    monthly_fixed_cost: planFields.monthly_fixed_cost.default(null),
+    expected_monthly_sales: planFields.expected_monthly_sales.default(null),
+    interest_only_mode: planFields.interest_only_mode,
+  })
+  .refine(
+    (d) => (d.profit_per_100 == null) === (d.monthly_fixed_cost == null),
+    'Give both profit_per_100 and monthly_fixed_cost, or neither.'
+  );
 
 export async function POST(request) {
   try {
     const body = await request.json();
-    const parsed = ReportInput.safeParse(body);
+    const parsed = ReportRequestShape.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: 'Invalid input', details: parsed.error.flatten() },
@@ -49,12 +36,36 @@ export async function POST(request) {
       );
     }
 
+    const inputs = parsed.data;
+    const plan = buildPlan({
+      margin: inputs.margin,
+      category: inputs.category,
+      profit_per_100: inputs.profit_per_100,
+      monthly_fixed_cost: inputs.monthly_fixed_cost,
+      expected_monthly_sales: inputs.expected_monthly_sales,
+      interest_only_mode: inputs.interest_only_mode,
+    });
+
+    // Use sample location and comparison until Shivam and Jeet merge their modules
+    const location = {
+      ...sampleReport.location,
+      category: inputs.category,
+      radius_km: inputs.radius_km,
+      shops_user_count: {
+        value: inputs.shops_user_count ?? null,
+        source: 'You',
+        quality: inputs.shops_user_count == null ? 'missing' : 'measured',
+        as_of: null,
+      },
+    };
+
     const report = await buildReport({
-      business: parsed.data.business,
-      language: parsed.data.language,
-      plan: { ...SAMPLE_PLAN, own_contribution: parsed.data.own_money },
-      compare: SAMPLE_COMPARE,
-      location: SAMPLE_LOCATION,
+      inputs,
+      business: inputs.category,
+      language: inputs.language,
+      plan,
+      compare: sampleReport.comparison,
+      location,
     });
 
     return NextResponse.json(report, { status: 200 });
