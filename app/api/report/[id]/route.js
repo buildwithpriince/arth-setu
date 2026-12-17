@@ -1,6 +1,12 @@
-import sample from '@/contracts/report.response.json';
+import { NextResponse } from 'next/server';
+import { loadReport } from '@/lib/advice/save';
 
-// Sample data until the real code is merged.
-export async function GET() {
-  return Response.json(sample);
+export async function GET(_request, context) {
+  const { id } = await context.params;
+  const outcome = await loadReport(id);
+
+  if (outcome.status !== 200) {
+    return NextResponse.json({ error: outcome.error }, { status: outcome.status });
+  }
+  return NextResponse.json(outcome.report, { status: 200 });
 }

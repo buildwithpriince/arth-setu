@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { buildPlan, planFields } from '@/lib/finance';
+import { compareSchemes } from '@/lib/schemes';
 import { buildReport } from '@/lib/advice';
+import { saveReport } from '@/lib/advice/save';
 import sampleReport from '@/contracts/report.response.json';
 
 export const maxDuration = 60;
@@ -11,7 +13,7 @@ const ReportRequestShape = z
     language: z.enum(['en', 'hi', 'gu']).default('en'),
     village_code: z.string().min(1),
     category: planFields.category,
-    activity: z.enum(['make', 'trade']).default('make'),
+    activity: z.enum(['make', 'sell']).nullish(),
     radius_km: z.union([z.literal(5), z.literal(10)]).default(10),
     shops_user_count: z.number().int().min(0).nullish().default(null),
     margin: planFields.margin,
@@ -46,7 +48,16 @@ export async function POST(request) {
       interest_only_mode: inputs.interest_only_mode,
     });
 
-    // Use sample location and comparison until Shivam and Jeet merge their modules
+    const compare = compareSchemes({
+      project_cost: plan.project_cost,
+      margin: inputs.margin,
+      category: inputs.category,
+      activity: inputs.activity ?? 'sell',
+      special_group: false,
+      bank_rate_percent: 12,
+    });
+
+    // Use sample location until Shivam merges lib/location
     const location = {
       ...sampleReport.location,
       category: inputs.category,
@@ -64,8 +75,14 @@ export async function POST(request) {
       business: inputs.category,
       language: inputs.language,
       plan,
-      compare: sampleReport.comparison,
+      compare,
       location,
+    });
+
+    report.report_id = await saveReport({
+      language: inputs.language,
+      inputs,
+      result: report,
     });
 
     return NextResponse.json(report, { status: 200 });
