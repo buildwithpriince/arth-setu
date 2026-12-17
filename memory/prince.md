@@ -247,3 +247,11 @@
 - **Tested:** 446 tests pass and 23 are skipped, lint is clean and the app builds. On a phone-size screen in Gujarati, without AI: two sentences filled the right village, and three pretend mic errors each showed a message and the box.
 - **Affects others:** Apurva, this changes your voice code. Please check the draft lines `voice_blocked`, `voice_failed`, `voice_silent`, `voice_write` and `voice_fill` in Hindi and Gujarati.
 - **Not done:** Not tried on a real phone or with a real microphone. When two names sound the same, the village stays empty.
+
+## 17 Dec, 10:20 pm: My location shows Chhani and Undera, not Bajwa
+- **What:** 37 towns and city areas, such as Chhani, Undera, Gotri and Vadodara, can now be chosen, searched and spoken. "Use my location" asks for an exact position and shows the 4 nearest places with their distance. The user taps theirs. If the position is rough, the screen says so.
+- **Why this way:** Our census list has no Chhani or Undera, so the nearest place it knew was Bajwa. Near a border the nearest centre can be the wrong village, so the user decides. The position still never leaves the phone. Counts of villages nearby still use only the census list.
+- **Files:** data/places_vadodara.csv, components/home/villages.js and its test, components/start/, app/page.js, app/api/villages/route.js, app/api/report/route.js, lib/advice/voice.js, lib/advice/placeNames.test.js, messages/en/screens.json, messages/hi/screens.json, messages/gu/screens.json, README.md
+- **Tested:** 469 tests pass and 23 are skipped, lint is clean and the app builds. On a phone-size screen with pretend positions: Chhani, Undera, a rough position, location refused, and Ahmedabad.
+- **Affects others:** Shivam, this adds a file in `data/` and changes `/api/villages`. It also does what your unmerged commit 2975bd6 does. Apurva, this changes your voice code. Please check the draft lines `location_choose`, `location_rough` and `km_away` in Hindi and Gujarati.
+- **Not done:** Not tried with real GPS. Some areas have no marker on the map, so a landmark there is used, named in the column `found_by`. Areas we could not find, such as Koyali and Vemali, are still missing.
