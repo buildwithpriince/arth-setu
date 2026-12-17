@@ -1,11 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { formatRupees } from '../formatRupees';
 import { useLanguage } from '../language/useLanguage';
-import { chooseBusiness, firstProblem } from './answers';
+import { chooseBusiness } from './answers';
 
+// Village speakers may pause to think, so the mic waits this long before it stops.
+const SILENCE_MS = 8000;
 const SPEECH_LANGS = { en: 'en-IN', hi: 'hi-IN', gu: 'gu-IN' };
 
 // Only a full name that one village has. Many villages share a name, and a guess could pick the wrong one.
@@ -16,7 +17,6 @@ function matchVillage(villages, query) {
 }
 
 export default function VoiceFill({ villages, answers, change }) {
-  const router = useRouter();
   const { language, t } = useLanguage('advice');
   const { t: screenText } = useLanguage('screens');
   const [status, setStatus] = useState('idle');
@@ -43,7 +43,6 @@ export default function VoiceFill({ villages, answers, change }) {
     const recognition = new SpeechApi();
     recognitionRef.current = recognition;
     recognition.lang = SPEECH_LANGS[language] || 'en-IN';
-    // Keep mic open across natural pauses until the user taps Stop or pauses 8s after speaking
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
@@ -59,7 +58,7 @@ export default function VoiceFill({ villages, answers, change }) {
       clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = setTimeout(() => {
         recognition.stop();
-      }, 8000);
+      }, SILENCE_MS);
     };
 
     recognition.onerror = () => {
@@ -104,22 +103,14 @@ export default function VoiceFill({ villages, answers, change }) {
           }
           if (data.shops_user_count != null) {
             updates.shops_user_count = data.shops_user_count;
-            filledParts.push(`${data.shops_user_count} shops`);
+            filledParts.push(`${t('voice_shops')}: ${data.shops_user_count}`);
           }
           if (Object.keys(updates).length > 0) change(updates);
 
-          const merged = { ...answers, ...updates };
-          const missing = firstProblem(merged);
           setSummary(filledParts.join(' · '));
-          if (Object.keys(updates).length === 0) {
-            setStatus('nothing');
-          } else if (!missing) {
-            setStatus('redirecting');
-            setTimeout(() => router.push('/report'), 1200);
-          } else {
-            setStatus(updates.village ? 'done' : 'no_village');
-            document.getElementById(missing)?.scrollIntoView({ behavior: 'smooth' });
-          }
+          // The user checks the answers and taps Next. Speech is often heard wrongly, so we never go on alone.
+          if (Object.keys(updates).length === 0) setStatus('nothing');
+          else setStatus(updates.village ? 'done' : 'no_village');
         } else {
           setStatus('nothing');
         }
@@ -167,7 +158,7 @@ export default function VoiceFill({ villages, answers, change }) {
           <button
             type="button"
             onClick={startListening}
-            disabled={status === 'filling' || status === 'redirecting'}
+            disabled={status === 'filling'}
             style={{
               padding: '10px 16px',
               borderRadius: '999px',
@@ -195,11 +186,6 @@ export default function VoiceFill({ villages, answers, change }) {
         <p style={{ margin: '8px 0 0', color: '#14532d' }}>
           {t('voice_done')}{summary ? ` (${summary})` : ''}
           {status === 'no_village' && ` ${t('voice_pick_village')}`}
-        </p>
-      )}
-      {status === 'redirecting' && (
-        <p style={{ margin: '8px 0 0', color: '#14532d', fontWeight: 600 }}>
-          {summary ? `${summary} — ` : ''}{t('voice_go_report')}
         </p>
       )}
     </section>

@@ -223,3 +223,11 @@
 - **Tested:** 390 tests pass and 23 are skipped, lint is clean and the app builds. On screen, three pretend sentences gave the right message.
 - **Affects others:** Apurva, this changes your `lib/advice/`, `app/api/report/` and `advice.json`. Please check the draft lines `voice_nothing`, `voice_pick_village` and `OWN_COUNT_LINES` in Hindi and Gujarati. Shivam, this changes your `app/api/villages/`.
 - **Not done:** Not tried with the real AI, because there is no Gemini key on this computer. The AI can still invent something in the other lines; only its instructions stop that. Without AI, voice cannot find a village said in Hindi or Gujarati.
+
+## 17 Dec, 8:24 pm: Fixes for voice and shop counts after PR 36
+- **What:** Voice no longer reads "poor" or "power" as the village Por, and no longer opens the report by itself. Without AI, the spoken sentence is no longer kept as the business name. "Phone shop" and "one shop" are not counted as similar shops. When the map finds 0 shops, the report says the count is missing and uses the user's own count. The read-aloud voice stops when the user leaves the page.
+- **Why this way:** "I am poor and want a dairy" opened a report for Por with savings the person never said. A spoken sentence can hold a name, and we promise not to collect names.
+- **Files:** lib/advice/voice.js and its test, lib/advice/report-shops.test.js, app/api/report/route.js, components/start/VoiceFill.jsx, components/area/Tips.jsx, messages/en/advice.json, messages/hi/advice.json, messages/gu/advice.json, work/APURVA.md
+- **Tested:** 403 tests pass and 23 are skipped, lint is clean and the app builds. On screen, two pretend sentences gave the right answers and stayed on the page.
+- **Affects others:** Apurva, this changes your voice and report code. Task 9 is open again, because it needs a fluent speaker. Please check the draft line `voice_shops` in Hindi and Gujarati.
+- **Not done:** Not tried with a real microphone, the real AI or the sound of the Listen button. Without AI, the user types the name of an "other" business.

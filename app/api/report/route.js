@@ -7,9 +7,11 @@ import { GET as getShops } from '@/app/api/shops/route';
 import { buildReport } from '@/lib/advice';
 import { saveReport } from '@/lib/advice/save';
 import { readVillages } from '@/components/home/villages';
+import { shopCounts } from '@/components/area/shopCounts';
 
 export const maxDuration = 60;
 
+// Villages found by name search are not in our list, so the request gives their name.
 function findVillage({ village_code, village_name, block_name }) {
   const known = readVillages().find(({ code }) => code === village_code);
   if (known) return { village_code, name: known.name, block: known.block, lat: known.lat, lon: known.lon };
@@ -50,33 +52,32 @@ const ReportRequestShape = z
     'Give both profit_per_100 and monthly_fixed_cost, or neither.'
   );
 
-async function buildRealLocation(resolvedVillage, inputs) {
-  let geo = null;
-  if (Number.isFinite(resolvedVillage.lat) && Number.isFinite(resolvedVillage.lon)) {
-    try {
-      const params = new URLSearchParams({
-        lat: String(resolvedVillage.lat),
-        lon: String(resolvedVillage.lon),
-        category: inputs.category,
-        village_code: resolvedVillage.village_code,
-        region_label: `${resolvedVillage.name}, ${resolvedVillage.block}`,
-      });
-      if (inputs.shops_user_count != null) params.set('user_count', String(inputs.shops_user_count));
-      const geoRes = await getShops(new Request(`http://localhost/api/shops?${params.toString()}`));
-      if (geoRes.ok) geo = await geoRes.json();
-    } catch {
-      geo = null;
-    }
+// null when the shops cannot be read, so the report says 'missing' and still opens.
+async function loadShops(village, { category, shops_user_count }) {
+  if (!Number.isFinite(village.lat) || !Number.isFinite(village.lon)) return null;
+  const params = new URLSearchParams({
+    lat: village.lat, lon: village.lon, category,
+    village_code: village.village_code, region_label: `${village.name}, ${village.block}`,
+  });
+  if (shops_user_count != null) params.set('user_count', shops_user_count);
+  try {
+    const response = await getShops(new Request(`http://localhost/api/shops?${params}`));
+    return response.ok ? await response.json() : null;
+  } catch (error) {
+    console.warn('The report has no shops, because they could not be read.', error);
+    return null;
   }
+}
 
-  const peopleValue = inputs.radius_km === 5 ? (geo?.people_5km ?? null) : (geo?.people_10km ?? null);
-  const mappedShops = inputs.radius_km === 5 ? (geo?.competitors_5km ?? []) : (geo?.competitors_10km ?? []);
-  const hasMappedCoverage = geo && geo.data_source !== 'supabase_empty' && geo.osm_coverage_level !== 'none';
-  const shopsOnMapValue = hasMappedCoverage ? mappedShops.length : null;
-  const peoplePerShop =
-    peopleValue != null && shopsOnMapValue != null && shopsOnMapValue > 0
-      ? Math.round(peopleValue / shopsOnMapValue)
-      : null;
+async function buildRealLocation(resolvedVillage, inputs) {
+  const geo = await loadShops(resolvedVillage, inputs);
+  const isNear = inputs.radius_km === 5;
+  const peopleValue = (isNear ? geo?.people_5km : geo?.people_10km) ?? null;
+  const mappedShops = (isNear ? geo?.competitors_5km : geo?.competitors_10km) ?? [];
+  // The same count as the map on the screen. 0 found is kept as "not known", because the map can miss shops.
+  const counts = shopCounts(geo, inputs.category);
+  const shopsOnMapValue = (isNear ? counts.within5 : counts.within10) || null;
+  const peoplePerShop = peopleValue && shopsOnMapValue ? Math.round(peopleValue / shopsOnMapValue) : null;
 
   return {
     village: resolvedVillage,
@@ -97,7 +98,7 @@ async function buildRealLocation(resolvedVillage, inputs) {
     },
     shops_on_map: {
       value: shopsOnMapValue,
-      source: 'OpenStreetMap',
+      source: 'Overture Maps',
       quality: shopsOnMapValue == null ? 'missing' : 'partial',
       as_of: geo?.retrieved_at ? geo.retrieved_at.slice(0, 10) : null,
     },
