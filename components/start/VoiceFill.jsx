@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { formatRupees } from '../formatRupees';
 import { useLanguage } from '../language/useLanguage';
 import { chooseBusiness } from './answers';
 
@@ -21,6 +22,12 @@ export default function VoiceFill({ villages, answers, change }) {
   const { language, t } = useLanguage('advice');
   const [status, setStatus] = useState('idle');
   const [transcript, setTranscript] = useState('');
+  const [summary, setSummary] = useState('');
+  const recognitionRef = useRef(null);
+
+  const stopListening = () => {
+    recognitionRef.current?.stop();
+  };
 
   const startListening = () => {
     const SpeechApi = typeof window !== 'undefined'
@@ -33,11 +40,13 @@ export default function VoiceFill({ villages, answers, change }) {
     }
 
     const recognition = new SpeechApi();
+    recognitionRef.current = recognition;
     recognition.lang = SPEECH_LANGS[language] || 'en-IN';
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
     setStatus('listening');
     setTranscript('');
+    setSummary('');
 
     let finalText = '';
     recognition.onresult = (event) => {
@@ -67,16 +76,26 @@ export default function VoiceFill({ villages, answers, change }) {
         const data = res.ok ? await res.json() : null;
         if (data) {
           const updates = {};
+          const filledParts = [];
           const matchedVillage = matchVillage(villages, data.village_query);
-          if (matchedVillage) updates.village = matchedVillage;
+          if (matchedVillage) {
+            updates.village = matchedVillage;
+            filledParts.push(matchedVillage.name);
+          }
           if (data.category) {
             const next = chooseBusiness(answers, data.category);
             updates.category = next.category;
-            updates.activity = next.activity;
+            updates.activity = data.activity ?? next.activity;
+            filledParts.push(data.business_name || data.category);
           }
           if (data.business_name) updates.business_name = data.business_name;
-          if (data.margin) updates.margin = data.margin;
+          if (data.margin) {
+            updates.margin = data.margin;
+            filledParts.push(formatRupees(data.margin));
+          }
+          if (data.shops_user_count != null) updates.shops_user_count = data.shops_user_count;
           if (Object.keys(updates).length > 0) change(updates);
+          setSummary(filledParts.join(' · '));
           setStatus('done');
         } else {
           setStatus('idle');
@@ -104,30 +123,48 @@ export default function VoiceFill({ villages, answers, change }) {
           <strong>{t('voice_title')}</strong>
           <p style={{ margin: '4px 0 0', fontSize: '0.92rem' }}>{t('voice_hint')}</p>
         </div>
-        <button
-          type="button"
-          onClick={startListening}
-          disabled={status === 'listening' || status === 'filling'}
-          style={{
-            padding: '10px 16px',
-            borderRadius: '999px',
-            border: 'none',
-            background: status === 'listening' ? '#b45309' : '#14532d',
-            color: '#fff',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          {status === 'listening'
-            ? t('voice_listening')
-            : status === 'filling'
-              ? t('voice_filling')
-              : t('voice_start')}
-        </button>
+        {status === 'listening' ? (
+          <button
+            type="button"
+            onClick={stopListening}
+            style={{
+              padding: '10px 16px',
+              borderRadius: '999px',
+              border: 'none',
+              background: '#b45309',
+              color: '#fff',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {t('voice_listening')}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={startListening}
+            disabled={status === 'filling'}
+            style={{
+              padding: '10px 16px',
+              borderRadius: '999px',
+              border: 'none',
+              background: '#14532d',
+              color: '#fff',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {status === 'filling' ? t('voice_filling') : t('voice_start')}
+          </button>
+        )}
       </div>
       {transcript && <p style={{ margin: '8px 0 0', fontSize: '0.9rem' }}>“{transcript}”</p>}
       {status === 'unsupported' && <p style={{ margin: '8px 0 0', color: '#92400e' }}>{t('voice_unsupported')}</p>}
-      {status === 'done' && <p style={{ margin: '8px 0 0', color: '#14532d' }}>{t('voice_done')}</p>}
+      {status === 'done' && (
+        <p style={{ margin: '8px 0 0', color: '#14532d' }}>
+          {t('voice_done')}{summary ? ` (${summary})` : ''}
+        </p>
+      )}
     </section>
   );
 }
