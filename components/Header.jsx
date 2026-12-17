@@ -12,6 +12,7 @@ const MENU = {
   '/report': 'nav_loan',
   '/report/area': 'nav_area',
   '/schemes': 'nav_schemes',
+  '/report/full': 'nav_report',
   '/about': 'nav_how',
 };
 

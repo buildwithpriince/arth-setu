@@ -15,7 +15,7 @@ export default function LoanReport() {
           <KeyNumbers plan={plan} />
           <SalesCheck answers={answers} change={changeAnswers} plan={plan} />
           <Payments plan={plan} change={changeAnswers} />
-          {plan.budget_split && <BudgetSplit plan={plan} />}
+          <BudgetSplit category={answers.category} plan={plan} />
         </>
       )}
     </ReportFrame>
