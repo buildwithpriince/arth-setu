@@ -13,6 +13,7 @@ const ReportRequestShape = z
     language: z.enum(['en', 'hi', 'gu']).default('en'),
     village_code: z.string().min(1),
     category: planFields.category,
+    business_name: z.string().trim().max(80).nullish(),
     activity: z.enum(['make', 'sell']).nullish(),
     radius_km: z.union([z.literal(5), z.literal(10)]).default(10),
     shops_user_count: z.number().int().min(0).nullish().default(null),
