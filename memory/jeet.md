@@ -44,3 +44,11 @@
 - **Tested** — 196 offline tests and lint passed on the AI branch. Each of the 23 live cases passed at least once across the initial run and targeted reruns in an isolated copy with the merged advice and P4 comparison modules.
 - **Affects others** — The facts adapter still supplies expected sales and the safer amount from the finance contract. The combined suite needs the Hindi and Gujarati chat files to have the English keys.
 - **Pending** — Jeet's hand checks and report are required for Tasks 1 and 6. P7 remains gated on team integration. The chat route on this branch continues to use ready answers until the dependencies can be wired on the feature branch.
+
+## 17 Dec: Wire the live chat route
+- **What** — Connected the chat route to Apurva's merged provider and advice helpers and the published P4 comparison code. The production route uses the same dependencies exercised by the live smoke tests.
+- **Why this way** — The facts adapter now supplies two finance values and the chat labels. The shared advice builder supplies the other facts.
+- **Files** — `app/api/chat/route.js`, `lib/chat/adapter-facts.js` and their tests.
+- **Tested** — 247 offline tests passed. The expected Hindi and Gujarati chat key-parity test failed. Lint and the production build passed. Three live route calls passed for an answer, a what-if question and an off-topic question.
+- **Affects others** — The AI branch carries the same calculator code as comparison PR #10. The team can land comparison and chat-core before the AI PR to keep its review focused.
+- **Pending** — Jeet's hand-test report, the chat translations and the real report integration. Tasks 1 and 6 remain unticked.
