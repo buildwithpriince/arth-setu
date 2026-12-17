@@ -67,12 +67,12 @@ function Facts({ geoData, shopsYouKnow, loading }) {
         </p>
       )}
       <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: '#14532D', margin: '0 0 6px' }}>
-        {t('osm_data_heading') || 'OpenStreetMap Data'}
+        {t('osm_data_heading') || 'Places data: Overture Maps & Foursquare'}
       </h4>
       <ul className={styles.facts}>
-        <Fact name={t('shops_within_5km') || 'Mapped shops within 5 km'} value={count5} quality="measured" note="OpenStreetMap" />
-        <Fact name={t('shops_within_10km') || 'Mapped shops within 10 km'} value={count10} quality="measured" note="OpenStreetMap" />
-        <Fact name={t('demand_anchors') || 'Schools, markets & clinics (10 km)'} value={anchorsCount} quality="measured" note="OpenStreetMap" />
+        <Fact name={t('shops_within_5km') || 'Mapped shops within 5 km'} value={count5} quality="measured" note="Overture Maps & Foursquare" />
+        <Fact name={t('shops_within_10km') || 'Mapped shops within 10 km'} value={count10} quality="measured" note="Overture Maps & Foursquare" />
+        <Fact name={t('demand_anchors') || 'Schools, markets & clinics (10 km)'} value={anchorsCount} quality="measured" note="Overture Maps & Foursquare" />
       </ul>
       <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: '#92400E', margin: '14px 0 6px' }}>
         {t('your_local_input_heading') || 'Your Local Input'}
@@ -157,7 +157,7 @@ export function Area({ answers, villages }) {
                 marginBottom: 12,
               }}
             >
-              Map data for this village is sparse. Please verify nearby shops in person.
+              {t('no_shops_on_map') || 'No shops on the map'}
             </p>
           )}
           <Facts geoData={geoData} shopsYouKnow={answers.shops_user_count} loading={loading} />
