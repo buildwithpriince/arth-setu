@@ -40,9 +40,17 @@
 
   body:has([data-report-print]) main :where(*) {
     color: black !important;
-    background-color: transparent !important;
     box-shadow: none !important;
     text-shadow: none !important;
+  }
+
+  body:has([data-report-print]) main :where(:not(i)) {
+    background-color: transparent !important;
+  }
+
+  body:has([data-report-print]) main :where(i) {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   body:has([data-report-print]) main details:has(table)::details-content {
