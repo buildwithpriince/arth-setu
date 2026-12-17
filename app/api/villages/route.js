@@ -231,9 +231,15 @@ export async function GET(request) {
 
     let pool = [];
     if (db) {
+      const dLat = radiusKm / 111;
+      const dLon = radiusKm / (111 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
       const { data } = await db
         .from('villages')
         .select('village_code, name, block, district, state, lat, lon, source')
+        .gte('lat', lat - dLat)
+        .lte('lat', lat + dLat)
+        .gte('lon', lon - dLon)
+        .lte('lon', lon + dLon)
         .limit(2000);
       if (Array.isArray(data) && data.length > 0) pool = data.map(normalizeVillage);
     }
