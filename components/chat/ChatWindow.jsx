@@ -2,13 +2,21 @@
 
 import { useEffect, useRef } from 'react';
 import { MAX_MESSAGE_LENGTH } from '@/lib/chat/history.js';
+import Icon from '@/components/art/Icon';
 import { useLanguage } from '@/components/language/useLanguage';
+import HelperIcon from './HelperIcon.jsx';
 import { useChatVisit } from './useChatVisit.js';
 import styles from './chat.module.css';
 
-const READY_QUESTIONS = [
-  'daily_sales', 'safer_loan', 'payment_time', 'compare_schemes', 'nearby_shops', 'next_steps',
-];
+// Each ready question with its picture from components/art/drawings.js.
+const READY_QUESTIONS = {
+  daily_sales: 'day',
+  safer_loan: 'loan',
+  payment_time: 'old',
+  compare_schemes: 'cmp',
+  nearby_shops: 'shop',
+  next_steps: 'tip',
+};
 
 function ChatMessages({ messages, t, listRef }) {
   return (
@@ -33,8 +41,11 @@ function ReadyQuestions({ ask, t }) {
     <fieldset className={styles.ready}>
       <legend>{t('ready_questions')}</legend>
       <div>
-        {READY_QUESTIONS.map((key) => (
-          <button type="button" key={key} onClick={() => ask(key)}>{t(key)}</button>
+        {Object.entries(READY_QUESTIONS).map(([key, icon]) => (
+          <button type="button" key={key} onClick={() => ask(key)}>
+            <Icon name={icon} size={22} />
+            {t(key)}
+          </button>
         ))}
       </div>
     </fieldset>
@@ -45,7 +56,7 @@ function ChatComposer({ visit, t }) {
   const { draft, editDraft, failed, limitReached, retry, send, sending } = visit;
   return (
     <footer className={styles.composer}>
-      {sending && <p role="status">{t('sending')}</p>}
+      {sending && <p role="status" className={styles.waiting}><i /><i /><i />{t('sending')}</p>}
       {failed && <div className={styles.error}>
         <p role="alert">{t('send_error')}</p>
         <button type="button" onClick={retry}>{t('retry')}</button>
@@ -76,11 +87,23 @@ export default function ChatWindow({ dialog, id, onClose, report }) {
     }
   }, [dialog, messageCount]);
 
+  // The window's content fills it, so a press on the window itself is a press outside it.
+  function closeFromOutside(event) {
+    if (event.target === dialog.current) dialog.current.close();
+  }
+
   return (
-    <dialog className={styles.window} ref={dialog} id={id} aria-labelledby={`${id}-title`} onClose={onClose}>
+    <dialog className={styles.window} ref={dialog} id={id} aria-labelledby={`${id}-title`}
+      onClose={onClose} onClick={closeFromOutside}>
       <header className={styles.header}>
-        <h2 id={`${id}-title`}>{t('title')}</h2>
-        <button type="button" onClick={() => dialog.current.close()}>{t('close')}</button>
+        <span className={styles.badge}><HelperIcon /></span>
+        <div>
+          <h2 id={`${id}-title`}>{t('helper')}</h2>
+          <p>{t('title')}</p>
+        </div>
+        <button type="button" aria-label={t('close')} onClick={() => dialog.current.close()}>
+          <Icon name="x" />
+        </button>
       </header>
       <div className={styles.content}>
         <p>{t('intro')}</p>
