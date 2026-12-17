@@ -16,6 +16,12 @@
   --tight: #92400e;
   --bad: #a3211b;
 
+  /* Charts. Checked so that colour-blind people can tell each pair apart. */
+  --interest: #d99a1c;
+  --payback: #2f7a4a;
+  --stock: #2b6cb0;
+  --setup: #c2603a;
+
   --corner: 6px;
   --tap-size: 48px;
   --screen: 100vh;

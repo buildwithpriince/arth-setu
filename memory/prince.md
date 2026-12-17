@@ -134,3 +134,11 @@
 - **Tested:** All 98 tests pass and the app builds. Looked at `/` and `/about` at 360 and 1366 wide.
 - **Affects others:** `var(--font-heading)` is gone. Headings get the font without any change.
 - **Not done:** Not opened on a real phone.
+
+## 17 Dec, 12:25 pm: Report page with "Your loan"
+- **What:** `/report` shows the main numbers, the sales questions with a live answer, a "what if" slider, the choice to pay the first interest or add it to the loan, a chart and table of every payment, and how to use the money. The first page's button and the examples open it.
+- **Why this way:** The loan is worked out on the phone by our own `buildPlan()`, so the sliders answer at once. The answers stay in `sessionStorage`, not in the web address, so nobody sees them in a shared link.
+- **Files:** app/report/page.js, app/globals.css, components/report/, components/payments/, components/start/, components/home/LoanPlanner.jsx, components/bridge/LoanBridge.jsx, messages/en/screens.json, docs/prd/screens.md
+- **Tested:** 101 of 102 tests pass, lint is clean and the app builds. Looked at 360 and 1366 wide. The last payment leaves ₹0 in both interest choices. The test that fails needs the 17 new lines in Hindi and Gujarati.
+- **Affects others:** Apurva, 17 new lines in screens.json need Hindi and Gujarati. Jeet, the scheme comparison, chat button and PDF button can be added in components/report/LoanReport.jsx.
+- **Not done:** No scheme comparison or "Your area" yet. The report does not use `/api/report`. Not opened on a real phone.

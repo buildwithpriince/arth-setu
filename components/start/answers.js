@@ -1,9 +1,13 @@
 import { MAX_SAVINGS, MIN_SAVINGS } from '../../lib/finance/schemes.js';
+import { formatRupees } from '../formatRupees';
 
 const MAX_RESULTS = 6;
 const KM_PER_DEGREE = 111;
 // Further than this, the person is probably outside our villages.
 const NEAREST_LIMIT_KM = 10;
+
+// The smallest and biggest savings, as text for the messages.
+export const LIMITS = { min: formatRupees(MIN_SAVINGS), max: formatRupees(MAX_SAVINGS) };
 
 // Names match docs/CONTRACTS.md. undefined means "not answered yet".
 // null in shops_user_count means "I don't know". It is never 0.
@@ -17,6 +21,7 @@ export const EMPTY_ANSWERS = {
   profit_per_100: undefined,
   monthly_fixed_cost: undefined,
   expected_monthly_sales: undefined,
+  interest_only_mode: 'pay',
   is_example: false,
 };
 
@@ -49,7 +54,8 @@ export function firstProblem(answers) {
 // The loan needs only the savings. The sales parts also need the business.
 export function planInputFrom(answers) {
   if (!savingsAreOk(answers)) return null;
-  const input = { margin: answers.margin, category: answers.category };
+  const { margin, category, interest_only_mode } = answers;
+  const input = { margin, category, interest_only_mode };
   const knowsSales = answers.category && profitIsOk(answers) && answers.monthly_fixed_cost !== undefined;
   if (!knowsSales) return input;
   return {

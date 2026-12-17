@@ -42,7 +42,7 @@ it('asks make or sell only for textiles', () => {
 });
 
 it('sends sales parts to the plan only when both are known', () => {
-  const basic = { margin: 100000, category: 'dairy' };
+  const basic = { margin: 100000, category: 'dairy', interest_only_mode: 'capitalise' };
   expect(planInputFrom({ margin: 999 })).toBeNull();
   expect(planInputFrom({ margin: 100000, ...SALES })).toEqual({ margin: 100000 });
   expect(planInputFrom({ ...basic, profit_per_100: 20 })).toEqual(basic);
