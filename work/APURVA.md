@@ -22,9 +22,9 @@ All details are in `docs/prd/advice.md`.
   **Done when:** `/api/report` returns a full report with no AI.
 
 ### Thursday
-- [ ] **4. Gemini.** `gemini.js` and `prompt.js`. Do `askGemini()` first, because Jeet needs it by noon.
+- [x] **4. Gemini.** `gemini.js` and `prompt.js`. Do `askGemini()` first, because Jeet needs it by noon.
   **Done when:** real advice passes the checks, and a wrong key gives ready-made advice.
-- [ ] **5. Hindi and Gujarati** ready-made advice and `advice.json`.
+- [x] **5. Hindi and Gujarati** ready-made advice and `advice.json`.
   **Done when:** all 9 business and language pairs work.
 - [ ] **6. Translate `screens.json` and `chat.json`** as Prince and Jeet finish them.
   **Done when:** the test shows the same keys in all three languages.

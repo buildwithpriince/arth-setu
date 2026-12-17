@@ -9,3 +9,18 @@
 
 ## Task 3: English ready-made advice
 - Created `lib/advice/shape.js` (`AdviceShape` zod schema, 1–4 items per list), `lib/advice/ready-made.js` (English templates for dairy, retail, textiles), `lib/advice/index.js` (`buildReport`), and `app/api/report/route.js` (`POST /api/report` with `maxDuration = 60` and sample data).
+
+## Task 4: Gemini integration
+- Created `lib/advice/prompt.js` (`buildAdvicePrompt`) and `lib/advice/gemini.js` (`askGemini` with `server-only`, `@google/genai`, Zod v4 `z.toJSONSchema`, and 20s timeout).
+- Updated `lib/advice/index.js` (`buildReport`) to validate Gemini responses, retry once on failure, and fall back to `ready-made.js`.
+- Added offline tests in `lib/advice/gemini-fallback.test.js`.
+
+## Task 5: Hindi and Gujarati ready-made advice and advice.json
+- Added Hindi (`hi`) and Gujarati (`gu`) ready-made advice for dairy, retail, and textiles in `lib/advice/ready-made.js`.
+- Populated `messages/en/advice.json`, `messages/hi/advice.json`, and `messages/gu/advice.json` with identical keys.
+- Added `lib/advice/ready-made.test.js` covering all 9 business × language pairs and `advice.json` key parity.
+
+## Task 6 (in progress): Translate screens.json
+- Translated all 164 keys of `messages/en/screens.json` into `messages/hi/screens.json` and `messages/gu/screens.json` using simple `WORDS.md` phrasing and preserving all `{placeholders}`.
+- Added `lib/advice/messages.test.js` verifying key parity across `en`, `hi`, and `gu` for `advice.json`, `screens.json`, and `chat.json`.
+- `messages/en/chat.json` is still `{}` (waiting on Jeet before translating `hi/chat.json` and `gu/chat.json`).
