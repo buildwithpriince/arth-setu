@@ -142,3 +142,11 @@
 - **Tested:** 101 of 102 tests pass, lint is clean and the app builds. Looked at 360 and 1366 wide. The last payment leaves ₹0 in both interest choices. The test that fails needs the 17 new lines in Hindi and Gujarati.
 - **Affects others:** Apurva, 17 new lines in screens.json need Hindi and Gujarati. Jeet, the scheme comparison, chat button and PDF button can be added in components/report/LoanReport.jsx.
 - **Not done:** No scheme comparison or "Your area" yet. The report does not use `/api/report`. Not opened on a real phone.
+
+## 17 Dec, 12:35 pm: Draft Hindi and Gujarati for the report
+- **What:** The 17 new report lines now have draft Hindi and Gujarati.
+- **Why this way:** They reuse the words in docs/WORDS.md, and the buttons fit both men and women.
+- **Files:** messages/hi/screens.json, messages/gu/screens.json
+- **Tested:** All 102 tests pass. Looked at the report in both languages at 360 wide.
+- **Affects others:** Apurva, these are in your files. A fluent speaker must check the lines from `calculated` to `budget_too_small`.
+- **Not done:** No fluent speaker has read them yet.
