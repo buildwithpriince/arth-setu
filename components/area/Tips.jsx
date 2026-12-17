@@ -92,6 +92,12 @@ export default function Tips({ category, answers }) {
       ? adviceText('source_gemini')
       : adviceText('source_ready_made');
 
+  // Stops the voice when the user leaves the page or the advice changes.
+  useEffect(() => () => {
+    window.speechSynthesis?.cancel();
+    setSpeaking(false);
+  }, [payload]);
+
   const toggleSpeak = () => {
     if (typeof window === 'undefined' || !window.speechSynthesis || !activeAdvice) return;
     if (speaking) {
