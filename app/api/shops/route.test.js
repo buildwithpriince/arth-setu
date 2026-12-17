@@ -31,6 +31,7 @@ function makeQueryBuilder(resolveFn) {
     lte: () => builder,
     order: () => builder,
     limit: () => Promise.resolve(resolveFn(state)),
+    range: () => Promise.resolve(resolveFn(state)),
     maybeSingle: () => Promise.resolve(resolveFn(state)),
   };
   return builder;
@@ -138,6 +139,19 @@ describe('GET /api/shops Supabase-only', () => {
     expect(body.competitors_10km[0].name).toBe('Saved Kirana');
     expect(body.demand_anchors_10km).toHaveLength(1);
     expect(body.demand_anchors_10km[0].kind).toBe('school');
+  });
+
+  it('never shows 0 shops when the database fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mockGetDb.mockReturnValue({
+      from: (table) => makeQueryBuilder(() => (
+        table === 'shops' ? { data: null, error: { message: 'pretend' } } : { data: null }
+      )),
+    });
+    const res = await GET(new Request('http://localhost/api/shops?lat=22.3072&lon=73.1812&category=retail'));
+    expect((await res.json()).data_source).toBe('supabase_empty');
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it('returns supabase_empty with empty arrays when no rows match in Supabase and never calls Overpass', async () => {

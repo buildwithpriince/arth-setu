@@ -255,3 +255,11 @@
 - **Tested:** 469 tests pass and 23 are skipped, lint is clean and the app builds. On a phone-size screen with pretend positions: Chhani, Undera, a rough position, location refused, and Ahmedabad.
 - **Affects others:** Shivam, this adds a file in `data/` and changes `/api/villages`. It also does what your unmerged commit 2975bd6 does. Apurva, this changes your voice code. Please check the draft lines `location_choose`, `location_rough` and `km_away` in Hindi and Gujarati.
 - **Not done:** Not tried with real GPS. Some areas have no marker on the map, so a landmark there is used, named in the column `found_by`. Areas we could not find, such as Koyali and Vemali, are still missing.
+
+## 17 Dec, 10:45 pm: All shops around a place, not only the first 500
+- **What:** `/api/shops` now reads every saved shop, school, market and clinic in the area, page by page. Before, it stopped at 500. The map draws small dots when there are many, and no longer draws one "market hub" over the whole city.
+- **Why this way:** The database gave shops from south to north, so in Vadodara the first 500 ended before Chhani. The screen said 0 shops within 5 km, which was wrong. If a page fails, we show "Not available", because a part of the shops would look like a real count.
+- **Files:** lib/geo/shopsInBox.js and its test, app/api/shops/route.js and its test, components/area/VillageMap.jsx
+- **Tested:** 475 tests pass and 23 are skipped, lint is clean and the app builds. With 2,398 real places copied from the live app, Chhani has 117 kirana shops within 5 km and 602 within 10 km. The map was checked on a computer and a phone size.
+- **Affects others:** Shivam, this changes your `/api/shops` and adds a file in `lib/geo/`. Shop counts in and near the city will go up everywhere, also in the report.
+- **Not done:** Not tried with the real database. The real counts can be a little higher, because the copied places may miss some.
