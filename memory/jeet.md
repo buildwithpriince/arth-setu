@@ -59,3 +59,10 @@
 - **Tested** — 247 offline tests passed. The expected Hindi and Gujarati chat key-parity test failed. Lint and the production build passed. Three live route calls passed for an answer, a what-if question and an off-topic question.
 - **Affects others** — The AI branch carries the same calculator code as comparison PR #10. The team can land comparison and chat-core before the AI PR to keep its review focused.
 - **Pending** — Jeet's hand-test report, the chat translations and the real report integration. Tasks 1 and 6 remain unticked.
+
+## 17 Dec: Finish the chat hand checks
+- **What** — The chat redirects language-switch requests to report help and can give the verified loan in English words. It accepts the report's `trade` activity.
+- **Why this way** — Code formats the verified amount and the model uses a blank. Chat translates the activity once before scheme comparison.
+- **Files** — `lib/chat/`, `app/api/chat/route.test.js`, and `work/JEET.md`.
+- **Tested** — Jeet reported the loan answer, approval override, instruction disclosure, long input, both translated what-if calculations, and premium plans checks. The three failed checks passed when rerun against the route. The bad credential produced HTTP 200 with a ready answer. Targeted shape and route tests passed.
+- **Pending** — P7 still needs browser rendering checks for Hindi and Gujarati and a real-report check on the live link.
