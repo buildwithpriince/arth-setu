@@ -91,6 +91,9 @@
   "area_title": "તમારા ગામની આસપાસ શું છે તે જુઓ",
   "area_intro": "આ વડોદરા જિલ્લાના સાચા ગામો છે. આસપાસ જોવા માટે એક પસંદ કરો.",
   "villages_within": "{km} કિમીની અંદરના ગામો",
+  "shops_within_5km": "5 કિમીની અંદરની દુકાનો",
+  "shops_within_10km": "10 કિમીની અંદરની દુકાનો",
+  "demand_anchors": "શાળાઓ, બજારો અને ક્લિનિક",
   "measured_map": "DataMeet ગામના નકશા પરથી માપેલું",
   "similar_shops": "આસપાસ આવી દુકાનો",
   "you_tell_us": "તમે અમને જણાવો",
@@ -223,5 +226,15 @@
   "source_mudra": "PM Mudra ની શરતો: State Bank of India.",
   "source_pmegp": "PMEGP ની શરતો: PMEGP યોજનાના નિયમો.",
   "source_map": "ગામ અને અંતર: DataMeet નો ગામોનો નકશો.",
-  "source_budget": "પૈસાનો ઉપયોગ: સરકારી નમૂના રિપોર્ટ કે નિયમ."
+  "source_budget": "પૈસાનો ઉપયોગ: સરકારી નમૂના રિપોર્ટ કે નિયમ.",
+  "checking_nearby_shops": "નજીકની દુકાનો અને સ્થળો તપાસી રહ્યા છીએ...",
+  "osm_data_heading": "સ્થળોનો ડેટા: Overture Maps અને Foursquare",
+  "your_local_input_heading": "તમારી આપેલી માહિતી",
+  "shops_within_5km": "5 કિમીમાં નકશા પરની દુકાનો",
+  "shops_within_10km": "10 કિમીમાં નકશા પરની દુકાનો",
+  "demand_anchors": "શાળાઓ, બજારો અને ક્લિનિક (10 કિમી)",
+  "shops_you_told_us": "તમે જણાવેલી દુકાનો",
+  "shops_you_told_us_note": "પગલું 1 માં તમે ઉમેરેલી — નકશાના ડેટાથી અલગ",
+  "skipped": "છોડી દીધું",
+  "no_shops_on_map": "નકશા પર કોઈ દુકાન નથી"
 }

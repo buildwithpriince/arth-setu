@@ -91,6 +91,9 @@
   "area_title": "अपने गांव के आस-पास देखें",
   "area_intro": "ये वडोदरा जिले के असली गांव हैं। आस-पास देखने के लिए एक चुनें।",
   "villages_within": "{km} किमी के अंदर के गांव",
+  "shops_within_5km": "5 किमी के अंदर की दुकानें",
+  "shops_within_10km": "10 किमी के अंदर की दुकानें",
+  "demand_anchors": "स्कूल, बाज़ार और क्लीनिक",
   "measured_map": "DataMeet गांव के नक्शे से नापा गया",
   "similar_shops": "आस-पास ऐसी दुकानें",
   "you_tell_us": "आप हमें बताएं",
@@ -223,5 +226,15 @@
   "source_mudra": "PM Mudra की शर्तें: State Bank of India।",
   "source_pmegp": "PMEGP की शर्तें: PMEGP योजना के नियम।",
   "source_map": "गांव और दूरी: DataMeet का गांवों का नक्शा।",
-  "source_budget": "पैसे का उपयोग: सरकारी नमूना रिपोर्ट या नियम।"
+  "source_budget": "पैसे का उपयोग: सरकारी नमूना रिपोर्ट या नियम।",
+  "checking_nearby_shops": "आस-पास की दुकानें और जगहें देखी जा रही हैं...",
+  "osm_data_heading": "स्थान डेटा: Overture Maps और Foursquare",
+  "your_local_input_heading": "आपकी दी हुई जानकारी",
+  "shops_within_5km": "5 किमी में नक्शे पर दुकानें",
+  "shops_within_10km": "10 किमी में नक्शे पर दुकानें",
+  "demand_anchors": "स्कूल, बाज़ार और क्लिनिक (10 किमी)",
+  "shops_you_told_us": "दुकानें जो आपने बताईं",
+  "shops_you_told_us_note": "चरण 1 में आपने दर्ज किया — नक्शे के डेटा से अलग",
+  "skipped": "छोड़ा गया",
+  "no_shops_on_map": "नक्शे पर कोई दुकान नहीं है"
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Icon from '../art/Icon';
 import { useLanguage } from '../language/useLanguage';
 import { ASKS_ACTIVITY, chooseBusiness } from './answers';
@@ -39,6 +40,21 @@ function MakeOrSell({ answers, change }) {
 
 export default function BusinessStep({ answers, change }) {
   const { t } = useLanguage('screens');
+  const prefetchedRef = useRef('');
+
+  useEffect(() => {
+    const v = answers.village;
+    const cat = answers.category;
+    if (!v || !cat || !Number.isFinite(Number(v.lat)) || !Number.isFinite(Number(v.lon))) return;
+    const code = v.village_code || v.code || '';
+    const key = `${code}:${cat}`;
+    if (prefetchedRef.current === key) return;
+    prefetchedRef.current = key;
+
+    const url = `/api/shops?lat=${encodeURIComponent(v.lat)}&lon=${encodeURIComponent(v.lon)}&category=${encodeURIComponent(cat)}&village_code=${encodeURIComponent(code)}`;
+    fetch(url).catch(() => {});
+  }, [answers.village, answers.category]);
+
   return (
     <>
       <h2>{t('ask_business')}</h2>

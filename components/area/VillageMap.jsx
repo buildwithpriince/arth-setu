@@ -1,37 +1,157 @@
-import styles from './Area.module.css';
+'use client';
 
-const PX_PER_KM = 20.5;
-const CENTRE = { x: 310, y: 235 };
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+import { useEffect, useRef, useState } from 'react';
 
-function Ring({ km, colour, fill }) {
+export default function VillageMap({ village, geoData }) {
+  const [radiusKm, setRadiusKm] = useState(10);
+  const containerRef = useRef(null);
+  const mapRef = useRef(null);
+
+  const lat = Number(village?.lat) || 22.3;
+  const lon = Number(village?.lon) || 73.18;
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    // Reset any stale Leaflet id left by React Strict Mode remounts.
+    if (el._leaflet_id) {
+      el._leaflet_id = null;
+    }
+
+    const zoom = radiusKm === 5 ? 12 : 11;
+    const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lon], zoom);
+    mapRef.current = map;
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(map);
+
+    // 10 km dashed Ochre ring
+    const circle10 = L.circle([lat, lon], {
+      radius: 10000,
+      color: '#B45309',
+      weight: 2,
+      dashArray: '8 6',
+      fillColor: '#B45309',
+      fillOpacity: 0.04,
+    }).addTo(map);
+
+    // 5 km solid Banyan Green ring
+    const circle5 = L.circle([lat, lon], {
+      radius: 5000,
+      color: '#14532D',
+      weight: 2.5,
+      fillColor: '#14532D',
+      fillOpacity: 0.06,
+    }).addTo(map);
+
+    const activeCircle = radiusKm === 5 ? circle5 : circle10;
+    if (map._loaded && map.getContainer()?.isConnected) {
+      map.fitBounds(activeCircle.getBounds(), { padding: [20, 20] });
+    }
+
+    // DBSCAN cluster overlays
+    for (const cluster of geoData?.clusters || []) {
+      L.circle([cluster.center_lat, cluster.center_lon], {
+        radius: cluster.radius_m,
+        color: '#B45309',
+        weight: 1.5,
+        fillColor: '#F59E0B',
+        fillOpacity: 0.18,
+      })
+        .bindPopup(`<strong>Market hub (${cluster.count} shops)</strong>`)
+        .addTo(map);
+    }
+
+    // Demand anchors
+    for (const anchor of geoData?.demand_anchors_10km || []) {
+      L.circleMarker([anchor.lat, anchor.lon], {
+        radius: 5,
+        color: '#1D4ED8',
+        fillColor: '#3B82F6',
+        fillOpacity: 0.85,
+        weight: 1.5,
+      })
+        .bindPopup(
+          `<strong>${anchor.name}</strong><div>${anchor.kind} • ${anchor.distance_km?.toFixed(1) ?? ''} km</div><small>OpenStreetMap</small>`
+        )
+        .addTo(map);
+    }
+
+    // Competitor markers
+    for (const shop of geoData?.competitors_10km || []) {
+      L.circleMarker([shop.lat, shop.lon], {
+        radius: 6,
+        color: '#14532D',
+        fillColor: '#16A34A',
+        fillOpacity: 0.9,
+        weight: 1.5,
+      })
+        .bindPopup(
+          `<strong>${shop.name || 'Unnamed mapped shop'}</strong><div>${shop.distance_km?.toFixed(2) ?? ''} km away</div><small>Source: ${shop.source || 'OpenStreetMap'}</small>`
+        )
+        .addTo(map);
+    }
+
+    // Selected village center pin
+    const subtitle = [village?.block, village?.district].filter(Boolean).join(', ');
+    L.circleMarker([lat, lon], {
+      radius: 8,
+      color: '#FFFDF9',
+      fillColor: '#DC2626',
+      fillOpacity: 1,
+      weight: 2.5,
+    })
+      .bindPopup(`<strong>${village?.name || 'Selected Village'}</strong><div>${subtitle}</div>`)
+      .addTo(map);
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      if (el._leaflet_id) {
+        el._leaflet_id = null;
+      }
+    };
+  }, [lat, lon, radiusKm, village?.name, village?.block, village?.district, geoData]);
+
   return (
-    <>
-      <circle cx={CENTRE.x} cy={CENTRE.y} r={km * PX_PER_KM} fill={fill} stroke={colour} strokeWidth="2.5" strokeDasharray="9 7" />
-      <text x={CENTRE.x} y={CENTRE.y + km * PX_PER_KM - 8} textAnchor="middle" fontSize="16" fontWeight="700" fill={colour}>
-        {km} km
-      </text>
-    </>
-  );
-}
-
-const xOf = (dot) => CENTRE.x + dot.east * PX_PER_KM;
-const yOf = (dot) => CENTRE.y - dot.north * PX_PER_KM;
-
-// Hidden from screen readers, because the facts beside it say the same in words.
-export default function VillageMap({ area }) {
-  return (
-    <svg className={styles.map} viewBox="0 0 620 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <Ring km={10} colour="var(--brand)" fill="#f5f2eb" />
-      <Ring km={5} colour="var(--tight)" fill="#fef3c7" />
-      {area.dots.map((dot) => (
-        <circle key={dot.code} cx={xOf(dot)} cy={yOf(dot)} r={dot.near ? 4.5 : 3} fill={dot.near ? 'var(--brand)' : '#9bb8a0'} />
-      ))}
-      {/* Names come after all dots, so no dot covers a name. */}
-      {area.dots.filter((dot) => dot.label).map((dot) => (
-        <text key={dot.code} x={xOf(dot) + 8} y={yOf(dot) + 5} className={styles.villageName}>{dot.label}</text>
-      ))}
-      <circle cx={CENTRE.x} cy={CENTRE.y} r="9" fill="var(--bad)" stroke="#fff" strokeWidth="3" />
-      <text x={CENTRE.x} y={CENTRE.y + 30} textAnchor="middle" className={styles.centreName}>{area.name}</text>
-    </svg>
+    <div style={{ position: 'relative', zIndex: 0, isolation: 'isolate', borderRadius: 12, overflow: 'hidden', border: '1px solid #d6d0c4', background: '#f5f2eb' }}>
+      <div style={{ position: 'absolute', top: 10, right: 10, zIndex: 1000, display: 'flex', gap: 6 }}>
+        <button
+          type="button"
+          onClick={() => setRadiusKm(5)}
+          style={{
+            padding: '6px 10px',
+            borderRadius: 8,
+            border: '1px solid #14532D',
+            background: radiusKm === 5 ? '#14532D' : '#FFFDF9',
+            color: radiusKm === 5 ? '#FFFDF9' : '#14532D',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          5 km
+        </button>
+        <button
+          type="button"
+          onClick={() => setRadiusKm(10)}
+          style={{
+            padding: '6px 10px',
+            borderRadius: 8,
+            border: '1px solid #B45309',
+            background: radiusKm === 10 ? '#B45309' : '#FFFDF9',
+            color: radiusKm === 10 ? '#FFFDF9' : '#B45309',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          10 km
+        </button>
+      </div>
+      <div ref={containerRef} style={{ height: 380, width: '100%' }} />
+    </div>
   );
 }

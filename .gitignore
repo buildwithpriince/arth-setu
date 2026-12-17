@@ -47,3 +47,5 @@ next-env.d.ts
 
 # created by scripts/build-memory.mjs; Prince adds the final copy
 /MEMORY.md
+
+overture_*.csv
