@@ -2,17 +2,20 @@
 
 **Your job:** make it usable by someone who has never filled in an online form, and memorable to a judge in 10 seconds.
 
-## Design: simple, green and off-white
+## Design: like a printed bank passbook
+The team agreed this look on 17 Dec. The page is being rebuilt as three screens: questions on `/`, then a report with two tabs, "Your loan" and "Your area". The home page described below moves to `/about`.
+
 The home page looks like a full product and shows every feature. The detail is inside the report. The pictures are parts of the app: a village street you can tap, a loan bridge ("Setu" means bridge) with one pillar for each payment, and a map of real villages.
 
 | Part | Choice |
 |---|---|
-| Page | Off-white `#FAFAF6`, with white cards |
-| Main colour | Green `#1B5E3A` for buttons and headings that act as links |
-| Text | `#1E2A23`, and `#55625A` for small notes |
+| Page | Cream paper `#F5F2EB`, with `#FFFDF9` cards and `#E8E2D5` bands |
+| Main colour | Green `#14532D` for buttons and headings that act as links |
+| Text | `#18181B`, and `#57534E` for small notes |
+| Lines and corners | Thin `#D6D0C4` lines. Corners are 6px at most, set once as `--corner` |
 | Highlight | Yellow `#F2B233`, for interest and the chosen tab |
 | Good / tight / bad | Green, amber and red, each on a light tint, always with a word and icon |
-| Letters | Manrope for English, kept inside our app. The phone's own letters for Hindi and Gujarati |
+| Letters | Newsreader for English headings and Plus Jakarta Sans for other English text, both kept inside our app. The phone's own letters for Hindi and Gujarati |
 
 Avoid purple gradients, glass cards, robot icons and emoji.
 
@@ -20,7 +23,7 @@ Avoid purple gradients, glass cards, robot icons and emoji.
 - The kite is a small drawing in code. No photos, video or animation library.
 - Only `transform` moves, and only after a tap. Nothing moves in a loop.
 - No blur, shadows or gradients, because they are slow to draw.
-- Only one small downloaded font, for English. The Hindi and Gujarati ones we tried were 257 KB and 159 KB, and phones already have good letters for both.
+- Only two downloaded fonts, for English, about 71 KB together with the rupee sign. The Hindi and Gujarati ones we tried were 257 KB and 159 KB, and phones already have good letters for both.
 - If the user's phone asks for less motion, nothing moves.
 
 ## Screens

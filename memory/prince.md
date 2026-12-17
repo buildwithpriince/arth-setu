@@ -110,3 +110,11 @@
 - **Tested:** 80 tests pass, 15 of them new. Lint is clean and the app builds. The page is about 28 KB when compressed.
 - **Affects others:** Shivam, the screen does not call `/api/villages`. It will call `/api/shops` when real shops are ready. Apurva, there are new lines in screens.json.
 - **Not done:** Not opened in a browser or on a phone. Answers are lost if the page is refreshed. No speaking yet.
+
+## 17 Dec, 12:15 pm: New look for the whole website
+- **What:** Cream paper background, dark green, thin lines and small corners. English headings use Newsreader and other English text uses Plus Jakarta Sans. This replaces Manrope.
+- **Why this way:** The colours and corner size are set once in globals.css, so every page changed together. Headings download one thickness (23 KB) instead of all of them (57 KB).
+- **Files:** app/globals.css, app/layout.js, the CSS files in components/, components/home/AreaMap.jsx, docs/prd/screens.md, memory/decisions.md
+- **Tested:** 101 tests pass, lint is clean and the app builds. Looked at `/` and the first question on `/start` at 360 and 1366 wide, and `/` in Hindi. Nothing is wider than the screen.
+- **Affects others:** Use `var(--corner)` for corners, `var(--line)` for lines and `var(--font-heading)` for headings.
+- **Not done:** The pages are the same as before, only the look changed. Not opened on a real phone.

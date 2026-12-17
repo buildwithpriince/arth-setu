@@ -33,8 +33,8 @@ function Village({ dot }) {
 function Map({ area, shop }) {
   return (
     <svg className={styles.map} viewBox="0 0 620 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <Ring km={10} colour="var(--brand)" fill="#f1f7ef" />
-      <Ring km={5} colour="var(--tight)" fill="#fbf3dc" />
+      <Ring km={10} colour="var(--brand)" fill="#f5f2eb" />
+      <Ring km={5} colour="var(--tight)" fill="#fef3c7" />
       {area.dots.map((dot, index) => <Village key={index} dot={dot} />)}
       <g transform={`translate(${CENTRE.x - 27} ${CENTRE.y + 12}) scale(.26)`} dangerouslySetInnerHTML={{ __html: plainShop(shop) }} />
       <text x={CENTRE.x} y={CENTRE.y + 33} textAnchor="middle" fontSize="18" fontWeight="700" fill="var(--deep)">{area.name}</text>
