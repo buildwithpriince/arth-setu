@@ -8,5 +8,12 @@
   "next_steps": "What to do next",
   "source_gemini": "AI explanation from your numbers",
   "source_ready_made": "Ready-made guide (AI offline)",
-  "fallback_notice": "Live AI was busy, so we showed our verified guide."
+  "fallback_notice": "Live AI was busy, so we showed our verified guide.",
+  "voice_title": "Speak to fill your answers",
+  "voice_hint": "Say your village, business and savings (for example: Dairy in Por with 1 lakh).",
+  "voice_start": "Tap to speak",
+  "voice_listening": "Listening… speak now",
+  "voice_filling": "Filling your form…",
+  "voice_unsupported": "Voice input works in Chrome or Edge. You can still tap below.",
+  "voice_done": "Filled from your voice. Check the answers below."
 }

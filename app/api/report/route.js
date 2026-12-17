@@ -78,14 +78,26 @@ export async function POST(request) {
       interest_only_mode: inputs.interest_only_mode,
     });
 
-    const compare = compareSchemes({
+    const isService = inputs.category === 'repair';
+    const rawCompare = compareSchemes({
       project_cost: plan.project_cost,
       margin: inputs.margin,
       category: inputs.category,
-      activity: inputs.activity ?? 'sell',
+      activity: isService ? 'sell' : (inputs.activity ?? 'sell'),
       special_group: false,
       bank_rate_percent: 12,
     });
+    // Align with components/schemes/compareFor.js: repair is a service, not selling-only
+    const compare = isService
+      ? {
+          ...rawCompare,
+          options: rawCompare.options.map((opt) => ({
+            ...opt,
+            fit: 'check',
+            reasons: opt.reasons.filter((r) => r !== 'PMEGP_SELLING_ONLY_LIMITED'),
+          })),
+        }
+      : rawCompare;
 
     const resolvedVillage = findVillage(inputs.village_code) || {
       village_code: inputs.village_code,

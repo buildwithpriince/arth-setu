@@ -13,8 +13,7 @@ export default function Tips({ category, answers }) {
   const { t } = useLanguage('screens');
   const { language, t: adviceText } = useLanguage('advice');
   const hasTips = HAS_TIPS.includes(category);
-  const [liveReport, setLiveReport] = useState(null);
-  const [loadingAi, setLoadingAi] = useState(false);
+  const [reportState, setReportState] = useState({ payload: null, data: null });
 
   const hasSalesPair = answers?.profit_per_100 != null && answers?.monthly_fixed_cost != null;
   const payload = hasTips && answers?.village?.code && answers?.margin
@@ -41,45 +40,48 @@ export default function Tips({ category, answers }) {
     let active = true;
     const cacheKey = `arthsetu:advice:${payload}`;
 
-    try {
-      const cached = sessionStorage.getItem(cacheKey);
-      if (cached) {
-        setLiveReport(JSON.parse(cached));
-        setLoadingAi(false);
-        return undefined;
+    const run = async () => {
+      try {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+          if (active) setReportState({ payload, data: JSON.parse(cached) });
+          return;
+        }
+      } catch {
+        // Ignore storage errors in private mode
       }
-    } catch {
-      // Ignore storage errors in private mode
-    }
 
-    setLiveReport(null);
-    setLoadingAi(true);
-
-    fetch('/api/report', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: payload,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
+      try {
+        const res = await fetch('/api/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        const data = res.ok ? await res.json() : null;
         if (active && data?.advice) {
-          setLiveReport(data);
+          setReportState({ payload, data });
           try {
             sessionStorage.setItem(cacheKey, JSON.stringify(data));
           } catch {
             // Ignore storage quota errors
           }
+        } else if (active) {
+          setReportState({ payload, data: null });
         }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingAi(false);
-      });
+      } catch {
+        if (active) setReportState({ payload, data: null });
+      }
+    };
 
+    run();
     return () => {
       active = false;
     };
   }, [payload]);
+
+  const isCurrent = Boolean(payload && reportState.payload === payload);
+  const liveReport = isCurrent ? reportState.data : null;
+  const loadingAi = Boolean(payload && !isCurrent);
 
   const activeAdvice = liveReport?.advice || (hasTips ? getReadyMadeAdvice(category, language) : null);
   const lists = activeAdvice ? tipLists(activeAdvice) : {};

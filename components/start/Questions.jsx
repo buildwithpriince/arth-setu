@@ -16,6 +16,7 @@ import styles from './Questions.module.css';
 import SavingsStep from './SavingsStep';
 import { changeAnswers, setAnswers, useAnswers } from './useAnswers';
 import VillageStep from './VillageStep';
+import VoiceFill from './VoiceFill';
 
 const FORM_ID = 'questions';
 const STEPS = { village: VillageStep, business: BusinessStep, savings: SavingsStep };
@@ -52,6 +53,7 @@ export default function Questions({ villages, quickVillages, examples }) {
           <div>
             <h1>{t('home_question')}</h1>
             <p className={styles.more}>{t('end_intro')}</p>
+            <VoiceFill villages={villages} answers={answers} change={change} />
             {Object.entries(STEPS).map(([name, Step]) => (
               <section key={name} id={name} className={styles.step}>
                 <Step answers={answers} change={change} villages={villages} quickVillages={quickVillages} />
