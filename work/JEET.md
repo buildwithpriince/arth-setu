@@ -20,7 +20,7 @@
   **Done when:** all six answer correctly from the sample report, without AI.
 
 ### Thursday
-- [ ] **4. Compare schemes.** `docs/prd/schemes.md`. Needs Prince's `buildSchedule()`.
+- [x] **4. Compare schemes.** `docs/prd/schemes.md`. Needs Prince's `buildSchedule()`.
   **Done when:** the results match `contracts/compare.response.json` and the test table.
 - [x] **5. "What if" calculation.** `chatbot.md`. Needs Prince's `buildPlan()`.
   **Done when:** the numbers match `contracts/chat.response.json`, and bad values are refused.

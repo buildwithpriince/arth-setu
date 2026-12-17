@@ -17,6 +17,13 @@
 - **Tested** — 136 tests passed, along with lint and build. Browser checks passed for mobile and desktop, including retry at the limit. Jeet confirmed 360 × 800.
 - **Pending** — P3 connects the ready questions to the report. P6 replaces the isolated sample reply with the chat route.
 
+## 17 Dec, 1:54 am: Compare schemes
+- **What** — Added three estimates for the same project cost and a validated comparison route.
+- **Why this way** — All options use the shared payment schedule. Bank interest is an example input with a 12% default.
+- **Files** — `lib/schemes/`, `app/api/finance/compare/route.js`, and their tests.
+- **Tested** — 109 tests, lint and build passed. The contract sample and both PRD examples match.
+- **Affects others** — Apurva can call `compareSchemes(input)` from `@/lib/schemes` once this branch lands.
+
 ## 17 Dec, 1:58 am: Six ready questions
 - **What** — The six buttons explain the report or give a short definition before a report exists.
 - **Why this way** — Each answer uses report values and translation keys. Missing counts and skipped inputs get their own messages.
