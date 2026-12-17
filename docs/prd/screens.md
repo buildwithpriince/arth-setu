@@ -29,6 +29,8 @@ Avoid purple gradients, glass cards, robot icons and emoji.
 ## Screens
 **Menu.** A green bar on every page: Check my business, Loan planner, Your area, Schemes, Full report and How it works. When your page works, add it to `MENU` in `components/Header.jsx`.
 
+**Step buttons.** A bar that stays at the bottom of the screen leads from the first page to the full report, with "Back", "Step 2 of 5" and "Next". On the first page, "Next" checks the answers before it opens the loan planner. The order is the `STEPS` list in `components/StepButtons.jsx`.
+
 **1. How it works** (`/about`). Four steps, a village street with the three example shops, and what you get. When your page works, add a line for it to `PAGES` in `components/home/Home.jsx`.
 
 **Schemes** (`/schemes`). Jeet's comparison for the user's own savings and business. Both can be changed there, and they change in the loan planner too. The special group answer lives only on the open page.
@@ -48,7 +50,7 @@ Label them "Example. Not a real person." Their inputs are invented, but the repo
 2. Your business: dairy, kirana, tailoring, flour mill, repairs or "other". For "other", users type their own, and it stays on the phone. For textiles and "other", also ask: "Will you make or stitch things?" Similar shops nearby are optional. Empty means "I don't know", which is `null` and never 0
 3. Your savings: a number box, a slider and four quick amounts
 
-The loan sheet changes while typing. Its button, "Check if I can repay", opens the report. **Try an example** in the header fills in everything from `data/demo-cases.json`.
+The loan sheet changes while typing. "Next: Loan planner" opens the report. **Try an example** in the header fills in everything from `data/demo-cases.json`.
 
 **4. Report** (`/report`, and `/report/[id]` for saved ones).
 

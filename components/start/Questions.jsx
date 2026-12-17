@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { buildPlan } from '@/lib/finance/plan.js';
 import Header from '../Header';
 import { useLanguage } from '../language/useLanguage';
+import StepButtons from '../StepButtons';
 import { answersFromExample, firstProblem, LIMITS, planInputFrom } from './answers';
 import BusinessStep from './BusinessStep';
 import ExamplePicker from './ExamplePicker';
@@ -15,6 +16,7 @@ import SavingsStep from './SavingsStep';
 import { changeAnswers, setAnswers, useAnswers } from './useAnswers';
 import VillageStep from './VillageStep';
 
+const FORM_ID = 'questions';
 const STEPS = { village: VillageStep, business: BusinessStep, savings: SavingsStep };
 
 export default function Questions({ villages, quickVillages, examples }) {
@@ -45,7 +47,7 @@ export default function Questions({ villages, quickVillages, examples }) {
     <>
       <Header><ExamplePicker examples={examples} onChoose={openExample} /></Header>
       <main className={styles.page}>
-        <form className={styles.columns} onSubmit={submit} noValidate>
+        <form id={FORM_ID} className={styles.columns} onSubmit={submit} noValidate>
           <div>
             <h1>{t('home_question')}</h1>
             <p className={styles.more}>{t('end_intro')}</p>
@@ -56,11 +58,11 @@ export default function Questions({ villages, quickVillages, examples }) {
               </section>
             ))}
           </div>
-          <LoanSheet plan={input && buildPlan(input)}>
-            <button type="submit" className={styles.main}>{t('make_plan')}</button>
-          </LoanSheet>
+          <LoanSheet plan={input && buildPlan(input)} />
         </form>
       </main>
+      {/* Its Next button sends the form above, so a missing answer is shown first. */}
+      <StepButtons form={FORM_ID} />
     </>
   );
 }

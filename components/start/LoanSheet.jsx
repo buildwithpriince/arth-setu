@@ -20,7 +20,7 @@ function SchemeLines({ scheme }) {
 }
 
 // Looks like a printed loan slip. It changes while the user types.
-export default function LoanSheet({ plan, children }) {
+export default function LoanSheet({ plan }) {
   const { t } = useLanguage('screens');
   const amount = (value) => (plan ? formatRupees(value) : t('not_yet'));
   const rows = {
@@ -41,7 +41,6 @@ export default function LoanSheet({ plan, children }) {
       {plan?.extra_cash_needed > 0 && <p>{t('extra_cash', { amount: formatRupees(plan.extra_cash_needed) })}</p>}
       {plan?.unused_margin > 0 && <p>{t('unused_savings', { amount: formatRupees(plan.unused_margin) })}</p>}
       <p className={styles.note}>{t('estimate_note')}</p>
-      {children}
     </aside>
   );
 }
