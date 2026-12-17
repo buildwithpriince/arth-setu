@@ -30,3 +30,6 @@
 - Updated `lib/advice/shape.js`, `lib/advice/prompt.js`, `lib/advice/index.js`, and `lib/advice/ready-made.js` to match `advice` (`headline`, `customers`, `chances`, `swot`, `risks`, `competition`, `pricing`, `money`, `next_steps`), use `meta.source` = `"ai"` or `"ready_made"`, and avoid raw `{{blanks}}` when optional facts (`sales_target`, `people_nearby`, `shops_nearby`) are missing.
 - Fixed `safer_loan` (`finance.affordability.safer_loan_amount`) and `expected_monthly_sales` (`finance.affordability.expected_monthly_sales`) in `lib/advice/facts.js`.
 - Added `lib/advice/report-contract.test.js`; all 5 test files (31 tests) in `lib/advice/` pass.
+
+## Task 6 (complete): Translate chat.json
+- Translated all 72 keys of Jeet's `messages/en/chat.json` (PR #11 & #12) into `messages/hi/chat.json` and `messages/gu/chat.json` with exact `{placeholders}` and `WORDS.md` phrasing.
