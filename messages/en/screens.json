@@ -228,12 +228,13 @@
   "source_map": "Villages and distances: the DataMeet village map.",
   "source_budget": "How to use the money: an official sample report or rule.",
   "checking_nearby_shops": "Checking nearby shops and landmarks...",
-  "osm_data_heading": "OpenStreetMap Data",
+  "osm_data_heading": "Places data: Overture Maps & Foursquare",
   "your_local_input_heading": "Your Local Input",
   "shops_within_5km": "Mapped shops within 5 km",
   "shops_within_10km": "Mapped shops within 10 km",
   "demand_anchors": "Schools, markets & clinics (10 km)",
   "shops_you_told_us": "Shops you told us about",
   "shops_you_told_us_note": "Entered by you in Step 1 — kept separate from map data",
-  "skipped": "Skipped"
+  "skipped": "Skipped",
+  "no_shops_on_map": "No shops on the map"
 }

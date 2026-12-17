@@ -228,12 +228,13 @@
   "source_map": "ગામ અને અંતર: DataMeet નો ગામોનો નકશો.",
   "source_budget": "પૈસાનો ઉપયોગ: સરકારી નમૂના રિપોર્ટ કે નિયમ.",
   "checking_nearby_shops": "નજીકની દુકાનો અને સ્થળો તપાસી રહ્યા છીએ...",
-  "osm_data_heading": "OpenStreetMap ડેટા",
+  "osm_data_heading": "સ્થળોનો ડેટા: Overture Maps અને Foursquare",
   "your_local_input_heading": "તમારી આપેલી માહિતી",
   "shops_within_5km": "5 કિમીમાં નકશા પરની દુકાનો",
   "shops_within_10km": "10 કિમીમાં નકશા પરની દુકાનો",
   "demand_anchors": "શાળાઓ, બજારો અને ક્લિનિક (10 કિમી)",
   "shops_you_told_us": "તમે જણાવેલી દુકાનો",
   "shops_you_told_us_note": "પગલું 1 માં તમે ઉમેરેલી — નકશાના ડેટાથી અલગ",
-  "skipped": "છોડી દીધું"
+  "skipped": "છોડી દીધું",
+  "no_shops_on_map": "નકશા પર કોઈ દુકાન નથી"
 }
