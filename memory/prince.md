@@ -191,3 +191,11 @@
 - **Tested:** All 313 tests pass, lint is clean and the app builds. Opened the chat and pressed all six ready questions on the five pages, at 360 and 1366 wide, in all three languages. The button is 15px or more above the step bar.
 - **Affects others:** Apurva, please check three draft lines in Hindi and Gujarati: `fact_business_mill`, `fact_business_repair` and `fact_business_other`. Also, `/api/report` allows `trade`, but the contract says `sell`.
 - **Not done:** Real AI answers were not tried here, because there is no Gemini key on this computer. The chat always compares schemes at 12% bank interest, even if the user moves the slider. Not opened on a real phone.
+
+## 17 Dec, 2:32 pm: New look for the chat
+- **What:** The chat button is now a wide "Need help?" button with our bridge in a speech bubble. The window has a green top bar, pictures on the ready questions, and dots while the answer loads. Pressing outside the window closes it.
+- **Why this way:** The plain "Chat" circle was easy to miss. On a phone the button is shorter, so it covers less of the page.
+- **Files:** components/chat/, messages/en/chat.json, messages/hi/chat.json, messages/gu/chat.json
+- **Tested:** Not tested yet.
+- **Affects others:** Jeet, this changes your `components/chat/`, only the look and the press outside to close. Apurva, please check three draft lines in Hindi and Gujarati: `open`, `open_more` and `helper`.
+- **Not done:** Not opened on a real phone.
