@@ -1,1 +1,12 @@
-{}
+{
+  "section_title": "Business advice",
+  "summary": "Overview",
+  "good_points": "Good points",
+  "weak_points": "Weak points",
+  "chances": "Chances",
+  "risks": "Risks",
+  "next_steps": "What to do next",
+  "source_gemini": "AI explanation from your numbers",
+  "source_ready_made": "Ready-made guide (AI offline)",
+  "fallback_notice": "Live AI was busy, so we showed our verified guide."
+}
