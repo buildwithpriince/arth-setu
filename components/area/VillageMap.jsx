@@ -4,6 +4,22 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
 
+// Shop names come from other people, so they go in as text. As HTML, a name could run code.
+function popup(title, ...lines) {
+  const box = document.createElement('div');
+  const name = document.createElement('strong');
+  name.textContent = title ?? '';
+  box.append(name, ...lines.map((line) => {
+    const row = document.createElement('div');
+    row.textContent = line;
+    return row;
+  }));
+  return box;
+}
+
+const kmText = ({ distance_km }) => `${distance_km.toFixed(1)} km`;
+const SOURCE = 'Overture Maps & Foursquare';
+
 export default function VillageMap({ village, geoData }) {
   const [radiusKm, setRadiusKm] = useState(10);
   const containerRef = useRef(null);
@@ -75,9 +91,7 @@ export default function VillageMap({ village, geoData }) {
         fillOpacity: 0.85,
         weight: 1.5,
       })
-        .bindPopup(
-          `<strong>${anchor.name}</strong><div>${anchor.kind} • ${anchor.distance_km?.toFixed(1) ?? ''} km</div><small>OpenStreetMap</small>`
-        )
+        .bindPopup(popup(anchor.name, anchor.kind, kmText(anchor), SOURCE))
         .addTo(map);
     }
 
@@ -90,9 +104,7 @@ export default function VillageMap({ village, geoData }) {
         fillOpacity: 0.9,
         weight: 1.5,
       })
-        .bindPopup(
-          `<strong>${shop.name || 'Unnamed mapped shop'}</strong><div>${shop.distance_km?.toFixed(2) ?? ''} km away</div><small>Source: ${shop.source || 'OpenStreetMap'}</small>`
-        )
+        .bindPopup(popup(shop.name, kmText(shop), SOURCE))
         .addTo(map);
     }
 
@@ -105,7 +117,7 @@ export default function VillageMap({ village, geoData }) {
       fillOpacity: 1,
       weight: 2.5,
     })
-      .bindPopup(`<strong>${village?.name || 'Selected Village'}</strong><div>${subtitle}</div>`)
+      .bindPopup(popup(village?.name, subtitle))
       .addTo(map);
 
     return () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useShops } from '../area/useShops';
 import ChatButton from '../chat/ChatButton';
 import Header from '../Header';
 import { useLanguage } from '../language/useLanguage';
@@ -30,6 +31,7 @@ export default function Schemes() {
   // null while the saved answers load, so another amount never flashes first.
   const answers = useAnswers(null);
   const isReady = answers && answers.category && savingsAreOk(answers);
+  const { counts } = useShops(answers);
   return (
     <>
       <Header />
@@ -44,7 +46,7 @@ export default function Schemes() {
         )}
         {isReady && <SchemeCompare answers={answers} />}
       </main>
-      <ChatButton report={reportForChat(answers)} />
+      <ChatButton report={reportForChat(answers, counts.within10)} />
       <StepButtons />
     </>
   );

@@ -54,6 +54,11 @@ describe('the place the chat gets', () => {
     expect(location).toMatchObject({ people: unknown, shops_on_map: unknown, shops_user_count: unknown });
   });
 
+  it('passes on the shops the map shows', () => {
+    const { location } = reportForChat(TAILOR, 5);
+    expect(location.shops_on_map).toEqual({ value: 5, quality: 'partial' });
+  });
+
   it('keeps a real 0 that the user counted', () => {
     const { location } = reportForChat({ ...TAILOR, shops_user_count: 0 });
     expect(location.shops_user_count).toEqual({ value: 0, quality: 'user_reported' });
