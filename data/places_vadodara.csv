@@ -1,0 +1,38 @@
+place_code,name,block,lat,lon,kind,source,found_by
+osm_N_2022807192,Vadodara,Vadodara,22.29731,73.19426,town,OpenStreetMap,City marker
+osm_N_245703581,Padra,Padra,22.24122,73.08553,town,OpenStreetMap,Town marker
+osm_N_245706963,Savli,Savli,22.56251,73.2231,town,OpenStreetMap,Village marker
+osm_N_245702363,Karjan,Karjan,22.05231,73.12167,town,OpenStreetMap,Town marker
+osm_N_910330201,Dabhoi,Dabhoi,22.13362,73.4201,town,OpenStreetMap,Town marker
+osm_N_7104405027,Chhani,Vadodara,22.36257,73.1713,area,OpenStreetMap,Petrol pump with a Chhani address
+osm_W_310058410,Undera,Vadodara,22.34921,73.13338,area,OpenStreetMap,Undera Gam Road
+osm_N_5237604218,Gorwa,Vadodara,22.33549,73.14858,area,OpenStreetMap,Suburb marker
+osm_N_2022830554,Gotri,Vadodara,22.31425,73.13881,area,OpenStreetMap,Suburb marker
+osm_N_6351017953,Bhayli,Vadodara,22.29052,73.12697,area,OpenStreetMap,Suburb marker
+osm_N_2022818566,Alkapuri,Vadodara,22.31017,73.17569,area,OpenStreetMap,Suburb marker
+osm_N_4144050422,Manjalpur,Vadodara,22.27587,73.18793,area,OpenStreetMap,Suburb marker
+osm_N_6351030410,Saiyed Vasna,Vadodara,22.30338,73.14733,area,OpenStreetMap,Suburb marker
+osm_N_6350979047,Wadi,Vadodara,22.29752,73.21597,area,OpenStreetMap,Suburb marker
+osm_N_6351017952,Tandalja,Vadodara,22.28677,73.14995,area,OpenStreetMap,Suburb marker
+osm_N_2022830553,Ellora Park,Vadodara,22.31884,73.15736,area,OpenStreetMap,Locality marker
+osm_N_4594844214,Pratapnagar,Vadodara,22.28257,73.21465,area,OpenStreetMap,Locality marker
+osm_W_29549540,Akota,Vadodara,22.29341,73.17205,area,OpenStreetMap,Akota Garden
+osm_N_7104106698,Fatehgunj,Vadodara,22.32395,73.18854,area,OpenStreetMap,Petrol pump with a Fatehgunj address
+osm_N_7098072008,Nizampura,Vadodara,22.33733,73.1792,area,OpenStreetMap,Restaurant with a Nizampura address
+osm_W_29853722,Sama,Vadodara,22.34252,73.20203,area,OpenStreetMap,Sama lake
+osm_W_1568354777,Karelibaug,Vadodara,22.31831,73.20152,area,OpenStreetMap,Karelibaug swimming pool
+osm_N_318140382,Makarpura,Vadodara,22.23366,73.17593,area,OpenStreetMap,Makarpura railway station
+osm_N_10688399731,Tarsali,Vadodara,22.25636,73.21482,area,OpenStreetMap,Tarsali vegetable market
+osm_W_1180990754,Harni,Vadodara,22.33843,73.21912,area,OpenStreetMap,Harni lake
+osm_N_318145714,Atladara,Vadodara,22.27525,73.15355,area,OpenStreetMap,Atladara railway stop
+osm_W_1009721566,Subhanpura,Vadodara,22.32056,73.15541,area,OpenStreetMap,Subhanpura Garden
+osm_W_29156794,Mandvi,Vadodara,22.30015,73.21066,area,OpenStreetMap,Mandvi Gate
+osm_W_28938500,Danteshwar,Vadodara,22.27623,73.21079,area,OpenStreetMap,Danteshwar lake
+osm_W_1283480237,Maneja,Vadodara,22.23742,73.18869,area,OpenStreetMap,Maneja Crossing
+osm_W_778766366,Kalali,Vadodara,22.26756,73.16449,area,OpenStreetMap,School named Kalali
+osm_N_14045253112,Sevasi,Vadodara,22.31817,73.12071,area,OpenStreetMap,Sevasi High School
+osm_W_135069397,Bapod,Vadodara,22.30442,73.23763,area,OpenStreetMap,Bapod lake
+osm_W_1568354747,Laxmipura,Vadodara,22.33248,73.13990,area,OpenStreetMap,Laxmipura Road
+osm_W_1283480236,Jambuva,Vadodara,22.21428,73.19549,area,OpenStreetMap,Jambuva housing society
+wikidata_Q7293712,Raopura,Vadodara,22.3039,73.20028,area,Wikidata,Raopura entry
+wikidata_Q7429091,Sayajigunj,Vadodara,22.3092,73.1848,area,Wikidata,Sayajigunj entry

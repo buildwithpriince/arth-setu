@@ -18,10 +18,11 @@
 .number output { color: var(--brand); font-size: 20px; font-weight: 800; }
 .slider { width: 100%; height: 48px; accent-color: var(--brand); cursor: pointer; }
 
-.villages { display: grid; gap: 8px; max-width: 560px; margin-bottom: 16px; }
-.villages button { display: flex; gap: 14px; align-items: center; justify-content: space-between; min-height: 56px; padding: 8px 18px; border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); text-align: left; }
-.villages span { color: var(--quiet); font-size: 16px; }
-.villages button[aria-pressed='true'], .businesses button[aria-pressed='true'] { border-color: var(--brand); background: var(--leaf); }
+.villages, .near { display: grid; gap: 8px; max-width: 560px; margin-bottom: 16px; }
+.villages button, .near button { display: flex; gap: 14px; align-items: center; justify-content: space-between; min-height: 56px; padding: 8px 18px; border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); text-align: left; }
+.near:not(:empty) { margin-top: 12px; }
+.villages span, .near span { color: var(--quiet); font-size: 16px; }
+.villages button[aria-pressed='true'], .near button[aria-pressed='true'], .businesses button[aria-pressed='true'] { border-color: var(--brand); background: var(--leaf); }
 
 .businesses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .businesses button { display: flex; gap: 12px; align-items: center; min-height: 64px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); font-weight: 700; line-height: 1.25; text-align: left; }

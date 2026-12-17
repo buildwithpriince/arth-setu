@@ -6,14 +6,14 @@ import { haversineKm } from '@/lib/geo/haversine';
 import { GET as getShops } from '@/app/api/shops/route';
 import { buildReport } from '@/lib/advice';
 import { saveReport } from '@/lib/advice/save';
-import { readVillages } from '@/components/home/villages';
+import { readAllPlaces, readVillages } from '@/components/home/villages';
 import { shopCounts } from '@/components/area/shopCounts';
 
 export const maxDuration = 60;
 
-// Villages found by name search are not in our list, so the request gives their name.
+// Places found only by name search are not in our lists, so the request gives their name.
 function findVillage({ village_code, village_name, block_name }) {
-  const known = readVillages().find(({ code }) => code === village_code);
+  const known = readAllPlaces().find(({ code }) => code === village_code);
   if (known) return { village_code, name: known.name, block: known.block, lat: known.lat, lon: known.lon };
   if (!village_name) return null;
   return { village_code, name: village_name, block: block_name ?? '', lat: null, lon: null };

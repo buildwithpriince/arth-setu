@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ASKS_ACTIVITY, answersFromExample, chooseBusiness, EMPTY_ANSWERS, findVillages, firstProblem, nearestVillage, planInputFrom, readNumber,
+  ASKS_ACTIVITY, answersFromExample, chooseBusiness, EMPTY_ANSWERS, findVillages, firstProblem, nearestVillages, planInputFrom, readNumber,
 } from './answers.js';
 
 const POR = { code: '519894', name: 'Por', block: 'Vadodara', lat: 22.13653, lon: 73.18683 };
@@ -55,9 +55,11 @@ it('finds villages by their first letters', () => {
   expect(findVillages(VILLAGES, '')).toEqual([]);
 });
 
-it('finds the nearest village, but not from far away', () => {
-  expect(nearestVillage(VILLAGES, { lat: 22.15, lon: 73.142 })).toBe(ITOLA);
-  expect(nearestVillage(VILLAGES, { lat: 23.02, lon: 72.57 })).toBeNull();
+it('lists the nearest villages first, but not from far away', () => {
+  const near = nearestVillages(VILLAGES, { lat: 22.15, lon: 73.142 });
+  expect(near[0].village).toBe(ITOLA);
+  expect(near.map(({ km }) => km)).toEqual(near.map(({ km }) => km).toSorted((a, b) => a - b));
+  expect(nearestVillages(VILLAGES, { lat: 23.02, lon: 72.57 })).toEqual([]);
 });
 
 it('sets what each business does, and leaves repair and other work open', () => {
