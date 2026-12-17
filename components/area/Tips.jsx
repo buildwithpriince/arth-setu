@@ -13,59 +13,83 @@ export default function Tips({ category, answers }) {
   const { t } = useLanguage('screens');
   const { language, t: adviceText } = useLanguage('advice');
   const hasTips = HAS_TIPS.includes(category);
-  const [liveReport, setLiveReport] = useState(null);
+  const [reportState, setReportState] = useState({ payload: null, data: null });
 
-  useEffect(() => {
-    if (!hasTips || !answers?.village?.code || !answers?.margin) return undefined;
-    let active = true;
-    setLiveReport(null);
-
-    fetch('/api/report', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+  const hasSalesPair = answers?.profit_per_100 != null && answers?.monthly_fixed_cost != null;
+  const payload = hasTips && answers?.village?.code && answers?.margin
+    ? JSON.stringify({
         language,
-        village_code: answers.village.code,
+        village_code: String(answers.village.code),
+        village_name: answers.village.name ?? null,
+        block_name: answers.village.block ?? null,
         category,
-        business_name: answers.business_name ?? answers.other_name ?? null,
+        business_name: answers.business_name || answers.other_name || null,
         activity: answers.activity ?? null,
         radius_km: 10,
         shops_user_count: answers.shops_user_count ?? null,
-        margin: answers.margin,
-        profit_per_100: answers.profit_per_100 ?? null,
-        monthly_fixed_cost: answers.monthly_fixed_cost ?? null,
-        expected_monthly_sales: answers.expected_monthly_sales ?? null,
+        margin: Number(answers.margin),
+        profit_per_100: hasSalesPair ? Number(answers.profit_per_100) : null,
+        monthly_fixed_cost: hasSalesPair ? Number(answers.monthly_fixed_cost) : null,
+        expected_monthly_sales: answers.expected_monthly_sales != null ? Number(answers.expected_monthly_sales) : null,
         interest_only_mode: answers.interest_only_mode ?? 'pay',
-      }),
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data?.advice) {
-          setLiveReport(data);
-        }
       })
-      .catch(() => {});
+    : null;
 
+  useEffect(() => {
+    if (!payload) return undefined;
+    let active = true;
+    const cacheKey = `arthsetu:advice:${payload}`;
+
+    const run = async () => {
+      try {
+        const cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+          if (active) setReportState({ payload, data: JSON.parse(cached) });
+          return;
+        }
+      } catch {
+        // Ignore storage errors in private mode
+      }
+
+      try {
+        const res = await fetch('/api/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        const data = res.ok ? await res.json() : null;
+        if (active && data?.advice) {
+          setReportState({ payload, data });
+          try {
+            sessionStorage.setItem(cacheKey, JSON.stringify(data));
+          } catch {
+            // Ignore storage quota errors
+          }
+        } else if (active) {
+          setReportState({ payload, data: null });
+        }
+      } catch {
+        if (active) setReportState({ payload, data: null });
+      }
+    };
+
+    run();
     return () => {
       active = false;
     };
-  }, [
-    hasTips,
-    language,
-    category,
-    answers?.village?.code,
-    answers?.activity,
-    answers?.shops_user_count,
-    answers?.margin,
-    answers?.profit_per_100,
-    answers?.monthly_fixed_cost,
-    answers?.expected_monthly_sales,
-    answers?.interest_only_mode,
-  ]);
+  }, [payload]);
+
+  const isCurrent = Boolean(payload && reportState.payload === payload);
+  const liveReport = isCurrent ? reportState.data : null;
+  const loadingAi = Boolean(payload && !isCurrent);
 
   const activeAdvice = liveReport?.advice || (hasTips ? getReadyMadeAdvice(category, language) : null);
   const lists = activeAdvice ? tipLists(activeAdvice) : {};
-  const sourceLabel = liveReport?.meta?.source === 'ai' ? adviceText('source_gemini') : adviceText('source_ready_made');
+  const sourceLabel = loadingAi
+    ? adviceText('sending') || 'Getting AI advice…'
+    : liveReport?.meta?.source === 'ai'
+      ? adviceText('source_gemini')
+      : adviceText('source_ready_made');
 
   return (
     <section className={styles.card}>

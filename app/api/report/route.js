@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { buildPlan, planFields } from '@/lib/finance';
@@ -8,10 +10,37 @@ import sampleReport from '@/contracts/report.response.json';
 
 export const maxDuration = 60;
 
+let villageMap = null;
+function findVillage(code) {
+  if (!villageMap) {
+    villageMap = new Map();
+    try {
+      const csv = fs.readFileSync(path.resolve(process.cwd(), 'data', 'villages_vadodara.csv'), 'utf8');
+      for (const line of csv.split(/\r?\n/).slice(1)) {
+        const [village_code, name, block, lat, lon] = line.split(',');
+        if (village_code && name) {
+          villageMap.set(village_code.trim(), {
+            village_code: village_code.trim(),
+            name: name.trim(),
+            block: block?.trim() || 'Vadodara',
+            lat: Number(lat),
+            lon: Number(lon),
+          });
+        }
+      }
+    } catch {
+      // Fall back to request/sample village if CSV is unavailable
+    }
+  }
+  return villageMap.get(String(code)) || null;
+}
+
 const ReportRequestShape = z
   .object({
     language: z.enum(['en', 'hi', 'gu']).default('en'),
-    village_code: z.string().min(1),
+    village_code: z.coerce.string().min(1),
+    village_name: z.string().trim().max(80).nullish(),
+    block_name: z.string().trim().max(80).nullish(),
     category: planFields.category,
     business_name: z.string().trim().max(80).nullish(),
     activity: z.enum(['make', 'sell']).nullish(),
@@ -49,20 +78,43 @@ export async function POST(request) {
       interest_only_mode: inputs.interest_only_mode,
     });
 
-    const compare = compareSchemes({
+    const isService = inputs.category === 'repair';
+    const rawCompare = compareSchemes({
       project_cost: plan.project_cost,
       margin: inputs.margin,
       category: inputs.category,
-      activity: inputs.activity ?? 'sell',
+      activity: isService ? 'sell' : (inputs.activity ?? 'sell'),
       special_group: false,
       bank_rate_percent: 12,
     });
+    // Align with components/schemes/compareFor.js: repair is a service, not selling-only
+    const compare = isService
+      ? {
+          ...rawCompare,
+          options: rawCompare.options.map((opt) => ({
+            ...opt,
+            fit: 'check',
+            reasons: opt.reasons.filter((r) => r !== 'PMEGP_SELLING_ONLY_LIMITED'),
+          })),
+        }
+      : rawCompare;
 
-    // Use sample location until Shivam merges lib/location
+    const resolvedVillage = findVillage(inputs.village_code) || {
+      village_code: inputs.village_code,
+      name: inputs.village_name || sampleReport.location.village.name,
+      block: inputs.block_name || sampleReport.location.village.block,
+      lat: sampleReport.location.village.lat,
+      lon: sampleReport.location.village.lon,
+    };
+
+    // Use resolved village; keep unmerged people/map-shop counts null until Shivam merges lib/location
     const location = {
       ...sampleReport.location,
+      village: resolvedVillage,
       category: inputs.category,
       radius_km: inputs.radius_km,
+      people: { value: null, source: 'WorldPop estimate', quality: 'missing', as_of: null },
+      shops_on_map: { value: null, source: 'OpenStreetMap', quality: 'missing', as_of: null },
       shops_user_count: {
         value: inputs.shops_user_count ?? null,
         source: 'You',
