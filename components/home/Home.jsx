@@ -13,17 +13,13 @@ import SchemeTable from './SchemeTable';
 import ShopStreet from './ShopStreet';
 
 const POINTS = { point_loan: 'loan', point_roadmap: 'road', point_schemes: 'cmp', point_sales: 'day', point_area: 'pin', point_advice: 'tip' };
-// A feature without a link shows "Coming soon". Add its link when it works.
+// Only features that work. Add a line here when yours is ready.
 const FEATURES = [
   { id: 'loan', icon: 'loan', link: '#loan' },
   { id: 'roadmap', icon: 'road', link: '#loan' },
   { id: 'schemes', icon: 'cmp', link: '#schemes' },
   { id: 'area', icon: 'pin', link: '#area' },
-  { id: 'sales', icon: 'day', link: '/start' },
-  { id: 'advice', icon: 'tip' },
-  { id: 'ask', icon: 'ask' },
-  { id: 'speak', icon: 'mic' },
-  { id: 'pdf', icon: 'pdf' },
+  { id: 'sales', icon: 'day', link: '/' },
 ];
 const STEPS = ['how_1', 'how_2', 'how_3', 'how_4'];
 const LONG_STREET = { __html: longStreet() };
@@ -35,7 +31,7 @@ function Hero({ t, examples }) {
         <h1>{t('home_question')}</h1>
         <p className={styles.lead}>{t('home_intro')}</p>
         <div className={styles.buttons}>
-          <Link className={styles.main} href="/start">{t('start')}</Link>
+          <Link className={styles.main} href="/">{t('start')}</Link>
           <a className={styles.second} href="#features">{t('see_features')}</a>
         </div>
         <ul className={styles.points}>
@@ -48,15 +44,15 @@ function Hero({ t, examples }) {
 }
 
 function Feature({ t, id, icon, link }) {
-  const inside = (
-    <>
-      <Icon name={icon} size={32} />
-      <h3>{t(`feature_${id}`)}</h3>
-      <p>{t(`feature_${id}_more`)}</p>
-      {!link && <small>{t('coming_soon')}</small>}
-    </>
+  return (
+    <li>
+      <a href={link}>
+        <Icon name={icon} size={32} />
+        <h3>{t(`feature_${id}`)}</h3>
+        <p>{t(`feature_${id}_more`)}</p>
+      </a>
+    </li>
   );
-  return <li>{link ? <a href={link}>{inside}</a> : <div>{inside}</div>}</li>;
 }
 
 export default function Home({ examples, areas, schemes }) {
@@ -96,7 +92,7 @@ export default function Home({ examples, areas, schemes }) {
         <section className={styles.end}>
           <h2>{t('end_title')}</h2>
           <p>{t('end_intro')}</p>
-          <Link className={styles.main} href="/start">{t('start')}</Link>
+          <Link className={styles.main} href="/">{t('start')}</Link>
           <svg viewBox="0 0 1600 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" dangerouslySetInnerHTML={LONG_STREET} />
         </section>
       </main>

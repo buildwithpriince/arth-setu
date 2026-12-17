@@ -1,5 +1,7 @@
 {
   "app_name": "ArthSetu",
+  "app_subtitle": "Village business and loan planner",
+  "try_example": "Try an example",
   "choose_language": "Choose your language",
   "menu": "Menu",
   "nav_features": "Features",
@@ -67,6 +69,7 @@
   "payment_3_months": "Payment every 3 months",
   "total_interest": "Interest you pay in total",
   "scheme_line": "{scheme}: {rate}% interest for one year, {years} years to repay.",
+  "unused_savings": "You keep {amount}. This scheme cannot use more of your savings.",
   "extra_cash": "You also need {amount} more of your own money.",
   "choose_payment": "Choose a payment",
   "earlier_payment": "Earlier payment",
@@ -127,11 +130,13 @@
   "location_far": "You are outside our area. We have villages in Vadodara district only. Search by name.",
   "location_failed": "We could not get your location. Search by name.",
   "no_village": "No village starts with these letters. Check the spelling.",
+  "quick_villages": "Or choose one of these:",
   "ask_business": "What business do you want to start?",
   "ask_business_more": "Choose the closest one.",
   "ask_make": "Will you make or stitch things?",
   "make_yes": "Yes, I will make them",
   "make_no": "No, only buy and sell",
+  "optional_details": "Add shops you know (you can skip this)",
   "ask_savings": "How much have you saved?",
   "ask_savings_more": "This is your own money for the business.",
   "your_savings": "Your savings",
@@ -161,6 +166,7 @@
   "you_expect": "You expect to sell each day",
   "safer_loan": "A safer loan for you is {amount}.",
   "put_aside": "Put aside {amount} each month for your payments.",
+  "make_plan": "Check if I can repay",
   "change_answers": "Change my answers",
   "report_soon": "Your full report is coming soon."
 }

@@ -45,7 +45,7 @@ body {
   min-height: var(--screen);
   color: var(--ink);
   background: var(--page);
-  /* Our two fonts are only for English. Hindi and Gujarati use the phone's own letters. */
+  /* Our font is only for English. Hindi and Gujarati use the phone's own letters. */
   font-family: var(--font-main), system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.5;
@@ -55,9 +55,7 @@ h1,
 h2,
 h3 {
   color: var(--ink);
-  /* Only this one thickness of the heading font is downloaded. */
-  font-family: var(--font-heading), Georgia, serif;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -83,7 +81,7 @@ output {
   font-variant-numeric: tabular-nums;
 }
 
-/* Our fonts have no Hindi or Gujarati letters. Tight spacing would also break their joined letters. */
+/* Our font has no Hindi or Gujarati letters. Tight spacing would also break their joined letters. */
 :lang(hi),
 :lang(gu) {
   font-family: system-ui, sans-serif;

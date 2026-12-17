@@ -1,10 +1,9 @@
-import { Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
+import { Bricolage_Grotesque } from 'next/font/google';
 import './globals.css';
 
-// Next.js keeps copies with our app, so the phone never asks Google for them.
-// Headings use one thickness, because one is less than half the size of all of them.
-const headingFont = Newsreader({ subsets: ['latin'], weight: '600', variable: '--font-heading' });
-const mainFont = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-main' });
+// Next.js keeps a copy with our app, so the phone never asks Google for it.
+// One file holds every thickness, for headings and all other text.
+const mainFont = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-main' });
 
 export const metadata = {
   title: 'ArthSetu',
@@ -16,7 +15,7 @@ export const viewport = { themeColor: '#fffdf9' };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${headingFont.variable} ${mainFont.variable}`}>
+    <html lang="en" className={mainFont.variable}>
       <body>{children}</body>
     </html>
   );
