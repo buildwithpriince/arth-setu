@@ -1,0 +1,12 @@
+.steps { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.steps p { flex-basis: 100%; color: var(--quiet); }
+.steps a { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 8px 26px; border: 1px solid var(--brand); border-radius: var(--corner); background: var(--card); color: var(--deep); font-weight: 700; text-decoration: none; }
+.steps .next { margin-left: auto; background: var(--brand); color: #fff; }
+.steps .next:hover { background: var(--deep); }
+
+/* On a phone the main button fills the row that is left. */
+@media (max-width: 600px) {
+  .steps p { flex-basis: 100%; color: var(--quiet); }
+.steps a { padding-inline: 18px; }
+  .steps .next { flex: 1; margin-left: 0; }
+}

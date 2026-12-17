@@ -67,7 +67,7 @@ export function Area({ answers, plan, villages }) {
 
 export default function AreaReport({ villages }) {
   return (
-    <ReportFrame otherPage={{ href: '/report/full', label: 'nav_report' }}>
+    <ReportFrame>
       {(answers, plan) => <Area answers={answers} plan={plan} villages={villages} />}
     </ReportFrame>
   );

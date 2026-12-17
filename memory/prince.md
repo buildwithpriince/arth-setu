@@ -166,3 +166,11 @@
 - **Tested:** 149 of 150 tests pass, lint is clean and the app builds. Looked at 360 and 1000 to 1366 wide, and at the report in all three languages. NSFDC, PMEGP and Bank of Maharashtra pages were read on 17 Dec and match our rules.
 - **Affects others:** Jeet, this branch holds an exact copy of your `lib/schemes/` and compare route. Please merge your pull request first. Your test that refuses `category: 'other'` fails, because we now allow it. Repairs need an `activity` for services. Until then `components/schemes/compareFor.js` handles it. In `lib/schemes/compare.js`, import `buildSchedule` from `@/lib/finance/schedule.js`, so phones do not download zod. Apurva, a fluent speaker must check the new lines, and three businesses have no tips.
 - **Not done:** The SBI site did not open for us, so the Mudra terms come from a search result. Someone must open SBI's page. The NABARD amounts also come from a search result. Nobody has confirmed that PMEGP applications are open. No PDF button yet. Not opened on a real phone.
+
+## 17 Dec, 1:18 pm: Step buttons between pages
+- **What:** "Back" and "Next" buttons at the bottom of the loan planner, your area, schemes and full report pages, with "Step 2 of 5".
+- **Why this way:** The order is one list in one component, so a new step is one new line.
+- **Files:** components/StepButtons.jsx, components/StepButtons.module.css, components/report/, components/area/AreaReport.jsx, components/schemes/Schemes.jsx, messages/, docs/prd/screens.md
+- **Tested:** Pressed every Next button from the loan planner to the full report, and one Back button, at 360 wide. Buttons are 54px tall. 149 of 150 tests pass, and the one that fails is Jeet's test from the entry above.
+- **Affects others:** Apurva, `step_of` now says "Step" instead of "Question" in all three languages. Please check it.
+- **Not done:** Not opened on a real phone.

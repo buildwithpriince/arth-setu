@@ -107,7 +107,7 @@
   "step_savings": "Savings",
   "step_shops": "Shops",
   "step_sales": "Sales",
-  "step_of": "Question {number} of {total}",
+  "step_of": "Step {number} of {total}",
   "next": "Next",
   "back": "Back",
   "see_result": "See my result",

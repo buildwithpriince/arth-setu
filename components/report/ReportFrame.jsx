@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { buildPlan } from '@/lib/finance/plan.js';
 import Header from '../Header';
 import { useLanguage } from '../language/useLanguage';
+import StepButtons from '../StepButtons';
 import { firstProblem, LIMITS, planInputFrom } from '../start/answers';
 import { useAnswers } from '../start/useAnswers';
 import styles from './Report.module.css';
@@ -24,7 +25,7 @@ export function businessName(answers, t) {
   return answers.category === 'other' ? answers.business_name.trim() : t(`shop_${answers.category}`);
 }
 
-function Title({ answers, otherPage }) {
+function Title({ answers }) {
   const { t } = useLanguage('screens');
   const village = answers.village.name;
   const business = businessName(answers, t);
@@ -32,10 +33,7 @@ function Title({ answers, otherPage }) {
     <>
       <div className={styles.top}>
         <h1>{business ? t('result_title', { business, village }) : t('result_other', { village })}</h1>
-        <div className={styles.links}>
-          <Link className={styles.button} href={otherPage.href}>{t(otherPage.label)}</Link>
-          <Link className={styles.button} href="/">{t('change_answers')}</Link>
-        </div>
+        <Link className={styles.button} href="/">{t('change_answers')}</Link>
       </div>
       <p className={styles.note}>{answers.is_example && t('example_note')} {t('estimate_note')}</p>
     </>
@@ -43,7 +41,7 @@ function Title({ answers, otherPage }) {
 }
 
 // Shared by the loan planner, "Your area" and the full report. children is a function that gets the answers and the plan.
-export default function ReportFrame({ otherPage, children }) {
+export default function ReportFrame({ children }) {
   // null while the saved answers load, so "choose your village" never flashes by mistake.
   const answers = useAnswers(null);
   const problem = answers && firstProblem(answers);
@@ -53,8 +51,9 @@ export default function ReportFrame({ otherPage, children }) {
       <Header />
       <main className={styles.page}>
         {problem && <AnswerFirst problem={problem} />}
-        {isReady && <Title answers={answers} otherPage={otherPage} />}
+        {isReady && <Title answers={answers} />}
         {isReady && children(answers, buildPlan(planInputFrom(answers)))}
+        {isReady && <StepButtons />}
       </main>
     </>
   );

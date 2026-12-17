@@ -29,6 +29,8 @@ Avoid purple gradients, glass cards, robot icons and emoji.
 ## Screens
 **Menu.** A green bar on every page: Check my business, Loan planner, Your area, Schemes, Full report and How it works. When your page works, add it to `MENU` in `components/Header.jsx`.
 
+**Step buttons.** "Back" and "Next" at the bottom of each page lead from the questions to the full report. The order is the `STEPS` list in `components/StepButtons.jsx`.
+
 **1. How it works** (`/about`). Four steps, a village street with the three example shops, and what you get. When your page works, add a line for it to `PAGES` in `components/home/Home.jsx`.
 
 **Schemes** (`/schemes`). Jeet's comparison for the user's own savings and business. Both can be changed there, and they change in the loan planner too. The special group answer lives only on the open page.

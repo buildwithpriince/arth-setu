@@ -9,7 +9,7 @@ import SalesCheck from './SalesCheck';
 
 export default function LoanReport() {
   return (
-    <ReportFrame otherPage={{ href: '/report/area', label: 'nav_area' }}>
+    <ReportFrame>
       {(answers, plan) => (
         <>
           <KeyNumbers plan={plan} />
