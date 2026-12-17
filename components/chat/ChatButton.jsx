@@ -14,8 +14,8 @@ function useChatViewport(launcher, dialog) {
     function update() {
       // The keyboard can shrink the visible viewport without resizing the page.
       const obscured = window.innerHeight - viewport.height - viewport.offsetTop;
-      launcher.current.style.setProperty('--chat-keyboard', `${Math.max(0, obscured)}px`);
-      dialog.current.style.setProperty('--chat-visible-height', `${viewport.height}px`);
+      launcher.current?.style.setProperty('--chat-keyboard', `${Math.max(0, obscured)}px`);
+      dialog.current?.style.setProperty('--chat-visible-height', `${viewport.height}px`);
     }
 
     update();
