@@ -5,6 +5,7 @@ import { useLanguage } from '../language/useLanguage';
 import { BUSINESSES, chooseBusiness, LIMITS, savingsAreOk } from '../start/answers';
 import SavingsStep from '../start/SavingsStep';
 import { changeAnswers, useAnswers } from '../start/useAnswers';
+import StepButtons from '../StepButtons';
 import SchemeCompare from './SchemeCompare';
 import styles from './Schemes.module.css';
 
@@ -41,6 +42,7 @@ export default function Schemes() {
         )}
         {isReady && <SchemeCompare answers={answers} />}
       </main>
+      <StepButtons />
     </>
   );
 }

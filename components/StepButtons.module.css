@@ -1,0 +1,14 @@
+.bar { position: sticky; bottom: 0; z-index: 10; border-top: 1px solid var(--line); background: var(--card); }
+.bar div { display: flex; gap: 8px 20px; align-items: center; width: min(1200px, 100% - 40px); margin-inline: auto; padding-block: 10px; }
+.bar p { color: var(--quiet); }
+.bar a, .bar button { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 6px 26px; border: 1px solid var(--brand); border-radius: var(--corner); background: var(--card); color: var(--deep); font-weight: 700; line-height: 1.25; text-decoration: none; }
+.bar .next { margin-left: auto; background: var(--brand); color: #fff; }
+.bar .next:hover { background: var(--deep); }
+
+/* On a phone the step number goes above, and the main button fills the row. */
+@media (max-width: 600px) {
+  .bar div { flex-wrap: wrap; width: calc(100% - 32px); padding-block: 6px 10px; }
+  .bar p { order: -1; flex-basis: 100%; font-size: 15px; line-height: 1.2; }
+  .bar a, .bar button { padding-inline: 16px; }
+  .bar .next { flex: 1; margin-left: 0; }
+}

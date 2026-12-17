@@ -47,7 +47,7 @@ function Nearest({ places }) {
 }
 
 // Used by this page and by the full report.
-export function Area({ answers, plan, villages }) {
+export function Area({ answers, villages }) {
   const { t } = useLanguage('screens');
   const area = villagesAround(villages, answers.village);
   return (
@@ -60,15 +60,15 @@ export function Area({ answers, plan, villages }) {
           {area.nearest.length > 0 && <Nearest places={area.nearest} />}
         </div>
       </section>
-      <Tips answers={answers} plan={plan} />
+      <Tips category={answers.category} />
     </>
   );
 }
 
 export default function AreaReport({ villages }) {
   return (
-    <ReportFrame otherPage={{ href: '/report/full', label: 'nav_report' }}>
-      {(answers, plan) => <Area answers={answers} plan={plan} villages={villages} />}
+    <ReportFrame>
+      {(answers) => <Area answers={answers} villages={villages} />}
     </ReportFrame>
   );
 }

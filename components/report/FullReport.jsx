@@ -14,8 +14,6 @@ import styles from './Report.module.css';
 import ReportFrame, { businessName } from './ReportFrame';
 import Sources from './Sources';
 
-const REPORT_LINKS = { href: '/report', label: 'nav_loan' };
-
 // Comes first, because it is the question the user came with.
 function CanRepay({ plan }) {
   const { t } = useLanguage('screens');
@@ -67,7 +65,7 @@ function WhatYouTold({ answers }) {
 
 export default function FullReport({ villages }) {
   return (
-    <ReportFrame otherPage={REPORT_LINKS}>
+    <ReportFrame>
       {(answers, plan) => (
         <>
           <CanRepay plan={plan} />
@@ -75,7 +73,7 @@ export default function FullReport({ villages }) {
           <PaymentSummary plan={plan} />
           <BudgetSplit category={answers.category} plan={plan} />
           <SchemeCompare answers={answers} />
-          <Area answers={answers} plan={plan} villages={villages} />
+          <Area answers={answers} villages={villages} />
           <WhatYouTold answers={answers} />
           <Sources category={answers.category} />
         </>

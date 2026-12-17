@@ -38,9 +38,7 @@
 .choice button { padding: 6px 16px; border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); font-weight: 600; }
 .choice button[aria-pressed='true'] { border-color: var(--brand); background: var(--brand); color: #fff; }
 
-.main, .second { display: inline-flex; gap: 10px; align-items: center; justify-content: center; min-height: 54px; padding: 8px 26px; border: 1px solid var(--brand); border-radius: var(--corner); background: var(--brand); color: #fff; font-weight: 700; }
-.main:hover { background: var(--deep); }
-.second { background: var(--card); color: var(--deep); }
+.second { display: inline-flex; gap: 10px; align-items: center; justify-content: center; min-height: 54px; padding: 8px 26px; border: 1px solid var(--brand); border-radius: var(--corner); background: var(--card); color: var(--deep); font-weight: 700; }
 
 .sheet { position: sticky; top: 70px; display: grid; gap: 10px; padding: 24px; border: 1px solid var(--line); border-top: 4px solid var(--brand); border-radius: var(--corner); background: var(--card); }
 .sheet h2 { font-size: 24px; }

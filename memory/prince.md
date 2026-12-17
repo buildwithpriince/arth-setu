@@ -166,3 +166,20 @@
 - **Tested:** 149 of 150 tests pass, lint is clean and the app builds. Looked at 360 and 1000 to 1366 wide, and at the report in all three languages. NSFDC, PMEGP and Bank of Maharashtra pages were read on 17 Dec and match our rules.
 - **Affects others:** Jeet, this branch holds an exact copy of your `lib/schemes/` and compare route. Please merge your pull request first. Your test that refuses `category: 'other'` fails, because we now allow it. Repairs need an `activity` for services. Until then `components/schemes/compareFor.js` handles it. In `lib/schemes/compare.js`, import `buildSchedule` from `@/lib/finance/schedule.js`, so phones do not download zod. Apurva, a fluent speaker must check the new lines, and three businesses have no tips.
 - **Not done:** The SBI site did not open for us, so the Mudra terms come from a search result. Someone must open SBI's page. The NABARD amounts also come from a search result. Nobody has confirmed that PMEGP applications are open. No PDF button yet. Not opened on a real phone.
+
+## 17 Dec, 1:18 pm: Step buttons between pages
+- **What:** "Back" and "Next" buttons at the bottom of the loan planner, your area, schemes and full report pages, with "Step 2 of 5".
+- **Why this way:** The order is one list in one component, so a new step is one new line.
+- **Files:** components/StepButtons.jsx, components/StepButtons.module.css, components/report/, components/area/AreaReport.jsx, components/schemes/Schemes.jsx, messages/, docs/prd/screens.md
+- **Tested:** Pressed every Next button from the loan planner to the full report, and one Back button, at 360 wide. Buttons are 54px tall. 149 of 150 tests pass, and the one that fails is Jeet's test from the entry above.
+- **Affects others:** Apurva, `step_of` now says "Step" instead of "Question" in all three languages. Please check it.
+- **Not done:** Not opened on a real phone.
+
+## 17 Dec, 1:25 pm: Step bar from the first page to the full report
+- **What:** The "Back" and "Next" buttons are now in a bar that stays at the bottom of the screen. It starts on the first page with "Step 1 of 5".
+- **Why this way:** The buttons were at the end of long pages, so nobody saw them. On the first page, "Next" replaces "Check if I can repay", so every page works the same way.
+- **Files:** components/StepButtons.jsx, components/StepButtons.module.css, components/start/, components/area/, components/report/, components/schemes/Schemes.jsx, messages/, docs/prd/screens.md
+- **Also fixed:** The live "Your area" page crashed. The ready-made tips changed their shape in pull request 19, and our page still read the old one. `components/area/tip-lists.js` reads the new shape, and its test fails if the shape changes again.
+- **Tested:** Went from the first page to the full report and back at 360 wide with all three examples, on top of the newest main. With no village or business, "Next" asks for it. 162 of 164 tests pass and the app builds. One failing test is Jeet's `category: 'other'`. The other is `chat.json`, which has 74 lines in Hindi and Gujarati but none in English.
+- **Affects others:** Jeet, please place the chat button above this bar, which is 93px tall on a phone. Your English `chat.json` is not merged yet, so the language test fails on main. Apurva, `make_plan` is gone from all three languages.
+- **Not done:** Not opened on a real phone.
