@@ -2,7 +2,6 @@ import { getDb } from '@/lib/db';
 import { classifyArea } from '@/lib/geo/classify';
 import { dbscanHaversine } from '@/lib/geo/dbscan';
 import { deduplicatePois, haversineKm, partitionByRadius } from '@/lib/geo/haversine';
-import { fetchOverpass } from '@/lib/geo/overpass';
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -116,8 +115,8 @@ export async function GET(request) {
 
   const geoHash = makeGeoHash(lat, lon, category);
 
-  // Tier 1: Supabase region_geo_cache (Primary, no 24h cutoff unless ?refresh=1)
-  if (db && !refresh) {
+  // Tier 1: Supabase region_geo_cache (Primary)
+  if (db) {
     const { data: cached } = await db
       .from('region_geo_cache')
       .select('*')
@@ -147,13 +146,25 @@ export async function GET(request) {
       return Response.json(buildCacheResponse(nearby, userReportedCount, villageInfo));
     }
 
-    // Tier 2: Supabase shops bounding-box + Haversine (Secondary)
+    // Tier 2: Supabase shops bounding-box + Haversine (Overture Maps & Foursquare)
     const dbCat = mapDbCategory(category);
     const cats = Array.from(new Set([category, dbCat]));
+    const anchorCats = [
+      'anchor_school',
+      'anchor_health',
+      'anchor_market',
+      'anchor_clinic',
+      'anchor_hospital',
+      'anchor_marketplace',
+      'school',
+      'clinic',
+      'hospital',
+      'market',
+    ];
     const [{ data: savedShops }, { data: savedAnchors }] = await Promise.all([
       db
         .from('shops')
-        .select('osm_id, category, name, lat, lon, fetched_at')
+        .select('osm_id, name, category, raw_type, lat, lon, confidence, source')
         .in('category', cats)
         .gte('lat', lat - 0.09)
         .lte('lat', lat + 0.09)
@@ -162,8 +173,8 @@ export async function GET(request) {
         .limit(500),
       db
         .from('shops')
-        .select('osm_id, category, name, lat, lon, fetched_at')
-        .like('category', 'anchor_%')
+        .select('osm_id, name, category, raw_type, lat, lon, confidence, source')
+        .in('category', anchorCats)
         .gte('lat', lat - 0.09)
         .lte('lat', lat + 0.09)
         .gte('lon', lon - 0.1)
@@ -176,7 +187,7 @@ export async function GET(request) {
       (savedAnchors || []).map((a) => ({
         ...a,
         kind: a.category.replace(/^anchor_/, ''),
-        source: 'OpenStreetMap',
+        source: a.source || 'Overture Maps & Foursquare',
       }))
     );
     const { competitors_5km, competitors_10km } = partitionByRadius(dedupedSavedShops, lat, lon);
@@ -190,8 +201,6 @@ export async function GET(request) {
         demandAnchors10km: demand_anchors_10km,
         userReportedCount,
       });
-      const allSaved = [...(savedShops || []), ...(savedAnchors || [])];
-      const retrieved_at = allSaved[0]?.fetched_at || new Date().toISOString();
       return Response.json(
         formatResponse(
           {
@@ -206,7 +215,7 @@ export async function GET(request) {
             clusters,
             osm_coverage_level: classification.osm_coverage_level,
             niche_classification: classification,
-            retrieved_at,
+            retrieved_at: new Date().toISOString(),
           },
           'supabase_fallback',
           villageInfo
@@ -215,117 +224,31 @@ export async function GET(request) {
     }
   }
 
-  // Tier 3: Live Overpass Fallback (Only when Supabase is empty or ?refresh=1)
-  try {
-    const { competitors, anchors } = await fetchOverpass(lat, lon, category);
-    const dedupedCompetitors = deduplicatePois(competitors);
-    const dedupedAnchors = deduplicatePois(anchors);
-    const { competitors_5km, competitors_10km } = partitionByRadius(dedupedCompetitors, lat, lon);
-    const { competitors_10km: demand_anchors_10km } = partitionByRadius(dedupedAnchors, lat, lon);
-    const clusters = dbscanHaversine(competitors_10km, { clusterRadiusKm: 1.2, minSamples: 2 });
-    const niche_classification = classifyArea({
-      competitors5km: competitors_5km,
-      competitors10km: competitors_10km,
-      demandAnchors10km: demand_anchors_10km,
-      userReportedCount,
-    });
-    const retrieved_at = new Date().toISOString();
-
-    if (db) {
-      const dbCat = mapDbCategory(category);
-      const shopRows = [
-        ...competitors_10km.map((s) => ({
-          osm_id: s.osm_id,
-          category: dbCat,
-          name: s.name,
-          lat: s.lat,
-          lon: s.lon,
-          fetched_at: retrieved_at,
-        })),
-        ...demand_anchors_10km.map((a) => ({
-          osm_id: a.osm_id,
-          category: `anchor_${a.kind || 'anchor'}`,
-          name: a.name,
-          lat: a.lat,
-          lon: a.lon,
-          fetched_at: retrieved_at,
-        })),
-      ];
-      if (shopRows.length > 0) {
-        await db.from('shops').upsert(shopRows, { onConflict: 'osm_id' }).catch(() => {});
-      }
-
-      if (competitors_10km.length > 0 || demand_anchors_10km.length > 0) {
-        await db
-          .from('region_geo_cache')
-          .upsert(
-            {
-              geo_hash: geoHash,
-              region_label: regionLabel,
-              category,
-              lat,
-              lon,
-              competitors_5km,
-              competitors_10km,
-              demand_anchors_10km,
-              clusters,
-              osm_coverage_level: niche_classification.osm_coverage_level,
-              niche_classification,
-              source: 'overpass_live',
-              retrieved_at,
-            },
-            { onConflict: 'geo_hash' }
-          )
-          .catch(() => {});
-      }
-    }
-
-    return Response.json(
-      formatResponse(
-        {
-          geo_hash: geoHash,
-          region_label: regionLabel,
-          category,
-          lat,
-          lon,
-          competitors_5km,
-          competitors_10km,
-          demand_anchors_10km,
-          clusters,
-          osm_coverage_level: niche_classification.osm_coverage_level,
-          niche_classification,
-          retrieved_at,
-        },
-        'overpass_live',
-        villageInfo
-      )
-    );
-  } catch {
-    const emptyClassification = classifyArea({
-      competitors5km: [],
-      competitors10km: [],
-      demandAnchors10km: [],
-      userReportedCount,
-    });
-    return Response.json(
-      formatResponse(
-        {
-          geo_hash: geoHash,
-          region_label: regionLabel,
-          category,
-          lat,
-          lon,
-          competitors_5km: [],
-          competitors_10km: [],
-          demand_anchors_10km: [],
-          clusters: [],
-          osm_coverage_level: 'none',
-          niche_classification: emptyClassification,
-          retrieved_at: null,
-        },
-        'overpass_unavailable',
-        villageInfo
-      )
-    );
-  }
+  // Empty Supabase response (no live Overpass calls)
+  const emptyClassification = classifyArea({
+    competitors5km: [],
+    competitors10km: [],
+    demandAnchors10km: [],
+    userReportedCount,
+  });
+  return Response.json(
+    formatResponse(
+      {
+        geo_hash: geoHash,
+        region_label: regionLabel,
+        category,
+        lat,
+        lon,
+        competitors_5km: [],
+        competitors_10km: [],
+        demand_anchors_10km: [],
+        clusters: [],
+        osm_coverage_level: 'none',
+        niche_classification: emptyClassification,
+        retrieved_at: null,
+      },
+      'supabase_empty',
+      villageInfo
+    )
+  );
 }
