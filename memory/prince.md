@@ -239,3 +239,11 @@
 - **Tested:** 413 tests pass and 23 are skipped, lint is clean and the app builds. On screen: pretend sentences with Vadodara, Padra, Itola and Rampura, and all six businesses. The full report was printed to a PDF and checked.
 - **Affects others:** Jeet, this changes your `app/print.css` and one test in `lib/chat/`. For "other", the chat no longer compares schemes, as with repairs. Apurva, this changes your voice and report code.
 - **Not done:** Not tried with a real microphone or the real AI.
+
+## 17 Dec, 8:59 pm: Gujarati voice and phones that cannot listen
+- **What:** Our own code now reads village names said in Gujarati and Hindi, so they are filled even when the AI is busy. The AI is asked a second time after a quick failure. When the mic fails, the user sees the reason and a box to write the same sentence. On Android the mic stops at the first pause.
+- **Why this way:** On the live site the AI failed on 3 of 13 Gujarati sentences, and our list has only English spellings. Every mic error was hidden, so the button looked broken.
+- **Files:** lib/advice/placeNames.js and its test, lib/advice/voice.js, components/start/speech.js and its test, components/start/VoiceFill.jsx, components/start/VoiceFill.module.css, messages/en/advice.json, messages/hi/advice.json, messages/gu/advice.json
+- **Tested:** 446 tests pass and 23 are skipped, lint is clean and the app builds. On a phone-size screen in Gujarati, without AI: two sentences filled the right village, and three pretend mic errors each showed a message and the box.
+- **Affects others:** Apurva, this changes your voice code. Please check the draft lines `voice_blocked`, `voice_failed`, `voice_silent`, `voice_write` and `voice_fill` in Hindi and Gujarati.
+- **Not done:** Not tried on a real phone or with a real microphone. When two names sound the same, the village stays empty.
