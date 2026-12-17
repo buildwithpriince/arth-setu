@@ -58,3 +58,9 @@ it('finds the nearest village, but not from far away', () => {
   expect(nearestVillage(VILLAGES, { lat: 22.15, lon: 73.142 })).toBe(ITOLA);
   expect(nearestVillage(VILLAGES, { lat: 23.02, lon: 72.57 })).toBeNull();
 });
+
+it('sets what each business does, and leaves repair work open', () => {
+  const activityOf = (category) => chooseBusiness(EMPTY_ANSWERS, category).activity;
+  expect(['dairy', 'retail', 'textiles', 'mill', 'other'].map(activityOf)).toEqual(['make', 'sell', 'make', 'make', 'make']);
+  expect(activityOf('repair')).toBeUndefined();
+});

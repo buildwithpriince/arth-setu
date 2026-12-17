@@ -7,13 +7,8 @@
 
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: 52px; align-items: center; padding-block: 38px 56px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
-.main, .second { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 8px 26px; border: 1px solid var(--brand); border-radius: var(--corner); background: var(--brand); color: #fff; font-weight: 700; text-decoration: none; }
+.main { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 8px 26px; border: 1px solid var(--brand); border-radius: var(--corner); background: var(--brand); color: #fff; font-weight: 700; text-decoration: none; }
 .main:hover { border-color: var(--deep); background: var(--deep); }
-.second { border-color: var(--line); background: var(--card); color: var(--deep); }
-.second:hover { border-color: var(--brand); }
-.points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 32px; list-style: none; }
-.points li { display: flex; gap: 12px; align-items: center; min-height: 52px; border-top: 1px solid var(--line); font-weight: 700; }
-.points svg { color: var(--brand); }
 
 .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; list-style: none; }
 .features li > * { display: block; height: 100%; padding: 22px 0; border-top: 2px solid var(--line); text-decoration: none; }
@@ -38,16 +33,6 @@
 .numbers dt { color: var(--quiet); font-size: 16px; line-height: 1.3; }
 .numbers dd { color: var(--deep); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
 
-.map { display: block; width: 100%; border: 1px solid var(--line); border-radius: var(--corner); background: var(--leaf); }
-.villageName { font-size: 16px; fill: #33443a; stroke: #f5f2eb; stroke-width: 4px; paint-order: stroke; }
-.facts { margin-top: 18px; border-top: 1px solid var(--line); list-style: none; }
-.facts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
-.facts b { color: var(--deep); font-size: 20px; text-align: right; }
-.facts small { display: flex; grid-column: 1 / -1; gap: 8px; align-items: center; color: var(--quiet); font-size: 16px; }
-.facts small::before { content: ''; width: 11px; height: 11px; border: 2px solid currentColor; border-radius: 50%; }
-.facts .measured::before { border-color: var(--good); background: var(--good); }
-.facts .you::before { border-color: #2f7f93; background: #2f7f93; }
-.facts .missing::before { background: none; }
 
 .end { padding-top: 76px; text-align: center; }
 .end > :not(svg) { margin-inline: 20px; }
@@ -66,10 +51,7 @@
   .river { padding-top: 52px; }
   .hero { padding-block: 26px 40px; }
   .buttons > * { flex: 1 1 100%; }
-  .points { gap: 0 14px; font-size: 16px; }
-  .points li { gap: 8px; line-height: 1.2; }
   .steps, .features { grid-template-columns: minmax(0, 1fr); }
   .steps li { min-height: 46px; padding: 0 0 0 64px; }
   .steps li:not(:last-child)::after { top: 46px; right: auto; bottom: -28px; left: 21px; border-top: 0; border-left: 4px dotted var(--line); }
-  .map { height: 340px; }
 }

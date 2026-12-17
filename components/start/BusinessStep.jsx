@@ -2,12 +2,26 @@
 
 import Icon from '../art/Icon';
 import { useLanguage } from '../language/useLanguage';
-import { chooseBusiness } from './answers';
+import { ASKS_ACTIVITY, chooseBusiness } from './answers';
 import NumberField from './NumberField';
 import styles from './Questions.module.css';
 
-const BUSINESS_ICONS = { dairy: 'milk', retail: 'shop', textiles: 'shirt' };
+const BUSINESS_ICONS = { dairy: 'milk', retail: 'shop', textiles: 'shirt', mill: 'mill', repair: 'repair', other: 'plus' };
+const MAX_NAME_LETTERS = 40;
 const ACTIVITIES = { make: 'make_yes', sell: 'make_no' };
+
+function OwnBusiness({ answers, change }) {
+  const { t } = useLanguage('screens');
+  return (
+    <label className={styles.own}>
+      {t('ask_other')}
+      <input
+        className={styles.box} type="text" autoComplete="off" maxLength={MAX_NAME_LETTERS} value={answers.business_name}
+        onChange={(event) => change({ business_name: event.target.value })}
+      />
+    </label>
+  );
+}
 
 function MakeOrSell({ answers, change }) {
   const { t } = useLanguage('screens');
@@ -40,7 +54,8 @@ export default function BusinessStep({ answers, change }) {
           </button>
         ))}
       </div>
-      {answers.category === 'textiles' && <MakeOrSell answers={answers} change={change} />}
+      {answers.category === 'other' && <OwnBusiness answers={answers} change={change} />}
+      {ASKS_ACTIVITY.includes(answers.category) && <MakeOrSell answers={answers} change={change} />}
       <details className={styles.details}>
         <summary>{t('optional_details')}</summary>
         <p className={styles.more}>{t('ask_shops_more')}</p>

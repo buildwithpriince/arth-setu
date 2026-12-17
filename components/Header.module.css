@@ -1,23 +1,28 @@
-.header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: var(--card); }
+.header { background: var(--card); }
 .row { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; width: min(1200px, 100% - 40px); min-height: 72px; margin-inline: auto; }
 .name { display: flex; gap: 10px; align-items: center; min-height: 48px; margin-right: auto; color: var(--deep); font-size: 23px; font-weight: 800; line-height: 1.2; text-decoration: none; }
 .name small { display: block; color: var(--quiet); font-size: 14px; font-weight: 500; }
 .languages { display: flex; border: 1px solid var(--line); border-radius: var(--corner); overflow: hidden; }
 .languages button { padding: 0 14px; border: 0; background: none; font-size: 16px; font-weight: 600; }
 .languages button[aria-pressed='true'] { background: var(--brand); color: #fff; }
-/* Before the languages on a laptop, but on its own line below them on a phone. */
-.more { display: flex; order: -1; gap: 14px; align-items: center; }
-.name { order: -2; }
-.more a { display: flex; align-items: center; min-height: 48px; font-size: 16px; font-weight: 600; }
-.more select { min-height: 48px; max-width: 190px; padding: 0 12px; border: 1px solid var(--ink); border-radius: var(--corner); background: var(--card); font-size: 16px; font-weight: 600; }
+.row select { min-height: 48px; max-width: 190px; padding: 0 12px; border: 1px solid var(--ink); border-radius: var(--corner); background: var(--card); font-size: 16px; font-weight: 600; }
+
+/* Stays on screen while scrolling, so every feature is one tap away. */
+.menu { position: sticky; top: 0; z-index: 20; background: var(--deep); }
+.menu div { display: flex; flex-wrap: wrap; gap: 0 30px; width: min(1200px, 100% - 40px); margin-inline: auto; }
+.menu a { display: flex; align-items: center; min-height: 50px; border-block: 3px solid transparent; color: #fff; font-size: 17px; font-weight: 600; text-decoration: none; }
+.menu a:hover, .menu a[aria-current] { border-bottom-color: var(--sun); }
+.menu a:focus-visible { outline-color: var(--sun); }
 
 @media (max-width: 800px) {
-  /* Two lines are too tall to keep on screen while scrolling. */
-  .header { position: static; }
   .row { gap: 4px 8px; width: calc(100% - 32px); padding-block: 8px; }
   .name { gap: 7px; font-size: 18px; }
   .name svg { width: 32px; height: 32px; }
   .name small { display: none; }
   .languages button { padding: 0 8px; font-size: 14px; }
-  .more { order: 1; justify-content: space-between; width: 100%; }
+  .row select { order: 1; width: 100%; max-width: none; }
+  /* The links take more than one line here, which is too tall to keep on screen. */
+  .menu { position: static; }
+  .menu div { gap: 0 20px; width: calc(100% - 32px); padding-block: 4px; }
+  .menu a { min-height: 48px; font-size: 16px; }
 }
