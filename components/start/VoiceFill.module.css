@@ -1,0 +1,12 @@
+.box { margin-bottom: 16px; padding: 14px 16px; border: 1px solid #d7e3d8; border-radius: 12px; background: #f6faf6; }
+.box p { margin-top: 8px; font-size: 16px; }
+.box ul { margin-top: 10px; padding-left: 18px; font-size: 16px; line-height: 1.5; }
+.box button { min-height: 48px; padding: 10px 16px; border: 0; border-radius: 999px; background: #14532d; color: #fff; font-weight: 600; cursor: pointer; }
+.box button:disabled { opacity: 0.6; cursor: default; }
+.box .stop { background: #b45309; }
+.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.box .problem { color: #92400e; }
+.box .done { color: #14532d; }
+.write { display: grid; gap: 10px; justify-items: start; margin-top: 12px; }
+.write label { width: 100%; font-weight: 700; }
+.write textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--quiet); border-radius: var(--corner); background: var(--card); font: inherit; font-weight: 400; }

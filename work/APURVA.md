@@ -34,7 +34,7 @@ All details are in `docs/prd/advice.md`.
   **Done when:** a link opens the same report on another phone, and a wrong link gives a clear message.
 
 ### Friday
-- [x] **9. Read every screen aloud** in Hindi and Gujarati with a fluent speaker.
+- [ ] **9. Read every screen aloud** in Hindi and Gujarati with a fluent speaker.
   **Done when:** someone outside computer science understands it without help.
 
 ## Who is waiting for you

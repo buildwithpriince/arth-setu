@@ -16,11 +16,18 @@
   "voice_filling": "Filling your form…",
   "voice_unsupported": "Voice input works in Chrome or Edge. You can still tap below.",
   "voice_done": "Filled from your voice. Check the answers below.",
+  "voice_nothing": "We could not find your answers in that. Please try again, or fill them below.",
+  "voice_pick_village": "Please choose your village below.",
   "listen_advice": "Listen",
   "stop_listening": "Stop",
   "voice_point_1": "1. Your village name (e.g., Por, Savli, Padra)",
   "voice_point_2": "2. Your business (Dairy, Kirana, Tailoring, Flour mill, Repair, or other)",
   "voice_point_3": "3. Your own savings (e.g., 50 thousand or 1 lakh)",
   "voice_point_4": "4. Optional: similar shops nearby (e.g., 3 shops)",
-  "voice_go_report": "Opening your report…"
+  "voice_shops": "Similar shops",
+  "voice_blocked": "The mic is blocked. Allow the mic for this site in your browser, or write below.",
+  "voice_failed": "Your phone could not listen in this language. Please write below. You can also use the mic on your keyboard.",
+  "voice_silent": "We did not hear anything. Tap and speak again, or write below.",
+  "voice_write": "Or write it here",
+  "voice_fill": "Fill my answers"
 }

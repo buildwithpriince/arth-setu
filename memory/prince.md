@@ -207,3 +207,43 @@
 - **Tested:** Not tested yet.
 - **Affects others:** Jeet, `app/print.css` makes every background clear, so the coloured bars in the report will probably be missing from the PDF.
 - **Not done:** The PDF was not checked on a computer or a real phone.
+
+## 17 Dec, 7:40 pm: Fixes found on the live site
+- **What:** "Use my location" finds the nearest village on the phone again. Shop names on the map can no longer run code. "No shops on the map" shows only when the count is 0, and "Not available yet" when we do not know. The chat now knows the map's shop count. "(sending)" is now "Getting AI advice…".
+- **Why this way:** The screen promises "Your location stays on this phone", but the place was sent to our server. The server also found the wrong village or none in all 10 places we tried. The map and the chat share one request, so they show the same count.
+- **Files:** components/area/, components/start/VillageStep.jsx, components/report/ReportFrame.jsx, components/report/reportForChat.js and its test, components/schemes/Schemes.jsx, messages/en/screens.json, messages/hi/screens.json, messages/gu/screens.json
+- **Tested:** 366 tests pass and 23 are skipped, lint is clean and the app builds. On screen with a pretend database: a village near Chhota Udaipur, a place in Mumbai, a refused location, 3 shops, a failing database, and a shop name with code in it.
+- **Affects others:** Shivam, the server still saves places from OpenStreetMap searches in `villages`. Apurva, please check the draft line `tips_loading` in Hindi and Gujarati.
+- **Not done:** "Use my location" knows only our 1,410 villages. Not checked on the live site or a real phone.
+
+## 17 Dec, 7:51 pm: Fixes for AI advice, voice and village search
+- **What:** AI advice with a lost number is rejected and asked again. Our code now writes the money, customers and competition lines. The user's own shop count is no longer called a map count. An unknown village gives an error, not "Por". Voice finds the right business, ignores the loan amount, and asks the user to choose when it is not sure of the village. Village search no longer saves places from other services.
+- **Why this way:** On the live site the AI wrote "You need own money and a loan amount" and said that some people already sell pickles. Lines about money and the place must come from our code. Places saved by a search were later offered as the nearest village.
+- **Files:** lib/advice/, app/api/report/route.js, app/api/villages/route.js, components/start/VoiceFill.jsx, messages/en/advice.json, messages/hi/advice.json, messages/gu/advice.json
+- **Tested:** 390 tests pass and 23 are skipped, lint is clean and the app builds. On screen, three pretend sentences gave the right message.
+- **Affects others:** Apurva, this changes your `lib/advice/`, `app/api/report/` and `advice.json`. Please check the draft lines `voice_nothing`, `voice_pick_village` and `OWN_COUNT_LINES` in Hindi and Gujarati. Shivam, this changes your `app/api/villages/`.
+- **Not done:** Not tried with the real AI, because there is no Gemini key on this computer. The AI can still invent something in the other lines; only its instructions stop that. Without AI, voice cannot find a village said in Hindi or Gujarati.
+
+## 17 Dec, 8:24 pm: Fixes for voice and shop counts after PR 36
+- **What:** Voice no longer reads "poor" or "power" as the village Por, and no longer opens the report by itself. Without AI, the spoken sentence is no longer kept as the business name. "Phone shop" and "one shop" are not counted as similar shops. When the map finds 0 shops, the report says the count is missing and uses the user's own count. The read-aloud voice stops when the user leaves the page.
+- **Why this way:** "I am poor and want a dairy" opened a report for Por with savings the person never said. A spoken sentence can hold a name, and we promise not to collect names.
+- **Files:** lib/advice/voice.js and its test, lib/advice/report-shops.test.js, app/api/report/route.js, components/start/VoiceFill.jsx, components/area/Tips.jsx, messages/en/advice.json, messages/hi/advice.json, messages/gu/advice.json, work/APURVA.md
+- **Tested:** 403 tests pass and 23 are skipped, lint is clean and the app builds. On screen, two pretend sentences gave the right answers and stayed on the page.
+- **Affects others:** Apurva, this changes your voice and report code. Task 9 is open again, because it needs a fluent speaker. Please check the draft line `voice_shops` in Hindi and Gujarati.
+- **Not done:** Not tried with a real microphone, the real AI or the sound of the Listen button. Without AI, the user types the name of an "other" business.
+
+## 17 Dec, 8:36 pm: Spoken village, make or sell, and the PDF edge
+- **What:** Voice now fills towns such as Vadodara, Padra and Savli. When several places have the spoken name, the name goes in the search box and the user picks one. "Will you make or stitch things?" shows only for tailoring. The right border of the cards is no longer cut off in the PDF.
+- **Why this way:** The AI was asked only for a village, so it gave nothing for Vadodara. We no longer ask what an "other" business does, so it gets the lower PMEGP money limits, like repairs, and we never promise too much.
+- **Files:** components/start/, components/schemes/compareFor.js and its test, app/api/report/route.js, app/print.css, lib/advice/voice.js and its test, lib/chat/index.test.js
+- **Tested:** 413 tests pass and 23 are skipped, lint is clean and the app builds. On screen: pretend sentences with Vadodara, Padra, Itola and Rampura, and all six businesses. The full report was printed to a PDF and checked.
+- **Affects others:** Jeet, this changes your `app/print.css` and one test in `lib/chat/`. For "other", the chat no longer compares schemes, as with repairs. Apurva, this changes your voice and report code.
+- **Not done:** Not tried with a real microphone or the real AI.
+
+## 17 Dec, 8:59 pm: Gujarati voice and phones that cannot listen
+- **What:** Our own code now reads village names said in Gujarati and Hindi, so they are filled even when the AI is busy. The AI is asked a second time after a quick failure. When the mic fails, the user sees the reason and a box to write the same sentence. On Android the mic stops at the first pause.
+- **Why this way:** On the live site the AI failed on 3 of 13 Gujarati sentences, and our list has only English spellings. Every mic error was hidden, so the button looked broken.
+- **Files:** lib/advice/placeNames.js and its test, lib/advice/voice.js, components/start/speech.js and its test, components/start/VoiceFill.jsx, components/start/VoiceFill.module.css, messages/en/advice.json, messages/hi/advice.json, messages/gu/advice.json
+- **Tested:** 446 tests pass and 23 are skipped, lint is clean and the app builds. On a phone-size screen in Gujarati, without AI: two sentences filled the right village, and three pretend mic errors each showed a message and the box.
+- **Affects others:** Apurva, this changes your voice code. Please check the draft lines `voice_blocked`, `voice_failed`, `voice_silent`, `voice_write` and `voice_fill` in Hindi and Gujarati.
+- **Not done:** Not tried on a real phone or with a real microphone. When two names sound the same, the village stays empty.

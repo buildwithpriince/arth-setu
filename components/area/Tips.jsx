@@ -88,10 +88,16 @@ export default function Tips({ category, answers }) {
   const activeAdvice = liveReport?.advice || (hasTips ? getReadyMadeAdvice(category, language) : null);
   const lists = activeAdvice ? tipLists(activeAdvice) : {};
   const sourceLabel = loadingAi
-    ? adviceText('sending') || 'Getting AI advice…'
+    ? t('tips_loading')
     : liveReport?.meta?.source === 'ai'
       ? adviceText('source_gemini')
       : adviceText('source_ready_made');
+
+  // Stops the voice when the user leaves the page or the advice changes.
+  useEffect(() => () => {
+    window.speechSynthesis?.cancel();
+    setSpeaking(false);
+  }, [payload]);
 
   const toggleSpeak = () => {
     if (typeof window === 'undefined' || !window.speechSynthesis || !activeAdvice) return;

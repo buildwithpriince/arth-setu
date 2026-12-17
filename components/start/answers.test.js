@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  answersFromExample, chooseBusiness, EMPTY_ANSWERS, findVillages, firstProblem, nearestVillage, planInputFrom, readNumber,
+  ASKS_ACTIVITY, answersFromExample, chooseBusiness, EMPTY_ANSWERS, findVillages, firstProblem, nearestVillage, planInputFrom, readNumber,
 } from './answers.js';
 
 const POR = { code: '519894', name: 'Por', block: 'Vadodara', lat: 22.13653, lon: 73.18683 };
@@ -37,6 +37,7 @@ it('fills every answer from an example and marks it as one', () => {
 });
 
 it('asks make or sell only for textiles', () => {
+  expect(ASKS_ACTIVITY).toEqual(['textiles']);
   expect(chooseBusiness({}, 'retail').activity).toBe('sell');
   expect(chooseBusiness({}, 'dairy').activity).toBe('make');
 });
@@ -59,8 +60,9 @@ it('finds the nearest village, but not from far away', () => {
   expect(nearestVillage(VILLAGES, { lat: 23.02, lon: 72.57 })).toBeNull();
 });
 
-it('sets what each business does, and leaves repair work open', () => {
+it('sets what each business does, and leaves repair and other work open', () => {
   const activityOf = (category) => chooseBusiness(EMPTY_ANSWERS, category).activity;
-  expect(['dairy', 'retail', 'textiles', 'mill', 'other'].map(activityOf)).toEqual(['make', 'sell', 'make', 'make', 'make']);
+  expect(['dairy', 'retail', 'textiles', 'mill'].map(activityOf)).toEqual(['make', 'sell', 'make', 'make']);
   expect(activityOf('repair')).toBeUndefined();
+  expect(activityOf('other')).toBeUndefined();
 });

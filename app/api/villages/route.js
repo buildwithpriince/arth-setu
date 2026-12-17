@@ -4,7 +4,6 @@ import { haversineKm } from '@/lib/geo/haversine';
 
 const PHOTON_SEARCH = 'https://photon.komoot.io/api/';
 const NOMINATIM_SEARCH = 'https://nominatim.openstreetmap.org/search';
-const NOMINATIM_REVERSE = 'https://nominatim.openstreetmap.org/reverse';
 const USER_AGENT = 'ArthSetu-Geo/1.0';
 const MAX_RESULTS = 10;
 
@@ -15,7 +14,8 @@ function normalizeVillage(row) {
     code: village_code,
     name: row.name,
     block: row.block || '',
-    district: row.district || 'Vadodara',
+    // Only our own list is all Vadodara. For other places an empty district stays empty.
+    district: row.district || (!row.source || row.source === 'census_2011' ? 'Vadodara' : ''),
     state: row.state || 'Gujarat',
     lat: Number(row.lat),
     lon: Number(row.lon),
@@ -91,39 +91,17 @@ async function tryGetDb() {
   }
 }
 
-async function upsertVillages(db, rows) {
-  if (!db || rows.length === 0) return;
-  const payload = rows.map((r) => ({
-    village_code: r.village_code,
-    name: r.name,
-    block: r.block || '',
-    district: r.district || '',
-    state: r.state || 'India',
-    lat: r.lat,
-    lon: r.lon,
-    source: r.source || 'nominatim',
-  }));
-  await db.from('villages').upsert(payload, { onConflict: 'village_code' });
-}
-
 async function searchLocal(db, q) {
-  const prefix = `${q.trim().toLowerCase()}%`;
-  if (db) {
-    const { data, error } = await db
-      .from('villages')
-      .select('village_code, name, block, district, state, lat, lon, source')
-      .ilike('name', prefix)
-      .limit(MAX_RESULTS);
-    if (!error && Array.isArray(data) && data.length > 0) {
-      return data.map(normalizeVillage);
-    }
-  }
-  const csv = readVillages();
-  const qLower = q.trim().toLowerCase();
-  return csv
-    .filter((v) => v.name.toLowerCase().startsWith(qLower))
-    .slice(0, MAX_RESULTS)
-    .map(normalizeVillage);
+  const start = q.toLowerCase();
+  const ours = readVillages().filter((v) => v.name.toLowerCase().startsWith(start)).map(normalizeVillage);
+  if (!db) return ours;
+  const { data, error } = await db
+    .from('villages')
+    .select('village_code, name, block, district, state, lat, lon, source')
+    .ilike('name', `${start}%`)
+    .limit(MAX_RESULTS);
+  if (error) console.warn('The villages table could not be searched.', error.message);
+  return [...ours, ...(data ?? []).map(normalizeVillage)];
 }
 
 async function searchPhoton(q) {
@@ -189,29 +167,26 @@ async function searchNominatim(q) {
   return Array.isArray(data) ? data.map(normalizeNominatimItem).filter(Boolean) : [];
 }
 
-async function reverseNominatim(lat, lon) {
-  const url = `${NOMINATIM_REVERSE}?lat=${lat}&lon=${lon}&format=json&addressdetails=1`;
-  const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-  if (!res.ok) return null;
-  const data = await res.json();
-  if (!data || !data.lat || !data.lon) return null;
-  return normalizeNominatimItem(data);
-}
+// Two places with one name this close are the same village from two sources.
+const SAME_PLACE_KM = 3;
 
 function deduplicateVillages(list) {
-  const seenCodes = new Set();
-  const seenNames = new Set();
   const out = [];
   for (const v of list) {
-    const codeKey = String(v.village_code || v.code || '');
-    const nameKey = `${v.name.toLowerCase()}|${v.district.toLowerCase()}`;
-    if (seenCodes.has(codeKey) || seenNames.has(nameKey)) continue;
-    seenCodes.add(codeKey);
-    seenNames.add(nameKey);
-    out.push(v);
-    if (out.length >= MAX_RESULTS) break;
+    const isSame = (other) => other.village_code === v.village_code
+      || (other.name.toLowerCase() === v.name.toLowerCase() && haversineKm(v.lat, v.lon, other.lat, other.lon) <= SAME_PLACE_KM);
+    if (!out.some(isSame)) out.push(v);
   }
-  return out;
+  return out.slice(0, MAX_RESULTS);
+}
+
+// Only our own list, which is complete. Nothing is asked from or sent to another service.
+function villagesNear(lat, lon, radiusKm) {
+  return readVillages()
+    .map(normalizeVillage)
+    .map((v) => ({ ...v, distance_km: Number(haversineKm(lat, lon, v.lat, v.lon).toFixed(2)) }))
+    .filter((v) => v.distance_km <= radiusKm)
+    .sort((a, b) => a.distance_km - b.distance_km);
 }
 
 export async function GET(request) {
@@ -229,58 +204,22 @@ export async function GET(request) {
       return Response.json({ error: 'Invalid lat/lon' }, { status: 400 });
     }
 
-    let pool = [];
-    if (db) {
-      const { data } = await db
-        .from('villages')
-        .select('village_code, name, block, district, state, lat, lon, source')
-        .limit(2000);
-      if (Array.isArray(data) && data.length > 0) pool = data.map(normalizeVillage);
-    }
-    if (pool.length === 0) {
-      pool = readVillages().map(normalizeVillage);
-    }
-
-    const nearby = pool
-      .map((v) => ({
-        ...v,
-        distance_km: Number(haversineKm(lat, lon, v.lat, v.lon).toFixed(2)),
-      }))
-      .filter((v) => v.distance_km <= radiusKm)
-      .sort((a, b) => a.distance_km - b.distance_km);
-
-    if (nearby.length > 0) {
-      return Response.json({ villages: nearby });
-    }
-
-    const reversed = await reverseNominatim(lat, lon).catch(() => null);
-    if (reversed) {
-      await upsertVillages(db, [reversed]).catch(() => {});
-      return Response.json({
-        villages: [{ ...reversed, distance_km: 0 }],
-      });
-    }
-
-    return Response.json({ villages: [] });
+    return Response.json({ villages: villagesNear(lat, lon, radiusKm) });
   }
 
   if (q !== null) {
     const trimmed = q.trim();
     if (!trimmed) return Response.json({ villages: [] });
 
-    const local = await searchLocal(db, trimmed);
+    const local = deduplicateVillages(await searchLocal(db, trimmed));
     if (local.length >= MAX_RESULTS) {
-      return Response.json({ villages: local.slice(0, MAX_RESULTS) });
+      return Response.json({ villages: local });
     }
 
     let remote = await searchPhoton(trimmed).catch(() => []);
     if (remote.length === 0) {
       remote = await searchNominatim(trimmed).catch(() => []);
     }
-    if (remote.length > 0) {
-      await upsertVillages(db, remote).catch(() => {});
-    }
-
     const merged = deduplicateVillages([...local, ...remote]);
     return Response.json({ villages: merged });
   }

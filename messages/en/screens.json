@@ -180,6 +180,7 @@
   "result_other": "Your business in {village}",
   "nearest_villages": "Nearest villages",
   "tips_note": "Common tips for this business. They are not measured in your village.",
+  "tips_loading": "Getting AI advice…",
   "change_answers": "Change my answers",
   "nav_report": "Full report",
   "feature_report": "Full report",
