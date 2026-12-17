@@ -60,7 +60,7 @@ export function Area({ answers, villages }) {
           {area.nearest.length > 0 && <Nearest places={area.nearest} />}
         </div>
       </section>
-      <Tips category={answers.category} />
+      <Tips category={answers.category} answers={answers} />
     </>
   );
 }

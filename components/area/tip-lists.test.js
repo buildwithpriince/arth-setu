@@ -21,7 +21,7 @@ describe('tip lists', () => {
   });
 
   // Fails if the ready-made guide changes its shape, before the page can break.
-  it.each(['dairy', 'retail', 'textiles'])('reads the real guide for %s in every language', (category) => {
+  it.each(['dairy', 'retail', 'textiles', 'mill', 'repair', 'other'])('reads the real guide for %s in every language', (category) => {
     for (const language of ['en', 'hi', 'gu']) expectFullLists(tipLists(getReadyMadeAdvice(category, language)));
   });
 });
