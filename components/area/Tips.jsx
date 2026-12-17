@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 // Straight from this file: lib/advice/index.js also holds the AI code, which is for the server only.
 import { getReadyMadeAdvice } from '@/lib/advice/ready-made.js';
+import { formatForSpeech, pickVoice } from '@/lib/advice/speech.js';
 import { useLanguage } from '../language/useLanguage';
 import styles from './Area.module.css';
 import { tipLists } from './tip-lists';
@@ -105,13 +106,17 @@ export default function Tips({ category, answers }) {
       setSpeaking(false);
       return;
     }
-    const text = [
+    const rawText = [
       activeAdvice.headline,
       activeAdvice.money,
       ...Object.values(lists).flat(),
     ].filter(Boolean).join('. ');
+    const text = formatForSpeech(rawText, language);
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language === 'hi' ? 'hi-IN' : language === 'gu' ? 'gu-IN' : 'en-IN';
+    const voices = window.speechSynthesis.getVoices();
+    const chosenVoice = pickVoice(voices, language);
+    if (chosenVoice) utterance.voice = chosenVoice;
+    utterance.lang = chosenVoice?.lang || (language === 'hi' ? 'hi-IN' : language === 'gu' ? 'gu-IN' : 'en-IN');
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.cancel();
