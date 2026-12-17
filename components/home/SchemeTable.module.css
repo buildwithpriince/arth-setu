@@ -1,4 +1,4 @@
-.table { width: 100%; border: 1px solid var(--line); border-radius: 14px; border-spacing: 0; overflow: hidden; background: var(--card); }
+.table { width: 100%; border: 1px solid var(--line); border-radius: var(--corner); border-spacing: 0; overflow: hidden; background: var(--card); }
 .table th, .table td { padding: 13px 18px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .table tr:last-child > * { border-bottom: 0; }
 .table thead th { background: var(--leaf); color: var(--deep); line-height: 1.25; }

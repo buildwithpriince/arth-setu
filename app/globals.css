@@ -1,21 +1,22 @@
 :root {
-  --ink: #1e2a23;
-  --quiet: #55625a;
-  --page: #fafaf6;
-  --card: #ffffff;
-  --line: #dfe3da;
-  --brand: #1b5e3a;
-  --deep: #12402a;
-  --leaf: #e2eee2;
+  --ink: #18181b;
+  --quiet: #57534e;
+  --page: #f5f2eb;
+  --card: #fffdf9;
+  --line: #d6d0c4;
+  --brand: #14532d;
+  --deep: #0f3d21;
+  --leaf: #e8e2d5;
   --sky: #dcecec;
   --water: #a9d3d6;
   --sun: #f2b233;
 
   /* Always shown with a word and an icon, never colour alone. */
   --good: #2e6b3e;
-  --tight: #8a5a00;
+  --tight: #92400e;
   --bad: #a3211b;
 
+  --corner: 6px;
   --tap-size: 48px;
   --screen: 100vh;
 }
@@ -44,7 +45,7 @@ body {
   min-height: var(--screen);
   color: var(--ink);
   background: var(--page);
-  /* Manrope is only for English. Hindi and Gujarati use the phone's own letters. */
+  /* Our two fonts are only for English. Hindi and Gujarati use the phone's own letters. */
   font-family: var(--font-main), system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.5;
@@ -53,10 +54,12 @@ body {
 h1,
 h2,
 h3 {
-  color: var(--deep);
-  font-weight: 800;
+  color: var(--ink);
+  /* Only this one thickness of the heading font is downloaded. */
+  font-family: var(--font-heading), Georgia, serif;
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -71,10 +74,16 @@ h2 {
 h3 {
   font-size: 20px;
   line-height: 1.35;
-  letter-spacing: -0.01em;
 }
 
-/* Manrope has no Hindi or Gujarati letters. Tight spacing would also break their joined letters. */
+/* Keeps every digit the same width, so amounts line up in columns. */
+dd,
+td,
+output {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Our fonts have no Hindi or Gujarati letters. Tight spacing would also break their joined letters. */
 :lang(hi),
 :lang(gu) {
   font-family: system-ui, sans-serif;
