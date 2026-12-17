@@ -15,6 +15,7 @@ function matchVillage(villages = [], query = '') {
     villages.find((v) => v.name.toLowerCase() === q) ||
     villages.find((v) => v.name.toLowerCase().startsWith(q)) ||
     villages.find((v) => v.name.toLowerCase().includes(q)) ||
+    villages.find((v) => (v.block || '').toLowerCase() === q) ||
     null
   );
 }
@@ -26,8 +27,10 @@ export default function VoiceFill({ villages, answers, change }) {
   const [transcript, setTranscript] = useState('');
   const [summary, setSummary] = useState('');
   const recognitionRef = useRef(null);
+  const silenceTimerRef = useRef(null);
 
   const stopListening = () => {
+    clearTimeout(silenceTimerRef.current);
     recognitionRef.current?.stop();
   };
 
@@ -44,6 +47,8 @@ export default function VoiceFill({ villages, answers, change }) {
     const recognition = new SpeechApi();
     recognitionRef.current = recognition;
     recognition.lang = SPEECH_LANGS[language] || 'en-IN';
+    // Keep mic open across natural pauses until the user taps Stop or pauses 8s after speaking
+    recognition.continuous = true;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
     setStatus('listening');
@@ -55,13 +60,19 @@ export default function VoiceFill({ villages, answers, change }) {
       const text = Array.from(event.results).map((r) => r[0].transcript).join(' ');
       finalText = text;
       setTranscript(text);
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = setTimeout(() => {
+        recognition.stop();
+      }, 8000);
     };
 
     recognition.onerror = () => {
+      clearTimeout(silenceTimerRef.current);
       setStatus('idle');
     };
 
     recognition.onend = async () => {
+      clearTimeout(silenceTimerRef.current);
       const spoken = finalText.trim();
       if (!spoken) {
         setStatus('idle');
@@ -95,7 +106,10 @@ export default function VoiceFill({ villages, answers, change }) {
             updates.margin = data.margin;
             filledParts.push(formatRupees(data.margin));
           }
-          if (data.shops_user_count != null) updates.shops_user_count = data.shops_user_count;
+          if (data.shops_user_count != null) {
+            updates.shops_user_count = data.shops_user_count;
+            filledParts.push(`${data.shops_user_count} shops`);
+          }
           if (Object.keys(updates).length > 0) change(updates);
 
           const merged = { ...answers, ...updates };
@@ -148,7 +162,7 @@ export default function VoiceFill({ villages, answers, change }) {
               cursor: 'pointer',
             }}
           >
-            {t('voice_listening')}
+            {t('voice_listening')} — {t('stop_listening')}
           </button>
         ) : (
           <button
