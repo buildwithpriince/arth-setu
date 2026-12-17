@@ -15,5 +15,12 @@
   "voice_listening": "Listening… speak now",
   "voice_filling": "Filling your form…",
   "voice_unsupported": "Voice input works in Chrome or Edge. You can still tap below.",
-  "voice_done": "Filled from your voice. Check the answers below."
+  "voice_done": "Filled from your voice. Check the answers below.",
+  "listen_advice": "Listen",
+  "stop_listening": "Stop",
+  "voice_point_1": "1. Your village name (e.g., Por, Savli, Padra)",
+  "voice_point_2": "2. Your business (Dairy, Kirana, Tailoring, Flour mill, Repair, or other)",
+  "voice_point_3": "3. Your own savings (e.g., 50 thousand or 1 lakh)",
+  "voice_point_4": "4. Optional: similar shops nearby (e.g., 3 shops)",
+  "voice_go_report": "Opening your report…"
 }

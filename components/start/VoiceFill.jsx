@@ -1,9 +1,10 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { formatRupees } from '../formatRupees';
 import { useLanguage } from '../language/useLanguage';
-import { chooseBusiness } from './answers';
+import { chooseBusiness, firstProblem } from './answers';
 
 const SPEECH_LANGS = { en: 'en-IN', hi: 'hi-IN', gu: 'gu-IN' };
 
@@ -19,6 +20,7 @@ function matchVillage(villages = [], query = '') {
 }
 
 export default function VoiceFill({ villages, answers, change }) {
+  const router = useRouter();
   const { language, t } = useLanguage('advice');
   const [status, setStatus] = useState('idle');
   const [transcript, setTranscript] = useState('');
@@ -95,8 +97,17 @@ export default function VoiceFill({ villages, answers, change }) {
           }
           if (data.shops_user_count != null) updates.shops_user_count = data.shops_user_count;
           if (Object.keys(updates).length > 0) change(updates);
+
+          const merged = { ...answers, ...updates };
+          const missing = firstProblem(merged);
           setSummary(filledParts.join(' · '));
-          setStatus('done');
+          if (!missing) {
+            setStatus('redirecting');
+            setTimeout(() => router.push('/report'), 1200);
+          } else {
+            setStatus('done');
+            document.getElementById(missing)?.scrollIntoView({ behavior: 'smooth' });
+          }
         } else {
           setStatus('idle');
         }
@@ -143,7 +154,7 @@ export default function VoiceFill({ villages, answers, change }) {
           <button
             type="button"
             onClick={startListening}
-            disabled={status === 'filling'}
+            disabled={status === 'filling' || status === 'redirecting'}
             style={{
               padding: '10px 16px',
               borderRadius: '999px',
@@ -158,11 +169,22 @@ export default function VoiceFill({ villages, answers, change }) {
           </button>
         )}
       </div>
+      <ul style={{ margin: '10px 0 0', paddingLeft: '18px', fontSize: '0.88rem', lineHeight: 1.5 }}>
+        <li>{t('voice_point_1')}</li>
+        <li>{t('voice_point_2')}</li>
+        <li>{t('voice_point_3')}</li>
+        <li>{t('voice_point_4')}</li>
+      </ul>
       {transcript && <p style={{ margin: '8px 0 0', fontSize: '0.9rem' }}>“{transcript}”</p>}
       {status === 'unsupported' && <p style={{ margin: '8px 0 0', color: '#92400e' }}>{t('voice_unsupported')}</p>}
       {status === 'done' && (
         <p style={{ margin: '8px 0 0', color: '#14532d' }}>
           {t('voice_done')}{summary ? ` (${summary})` : ''}
+        </p>
+      )}
+      {status === 'redirecting' && (
+        <p style={{ margin: '8px 0 0', color: '#14532d', fontWeight: 600 }}>
+          {summary ? `${summary} — ` : ''}{t('voice_go_report')}
         </p>
       )}
     </section>

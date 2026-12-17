@@ -108,35 +108,37 @@ function Nearest({ places }) {
 
 export function Area({ answers, villages }) {
   const { t } = useLanguage('screens');
-  const [geoData, setGeoData] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [geoState, setGeoState] = useState({ url: null, data: null });
   const area = villagesAround(villages, answers.village);
 
-  useEffect(() => {
-    const v = answers.village;
-    if (!v || !Number.isFinite(Number(v.lat)) || !Number.isFinite(Number(v.lon))) return;
-    const code = v.village_code || v.code || '';
-    const cat = answers.category || 'custom';
-    const userCount = answers.shops_user_count ?? '';
-    const url = `/api/shops?lat=${encodeURIComponent(v.lat)}&lon=${encodeURIComponent(v.lon)}&category=${encodeURIComponent(cat)}&village_code=${encodeURIComponent(code)}&user_count=${encodeURIComponent(userCount)}`;
+  const v = answers.village;
+  const code = v?.village_code || v?.code || '';
+  const cat = answers.category || 'custom';
+  const userCount = answers.shops_user_count ?? '';
+  const url =
+    v && Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lon))
+      ? `/api/shops?lat=${encodeURIComponent(v.lat)}&lon=${encodeURIComponent(v.lon)}&category=${encodeURIComponent(cat)}&village_code=${encodeURIComponent(code)}&user_count=${encodeURIComponent(userCount)}`
+      : null;
 
+  useEffect(() => {
+    if (!url) return undefined;
     let active = true;
-    setLoading(true);
     fetch(url)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (active && data) setGeoData(data);
+        if (active) setGeoState({ url, data });
       })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false);
+      .catch(() => {
+        if (active) setGeoState({ url, data: null });
       });
 
     return () => {
       active = false;
     };
-  }, [answers.village, answers.category, answers.shops_user_count]);
+  }, [url]);
 
+  const loading = Boolean(url && geoState.url !== url);
+  const geoData = url && geoState.url === url ? geoState.data : null;
   const isSparse = !loading && geoData && (geoData.osm_coverage_level === 'low' || geoData.osm_coverage_level === 'none');
 
   return (

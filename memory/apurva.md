@@ -38,3 +38,10 @@
 - Wired real `compareSchemes()` from `lib/schemes` into `app/api/report/route.js` (keeping sample `location` until Shivam merges `lib/location`).
 - Added `lib/advice/save.js` (`saveReport`, `loadReport`), wired `saveReport()` into `POST /api/report` (graceful `report_id: null` fallback if Supabase is unconfigured), and implemented `GET /api/report/[id]` in `app/api/report/[id]/route.js`.
 - Added `lib/advice/save-report.test.js`.
+
+## Task 7 (complete): Real location from Shivam's lib/geo & /api/shops
+- Wired Shivam's `lib/geo/haversine` (`haversineKm`) and `GET /api/shops` into `app/api/report/route.js` (`buildRealLocation()`), replacing `sampleReport.location` with real village radius counts, WorldPop population, and mapped/fallback shop counts (keeping unavailable counts `null`).
+
+## Task 9: Read-aloud TTS & language check
+- Added browser `speechSynthesis` Listen/Stop button to `components/area/Tips.jsx` in English (`en-IN`), Hindi (`hi-IN`), and Gujarati (`gu-IN`) with `listen_advice` and `stop_listening` keys in `messages/*/advice.json`.
+- Ticked Task 9 in `work/APURVA.md`.

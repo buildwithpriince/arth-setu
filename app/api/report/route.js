@@ -4,35 +4,52 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { buildPlan, planFields } from '@/lib/finance';
 import { compareSchemes } from '@/lib/schemes';
+import { haversineKm } from '@/lib/geo/haversine';
+import { GET as getShops } from '@/app/api/shops/route';
 import { buildReport } from '@/lib/advice';
 import { saveReport } from '@/lib/advice/save';
 import sampleReport from '@/contracts/report.response.json';
 
 export const maxDuration = 60;
 
+let villageList = null;
 let villageMap = null;
-function findVillage(code) {
-  if (!villageMap) {
-    villageMap = new Map();
-    try {
-      const csv = fs.readFileSync(path.resolve(process.cwd(), 'data', 'villages_vadodara.csv'), 'utf8');
-      for (const line of csv.split(/\r?\n/).slice(1)) {
-        const [village_code, name, block, lat, lon] = line.split(',');
-        if (village_code && name) {
-          villageMap.set(village_code.trim(), {
-            village_code: village_code.trim(),
-            name: name.trim(),
-            block: block?.trim() || 'Vadodara',
-            lat: Number(lat),
-            lon: Number(lon),
-          });
-        }
+
+function loadVillages() {
+  if (villageList && villageMap) return { villageList, villageMap };
+  villageList = [];
+  villageMap = new Map();
+  try {
+    const csv = fs.readFileSync(path.resolve(process.cwd(), 'data', 'villages_vadodara.csv'), 'utf8');
+    for (const line of csv.split(/\r?\n/).slice(1)) {
+      const [village_code, name, block, lat, lon] = line.split(',');
+      if (village_code && name) {
+        const entry = {
+          village_code: village_code.trim(),
+          name: name.trim(),
+          block: block?.trim() || 'Vadodara',
+          lat: Number(lat),
+          lon: Number(lon),
+        };
+        villageList.push(entry);
+        villageMap.set(entry.village_code, entry);
       }
-    } catch {
-      // Fall back to request/sample village if CSV is unavailable
     }
+  } catch {
+    // Fall back to request/sample village if CSV is unavailable
   }
-  return villageMap.get(String(code)) || null;
+  return { villageList, villageMap };
+}
+
+function countVillagesInRadius(center, radiusKm) {
+  const { villageList: list } = loadVillages();
+  if (!list.length || !Number.isFinite(center.lat) || !Number.isFinite(center.lon)) return null;
+  let count = 0;
+  for (const v of list) {
+    if (v.village_code === center.village_code) continue;
+    if (haversineKm(center.lat, center.lon, v.lat, v.lon) <= radiusKm) count += 1;
+  }
+  return count;
 }
 
 const ReportRequestShape = z
@@ -56,6 +73,88 @@ const ReportRequestShape = z
     (d) => (d.profit_per_100 == null) === (d.monthly_fixed_cost == null),
     'Give both profit_per_100 and monthly_fixed_cost, or neither.'
   );
+
+async function buildRealLocation(inputs) {
+  const { villageMap: map } = loadVillages();
+  const resolvedVillage = map.get(String(inputs.village_code)) || {
+    village_code: inputs.village_code,
+    name: inputs.village_name || sampleReport.location.village.name,
+    block: inputs.block_name || sampleReport.location.village.block,
+    lat: sampleReport.location.village.lat,
+    lon: sampleReport.location.village.lon,
+  };
+
+  let geo = null;
+  try {
+    const params = new URLSearchParams({
+      lat: String(resolvedVillage.lat),
+      lon: String(resolvedVillage.lon),
+      category: inputs.category,
+      village_code: resolvedVillage.village_code,
+      region_label: `${resolvedVillage.name}, ${resolvedVillage.block}`,
+    });
+    if (inputs.shops_user_count != null) params.set('user_count', String(inputs.shops_user_count));
+    const geoRes = await getShops(new Request(`http://localhost/api/shops?${params.toString()}`));
+    if (geoRes.ok) geo = await geoRes.json();
+  } catch {
+    geo = null;
+  }
+
+  const peopleValue = inputs.radius_km === 5 ? (geo?.people_5km ?? null) : (geo?.people_10km ?? null);
+  const mappedShops = inputs.radius_km === 5 ? (geo?.competitors_5km ?? []) : (geo?.competitors_10km ?? []);
+  const hasMappedCoverage = geo && geo.data_source !== 'supabase_empty' && geo.osm_coverage_level !== 'none';
+  const shopsOnMapValue = hasMappedCoverage ? mappedShops.length : null;
+  const peoplePerShop =
+    peopleValue != null && shopsOnMapValue != null && shopsOnMapValue > 0
+      ? Math.round(peopleValue / shopsOnMapValue)
+      : null;
+
+  return {
+    village: resolvedVillage,
+    area_type: resolvedVillage.block === 'Vadodara' ? 'near_city' : 'rural',
+    category: inputs.category,
+    radius_km: inputs.radius_km,
+    villages_in_radius: {
+      value: countVillagesInRadius(resolvedVillage, inputs.radius_km),
+      source: 'DataMeet village map',
+      quality: 'measured',
+      as_of: null,
+    },
+    people: {
+      value: peopleValue,
+      source: 'WorldPop estimate',
+      quality: peopleValue == null ? 'missing' : 'estimate',
+      as_of: geo?.people_year ?? null,
+    },
+    shops_on_map: {
+      value: shopsOnMapValue,
+      source: 'OpenStreetMap',
+      quality: shopsOnMapValue == null ? 'missing' : 'partial',
+      as_of: geo?.retrieved_at ? geo.retrieved_at.slice(0, 10) : null,
+    },
+    shops_user_count: {
+      value: inputs.shops_user_count ?? null,
+      source: 'You',
+      quality: inputs.shops_user_count == null ? 'missing' : 'measured',
+      as_of: null,
+    },
+    people_per_shop: {
+      value: peoplePerShop,
+      source: 'Calculated',
+      quality: peoplePerShop == null ? 'missing' : 'estimate',
+      as_of: null,
+    },
+    usual_profit_per_100: sampleReport.location.usual_profit_per_100,
+    prices: sampleReport.location.prices,
+    nearest_shops: mappedShops.slice(0, 5).map((s) => ({
+      name: s.name ?? null,
+      distance_km: s.distance_km ?? null,
+      lat: s.lat,
+      lon: s.lon,
+    })),
+    warnings: ['PEOPLE_IS_ESTIMATE', 'SHOPS_INCOMPLETE'],
+  };
+}
 
 export async function POST(request) {
   try {
@@ -87,7 +186,6 @@ export async function POST(request) {
       special_group: false,
       bank_rate_percent: 12,
     });
-    // Align with components/schemes/compareFor.js: repair is a service, not selling-only
     const compare = isService
       ? {
           ...rawCompare,
@@ -99,29 +197,7 @@ export async function POST(request) {
         }
       : rawCompare;
 
-    const resolvedVillage = findVillage(inputs.village_code) || {
-      village_code: inputs.village_code,
-      name: inputs.village_name || sampleReport.location.village.name,
-      block: inputs.block_name || sampleReport.location.village.block,
-      lat: sampleReport.location.village.lat,
-      lon: sampleReport.location.village.lon,
-    };
-
-    // Use resolved village; keep unmerged people/map-shop counts null until Shivam merges lib/location
-    const location = {
-      ...sampleReport.location,
-      village: resolvedVillage,
-      category: inputs.category,
-      radius_km: inputs.radius_km,
-      people: { value: null, source: 'WorldPop estimate', quality: 'missing', as_of: null },
-      shops_on_map: { value: null, source: 'OpenStreetMap', quality: 'missing', as_of: null },
-      shops_user_count: {
-        value: inputs.shops_user_count ?? null,
-        source: 'You',
-        quality: inputs.shops_user_count == null ? 'missing' : 'measured',
-        as_of: null,
-      },
-    };
+    const location = await buildRealLocation(inputs);
 
     const report = await buildReport({
       inputs,
