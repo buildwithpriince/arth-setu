@@ -36,3 +36,11 @@
 - **Files** — `app/api/chat/route.js`, `lib/chat/`, `components/chat/`, and `messages/en/chat.json`.
 - **Tested** — 191 offline tests, lint and build passed. At 360 × 800, a typed question got the fallback and a ready question made no request.
 - **Pending** — Merge and wire Apurva's advice helpers and the comparison branch, then run the 23 live cases and hand checks. Tasks 1 and 6 are unticked.
+
+## 17 Dec: Live chat provider verification
+- **What** — Passed the chat Zod schema to the merged advice provider. Clarified how the prompt uses payment amounts, repayment status and population estimates. Kept the first translation batch keys.
+- **Why this way** — The advice wrapper converts the Zod schema for the provider. The reply checker still verifies the response before the app fills in values.
+- **Files** — `lib/chat/index.js`, `lib/chat/index.test.js`, `lib/chat/prompt.js`, `lib/chat/prompt-cases.live.test.js` and `messages/en/chat.json`.
+- **Tested** — 196 offline tests and lint passed on the AI branch. Each of the 23 live cases passed at least once across the initial run and targeted reruns in an isolated copy with the merged advice and P4 comparison modules.
+- **Affects others** — The facts adapter still supplies expected sales and the safer amount from the finance contract. The combined suite needs the Hindi and Gujarati chat files to have the English keys.
+- **Pending** — Jeet's hand checks and report are required for Tasks 1 and 6. P7 remains gated on team integration. The chat route on this branch continues to use ready answers until the dependencies can be wired on the feature branch.
