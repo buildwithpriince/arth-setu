@@ -1,24 +1,35 @@
 import { MAX_SAVINGS, MIN_SAVINGS } from '../../lib/finance/schemes.js';
+import { formatRupees } from '../formatRupees';
 
 const MAX_RESULTS = 6;
 const KM_PER_DEGREE = 111;
 // Further than this, the person is probably outside our villages.
 const NEAREST_LIMIT_KM = 10;
 
-export const STEPS = ['village', 'business', 'savings', 'shops', 'sales'];
+// The smallest and biggest savings, as text for the messages.
+export const LIMITS = { min: formatRupees(MIN_SAVINGS), max: formatRupees(MAX_SAVINGS) };
 
 // Names match docs/CONTRACTS.md. undefined means "not answered yet".
-// null in shops_user_count is a real answer: "I don't know".
+// null in shops_user_count means "I don't know". It is never 0.
 export const EMPTY_ANSWERS = {
   village: undefined,
   category: undefined,
   activity: undefined,
-  margin: undefined,
-  shops_user_count: undefined,
+  // Only for 'other': the user's own words. They stay on this phone.
+  business_name: '',
+  // A starting point for the slider, so the loan sheet shows how it works at once.
+  margin: 50000,
+  shops_user_count: null,
   profit_per_100: undefined,
   monthly_fixed_cost: undefined,
   expected_monthly_sales: undefined,
+  interest_only_mode: 'pay',
+  is_example: false,
 };
+
+export const answersFromExample = ({ village, inputs }) => ({
+  ...EMPTY_ANSWERS, ...inputs, village, is_example: true,
+});
 
 // "1,00,000" gives 100000, and an empty box gives undefined.
 export function readNumber(text) {
@@ -27,33 +38,34 @@ export function readNumber(text) {
 }
 
 export const savingsAreOk = ({ margin }) => margin >= MIN_SAVINGS && margin <= MAX_SAVINGS;
-const profitIsOk = ({ profit_per_100: profit }) => profit > 0 && profit <= 100;
+export const profitIsOk = ({ profit_per_100: profit }) => profit > 0 && profit <= 100;
 
-// Dairy always makes and kirana always sells. Only textiles is asked.
+// Repair work is neither making nor selling, so it has no activity yet.
+const ACTIVITIES = { dairy: 'make', retail: 'sell', textiles: 'make', mill: 'make', other: 'make' };
+// In the order the screens show them.
+export const BUSINESSES = ['dairy', 'retail', 'textiles', 'mill', 'repair', 'other'];
+// For these the user can change 'make' to 'sell'.
+export const ASKS_ACTIVITY = ['textiles', 'other'];
+
 export function chooseBusiness(answers, category) {
-  return { ...answers, category, activity: category === 'retail' ? 'sell' : 'make' };
+  return { ...answers, category, activity: ACTIVITIES[category] };
 }
 
-function salesProblem(answers) {
-  if (!profitIsOk(answers)) return 'need_profit';
-  if (answers.monthly_fixed_cost === undefined) return 'need_costs';
-  return answers.expected_monthly_sales === undefined ? 'need_sales' : null;
-}
-
-// Gives the key of the message to show, or null when the step is complete.
-export function problemIn(step, answers) {
-  if (step === 'village') return answers.village ? null : 'need_village';
-  if (step === 'business') return answers.category ? null : 'need_business';
-  if (step === 'savings') return savingsAreOk(answers) ? null : 'need_savings';
-  if (step === 'shops') return answers.shops_user_count === undefined ? 'need_shops' : null;
-  return salesProblem(answers);
+// Gives the name of the first step that is not complete, or null when all are.
+export function firstProblem(answers) {
+  if (!answers.village) return 'village';
+  if (!answers.category) return 'business';
+  return savingsAreOk(answers) ? null : 'savings';
 }
 
 // What buildPlan() needs, or null when there is not enough yet.
+// The loan needs only the savings. The sales parts also need the business.
 export function planInputFrom(answers) {
-  if (!savingsAreOk(answers) || !answers.category) return null;
-  const input = { margin: answers.margin, category: answers.category };
-  if (!profitIsOk(answers) || answers.monthly_fixed_cost === undefined) return input;
+  if (!savingsAreOk(answers)) return null;
+  const { margin, category, interest_only_mode } = answers;
+  const input = { margin, category, interest_only_mode };
+  const knowsSales = answers.category && profitIsOk(answers) && answers.monthly_fixed_cost !== undefined;
+  if (!knowsSales) return input;
   return {
     ...input,
     profit_per_100: answers.profit_per_100,

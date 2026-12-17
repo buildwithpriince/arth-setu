@@ -47,11 +47,12 @@ const cycle = (x,y)=>`<g transform="translate(${x} ${y})" fill="none" stroke="#2
 
 const cow = (x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-30 -14V0M-20 -14V0M14 -14V0M24 -14V0" stroke="#d8c9b4" stroke-width="7"/><path d="M-36 -40Q-34 -50 -20 -48Q0 -58 12 -48Q30 -50 32 -34Q32 -14 20 -12H-26Q-38 -14 -36 -40Z" fill="#f4ebdd"/><path d="M-14 -49Q4 -56 8 -44Q4 -30 -8 -32Q-18 -38 -14 -49Z" fill="#b5764e"/><path d="M28 -46L44 -58L58 -46Q60 -36 50 -34L34 -34Z" fill="#f4ebdd"/><path d="M50 -36q9 -1 8 -9l-6 -4Z" fill="#d9a58b"/><path d="M42 -58q-4 -10 4 -14M48 -57q2 -9 9 -10" fill="none" stroke="#8d7a63" stroke-width="3.500" stroke-linecap="round"/><circle cx="48" cy="-48" r="2" fill="#231815"/><path d="M-36 -40q-8 10 -5 24" fill="none" stroke="#b5764e" stroke-width="3"/><path d="M32 -36q6 8 12 2" fill="none" stroke="#d4572f" stroke-width="4"/></g>`;
 
-// The same shops without the example owner's name.
-const PLAIN = [['Savita Dairy','Dairy'],['સવિતા ડેરી','ડેરી'],['Ramesh Kirana','Kirana'],['રમેશ કરિયાણા','કરિયાણા'],['Farida Tailors','Tailor'],['ફરીદા ટેલર્સ','ટેલર']];
-export const plainShop = i=>PLAIN.reduce((s,[a,b])=>s.replace(a,b),SHOPS[i]());
-
 export const ICONS = {
+  milk: '<path d="M9 3h6M10 3v4l-4 4v10h12V11l-4-4V3M6 14h12"/>',
+  shirt: '<path d="M8 3L3 7l2 4 2-1v11h10V10l2 1 2-4-5-4a4 4 0 0 1-8 0Z"/>',
+  mill: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v5M21 12h-5M12 21v-5M3 12h5"/>',
+  repair: '<path d="M14 7a4.500 4.500 0 0 1 6-3l-3 3 1 2 2 1 2-3a4.500 4.500 0 0 1-7 4L7 19a2 2 0 0 1-3-3l8-7a4.500 4.500 0 0 1 2-2Z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
   pin:'<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/>',
   loan: '<path d="M6 5h12M6 10h12M8 5c8 0 8 9 0 9H6l9 7"/>',
   day: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 9l2-6h14l2 6M9 21v-7h6v7"/>',
@@ -81,8 +82,3 @@ ${[16, 244, 474, 712].map((x) => tree(x, 370)).join('')}
 <path d="M0 398H720" stroke="#c9a675" stroke-width="3" stroke-dasharray="34 26"/>
 ${[18, 257, 496].map((x, i) => `<g data-shop="${i}" transform="translate(${x} 368)">${SHOPS[i]()}</g>`).join('')}
 ${cow(228, 410, 1.05)}${cycle(476, 406)}`;
-
-export const longStreet = () => `<path d="M0 90Q200 30 420 74T900 60T1300 70T1600 50V150H0Z" fill="#b9d8bd"/>
-${[90, 330, 640, 980, 1240, 1500].map((x) => tree(x, 142, 0.95)).join('')}
-${[180, 470, 790, 1090, 1360].map((x, i) => `<g transform="translate(${x} 142) scale(.42)">${plainShop(i % 3)}</g>`).join('')}
-<rect y="140" width="1600" height="10" fill="#12402a"/>`;

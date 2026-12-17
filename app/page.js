@@ -1,30 +1,22 @@
-import Home from '@/components/home/Home';
-import { villagesAround } from '@/components/home/villages';
-import comparison from '@/contracts/compare.response.json';
+import { readVillages } from '@/components/home/villages';
+import Questions from '@/components/start/Questions';
 import demoCases from '@/data/demo-cases.json';
-import { buildPlan } from '@/lib/finance';
 
-function exampleFor({ id, name, inputs }) {
-  const plan = buildPlan(inputs);
-  return {
-    id,
-    name,
-    category: inputs.category,
-    savings: inputs.margin,
-    loan: plan.loan_amount,
-    mustSell: plan.sales_target.minimum_daily_sales,
-    expects: Math.round(inputs.expected_monthly_sales / plan.sales_target.selling_days),
-    status: plan.affordability.status,
-  };
-}
+// One real village from four different blocks, for a one-tap start.
+const QUICK_VILLAGES = ['519787', '521058', '521149', '521017'];
 
-// Runs while building, so phones get only the finished numbers.
+// The village list is read while building and sent with the page.
+// Searching then works at once, even on a slow connection.
 export default function Page() {
+  const villages = readVillages();
+  const findVillage = (code) => villages.find((village) => village.code === code);
   return (
-    <Home
-      examples={demoCases.map(exampleFor)}
-      areas={villagesAround(demoCases.map((demo) => demo.inputs.village_code))}
-      schemes={comparison.options}
+    <Questions
+      villages={villages}
+      quickVillages={QUICK_VILLAGES.map(findVillage)}
+      examples={demoCases.map(({ id, name, inputs }) => ({
+        id, name, inputs, village: findVillage(inputs.village_code),
+      }))}
     />
   );
 }

@@ -110,3 +110,76 @@
 - **Tested:** 80 tests pass, 15 of them new. Lint is clean and the app builds. The page is about 28 KB when compressed.
 - **Affects others:** Shivam, the screen does not call `/api/villages`. It will call `/api/shops` when real shops are ready. Apurva, there are new lines in screens.json.
 - **Not done:** Not opened in a browser or on a phone. Answers are lost if the page is refreshed. No speaking yet.
+
+## 17 Dec, 12:15 pm: New look for the whole website
+- **What:** Cream paper background, dark green, thin lines and small corners. English headings use Newsreader and other English text uses Plus Jakarta Sans. This replaces Manrope.
+- **Why this way:** The colours and corner size are set once in globals.css, so every page changed together. Headings download one thickness (23 KB) instead of all of them (57 KB).
+- **Files:** app/globals.css, app/layout.js, the CSS files in components/, components/home/AreaMap.jsx, docs/prd/screens.md, memory/decisions.md
+- **Tested:** 101 tests pass, lint is clean and the app builds. Looked at `/` and the first question on `/start` at 360 and 1366 wide, and `/` in Hindi. Nothing is wider than the screen.
+- **Affects others:** Use `var(--corner)` for corners, `var(--line)` for lines and `var(--font-heading)` for headings.
+- **Not done:** The pages are the same as before, only the look changed. Not opened on a real phone.
+
+## 17 Dec, 12:40 pm: New first page with three steps
+- **What:** `/` now asks for the village, business and savings on one page, with a loan sheet that changes while typing. "Check if I can repay" opens the sales questions with a live answer. "Try an example" fills in everything. The old home page is at `/about`, and `/start` is gone.
+- **Why this way:** All answers sit in one `useState`, so going back loses nothing. Examples use the phone's own menu, which never covers the page. Savings start at ₹50,000 so the sheet shows numbers at once.
+- **Files:** app/page.js, app/about/page.js, components/Header.jsx, components/start/, components/home/Home.jsx, components/art/drawings.js, messages/en/screens.json, docs/prd/screens.md
+- **Tested:** All 98 tests pass, lint is clean and the app builds. Looked at 360 and 1366 wide, in English and Gujarati. ₹14,000, ₹14,010, ₹6,00,000 and all three examples give the right results.
+- **Affects others:** Apurva, I added draft Hindi and Gujarati in your files. Please check app_subtitle, try_example, quick_villages, optional_details, unused_savings and make_plan. They need a fluent speaker. Jeet, examples open from the header. Everyone, /about lists only features that work, so add a line to `FEATURES` in Home.jsx when yours does.
+- **Not done:** Only our village list can be searched. Only three businesses. No voice. Not opened on a real phone.
+
+## 17 Dec, 12:50 pm: One font for all English text
+- **What:** All English text now uses Bricolage Grotesque. It replaces Newsreader and Plus Jakarta Sans.
+- **Why this way:** The team prefers how it looks. One file holds every thickness, about 59 KB with the rupee sign instead of 71 KB for two fonts.
+- **Files:** app/layout.js, app/globals.css, docs/prd/screens.md
+- **Tested:** All 98 tests pass and the app builds. Looked at `/` and `/about` at 360 and 1366 wide.
+- **Affects others:** `var(--font-heading)` is gone. Headings get the font without any change.
+- **Not done:** Not opened on a real phone.
+
+## 17 Dec, 12:25 pm: Report page with "Your loan"
+- **What:** `/report` shows the main numbers, the sales questions with a live answer, a "what if" slider, the choice to pay the first interest or add it to the loan, a chart and table of every payment, and how to use the money. The first page's button and the examples open it.
+- **Why this way:** The loan is worked out on the phone by our own `buildPlan()`, so the sliders answer at once. The answers stay in `sessionStorage`, not in the web address, so nobody sees them in a shared link.
+- **Files:** app/report/page.js, app/globals.css, components/report/, components/payments/, components/start/, components/home/LoanPlanner.jsx, components/bridge/LoanBridge.jsx, messages/en/screens.json, docs/prd/screens.md
+- **Tested:** 101 of 102 tests pass, lint is clean and the app builds. Looked at 360 and 1366 wide. The last payment leaves ₹0 in both interest choices. The test that fails needs the 17 new lines in Hindi and Gujarati.
+- **Affects others:** Apurva, 17 new lines in screens.json need Hindi and Gujarati. Jeet, the scheme comparison, chat button and PDF button can be added in components/report/LoanReport.jsx.
+- **Not done:** No scheme comparison or "Your area" yet. The report does not use `/api/report`. Not opened on a real phone.
+
+## 17 Dec, 12:35 pm: Draft Hindi and Gujarati for the report
+- **What:** The 17 new report lines now have draft Hindi and Gujarati.
+- **Why this way:** They reuse the words in docs/WORDS.md, and the buttons fit both men and women.
+- **Files:** messages/hi/screens.json, messages/gu/screens.json
+- **Tested:** All 102 tests pass. Looked at the report in both languages at 360 wide.
+- **Affects others:** Apurva, these are in your files. A fluent speaker must check the lines from `calculated` to `budget_too_small`.
+- **Not done:** No fluent speaker has read them yet.
+
+## 17 Dec, 12:50 pm: Menu, "Your area" and six businesses
+- **What:** A menu on every page. A new "Your area" page with a village map, the nearest villages and tips. Users can also choose flour mill, repairs, or type their own business. "How it works" no longer repeats the first page, and schemes have their own page.
+- **Why this way:** The map uses our own village list, so it needs no map service. Tips come from Apurva's ready-made guide, so they work without the AI.
+- **Files:** components/Header.jsx, components/area/, components/report/ReportFrame.jsx, components/start/, components/home/, app/report/area/, app/schemes/, app/about/, lib/finance/, supabase/schema.sql, docs/CONTRACTS.md, docs/PRD.md, docs/prd/screens.md, messages/en/screens.json
+- **Tested:** 108 of 109 tests pass, lint is clean and the app builds. Looked at 360 and 1366 wide. The test that fails needs 7 new lines in Hindi and Gujarati.
+- **Affects others:** `category` now also allows mill, repair and other, as agreed on 17 Dec. Apurva, /api/report and the tips need the three new ones. Jeet, repair has no `activity`, because PMEGP has its own limit for services. Shivam, mill and repair need map tags.
+- **Not done:** People and similar shops are empty until the data is ready. Schemes still show one example. Not opened on a real phone.
+
+## 17 Dec, 1:20 pm: Real schemes, money split by business, full report
+- **What:** `/schemes` now uses the user's own savings and business. "How to use the money" is different for each business. A new "Full report" page puts everything together. "How it works" is shorter, without the loan bridge. All new lines have draft Hindi and Gujarati.
+- **Why this way:** Schemes and the report share one component, so they can never disagree. The money shares come from official sample reports by KVIC and NABARD. For a kirana shop we found none, so we show the limit in the PMEGP rules and say so.
+- **Files:** components/schemes/, components/report/, components/home/, components/area/AreaReport.jsx, components/Header.jsx, components/start/answers.js, components/art/drawings.js, app/schemes/, app/report/full/, lib/finance/budget-examples.js, messages/, docs/prd/screens.md
+- **Tested:** 149 of 150 tests pass, lint is clean and the app builds. Looked at 360 and 1000 to 1366 wide, and at the report in all three languages. NSFDC, PMEGP and Bank of Maharashtra pages were read on 17 Dec and match our rules.
+- **Affects others:** Jeet, this branch holds an exact copy of your `lib/schemes/` and compare route. Please merge your pull request first. Your test that refuses `category: 'other'` fails, because we now allow it. Repairs need an `activity` for services. Until then `components/schemes/compareFor.js` handles it. In `lib/schemes/compare.js`, import `buildSchedule` from `@/lib/finance/schedule.js`, so phones do not download zod. Apurva, a fluent speaker must check the new lines, and three businesses have no tips.
+- **Not done:** The SBI site did not open for us, so the Mudra terms come from a search result. Someone must open SBI's page. The NABARD amounts also come from a search result. Nobody has confirmed that PMEGP applications are open. No PDF button yet. Not opened on a real phone.
+
+## 17 Dec, 1:18 pm: Step buttons between pages
+- **What:** "Back" and "Next" buttons at the bottom of the loan planner, your area, schemes and full report pages, with "Step 2 of 5".
+- **Why this way:** The order is one list in one component, so a new step is one new line.
+- **Files:** components/StepButtons.jsx, components/StepButtons.module.css, components/report/, components/area/AreaReport.jsx, components/schemes/Schemes.jsx, messages/, docs/prd/screens.md
+- **Tested:** Pressed every Next button from the loan planner to the full report, and one Back button, at 360 wide. Buttons are 54px tall. 149 of 150 tests pass, and the one that fails is Jeet's test from the entry above.
+- **Affects others:** Apurva, `step_of` now says "Step" instead of "Question" in all three languages. Please check it.
+- **Not done:** Not opened on a real phone.
+
+## 17 Dec, 1:25 pm: Step bar from the first page to the full report
+- **What:** The "Back" and "Next" buttons are now in a bar that stays at the bottom of the screen. It starts on the first page with "Step 1 of 5".
+- **Why this way:** The buttons were at the end of long pages, so nobody saw them. On the first page, "Next" replaces "Check if I can repay", so every page works the same way.
+- **Files:** components/StepButtons.jsx, components/StepButtons.module.css, components/start/, components/area/, components/report/, components/schemes/Schemes.jsx, messages/, docs/prd/screens.md
+- **Also fixed:** The live "Your area" page crashed. The ready-made tips changed their shape in pull request 19, and our page still read the old one. `components/area/tip-lists.js` reads the new shape, and its test fails if the shape changes again.
+- **Tested:** Went from the first page to the full report and back at 360 wide with all three examples, on top of the newest main. With no village or business, "Next" asks for it. 162 of 164 tests pass and the app builds. One failing test is Jeet's `category: 'other'`. The other is `chat.json`, which has 74 lines in Hindi and Gujarati but none in English.
+- **Affects others:** Jeet, please place the chat button above this bar, which is 93px tall on a phone. Your English `chat.json` is not merged yet, so the language test fails on main. Apurva, `make_plan` is gone from all three languages.
+- **Not done:** Not opened on a real phone.

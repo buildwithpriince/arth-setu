@@ -49,8 +49,8 @@ If a function isn't merged yet, use the sample JSON or a small fake. Don't write
 ## Allowed values
 | Field | Values |
 |---|---|
-| `category` | `dairy`, `retail`, `textiles` |
-| `activity` | `make` or `sell`. Dairy is always `make`, retail always `sell`, textiles asks the user |
+| `category` | `dairy`, `retail`, `textiles`, `mill`, `repair`, `other` |
+| `activity` | `make` or `sell`. Dairy and mill are always `make`, retail always `sell`. Textiles and other ask the user. Repair has none yet, because it is a service |
 | `language` | `en`, `hi`, `gu` |
 | `radius_km` | `5`, `10` |
 | `interest_only_mode` | `pay` (default), `capitalise` |

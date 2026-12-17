@@ -24,3 +24,12 @@
 - Translated all 164 keys of `messages/en/screens.json` into `messages/hi/screens.json` and `messages/gu/screens.json` using simple `WORDS.md` phrasing and preserving all `{placeholders}`.
 - Added `lib/advice/messages.test.js` verifying key parity across `en`, `hi`, and `gu` for `advice.json`, `screens.json`, and `chat.json`.
 - `messages/en/chat.json` is still `{}` (waiting on Jeet before translating `hi/chat.json` and `gu/chat.json`).
+
+## Contract alignment fixes (for Prince)
+- Updated `app/api/report/route.js` to accept `contracts/report.request.json` (`margin`, `category`, `village_code`, etc.), call real `buildPlan()` from `lib/finance`, and return the full `contracts/report.response.json` shape (`report_id`, `meta`, `inputs`, `location`, `finance`, `comparison`, `advice`).
+- Updated `lib/advice/shape.js`, `lib/advice/prompt.js`, `lib/advice/index.js`, and `lib/advice/ready-made.js` to match `advice` (`headline`, `customers`, `chances`, `swot`, `risks`, `competition`, `pricing`, `money`, `next_steps`), use `meta.source` = `"ai"` or `"ready_made"`, and avoid raw `{{blanks}}` when optional facts (`sales_target`, `people_nearby`, `shops_nearby`) are missing.
+- Fixed `safer_loan` (`finance.affordability.safer_loan_amount`) and `expected_monthly_sales` (`finance.affordability.expected_monthly_sales`) in `lib/advice/facts.js`.
+- Added `lib/advice/report-contract.test.js`; all 5 test files (31 tests) in `lib/advice/` pass.
+
+## Task 6 (complete): Translate chat.json
+- Translated all 72 keys of Jeet's `messages/en/chat.json` (PR #11 & #12) into `messages/hi/chat.json` and `messages/gu/chat.json` with exact `{placeholders}` and `WORDS.md` phrasing.
