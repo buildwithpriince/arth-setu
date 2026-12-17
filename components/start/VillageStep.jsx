@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../art/Icon';
 import { useLanguage } from '../language/useLanguage';
-import { findVillages } from './answers';
+import { findVillages, nearestVillage } from './answers';
 import styles from './Questions.module.css';
 
 const LOCATION_WAIT_MS = 10000;
 const SEARCH_DEBOUNCE_MS = 300;
 
+// Asks the phone only after a tap. The place is compared here and never sent anywhere.
 function askPhone(onPlace, onError) {
   if (!navigator.geolocation) {
-    onError({ code: 0 });
+    onError();
     return;
   }
   const found = ({ coords }) => onPlace({ lat: coords.latitude, lon: coords.longitude });
@@ -40,7 +41,6 @@ export default function VillageStep({ answers, change, villages, quickVillages }
   const [remoteMatches, setRemoteMatches] = useState(null);
   const [searching, setSearching] = useState(false);
   const [message, setMessage] = useState(null);
-  const [locationSource, setLocationSource] = useState(null);
   const prefetchedRef = useRef('');
   const isUserTypingRef = useRef(false);
 
@@ -95,41 +95,22 @@ export default function VillageStep({ answers, change, villages, quickVillages }
     return arr.findIndex((item) => (item.village_code || item.code) === code) === idx;
   });
 
-  const choose = (village, source = 'manual') => {
+  const choose = (village) => {
     isUserTypingRef.current = false;
     setRemoteMatches(null);
     setText(village.name);
-    setLocationSource(source);
     setMessage(null);
     change({ village });
   };
-  const chooseQuick = (village) => {
-    choose(village, 'manual');
-  };
 
   const findMe = () => {
-    setLocationSource(null);
     setMessage('finding_location');
-    const onPlace = async ({ lat, lon }) => {
-      try {
-        const res = await fetch(`/api/villages?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&radius_km=15`);
-        if (res.ok) {
-          const data = await res.json();
-          const nearest = Array.isArray(data.villages) ? data.villages[0] : null;
-          if (nearest) {
-            choose(nearest, 'gps');
-            return;
-          }
-        }
-        setMessage('location_far');
-      } catch {
-        setMessage('location_failed');
-      }
+    const onPlace = (place) => {
+      const village = nearestVillage(villages, place);
+      if (village) choose(village);
+      else setMessage('location_far');
     };
-    const onError = (err) => {
-      setMessage(err?.code === 1 ? 'location_denied' : 'location_failed');
-    };
-    askPhone(onPlace, onError);
+    askPhone(onPlace, () => setMessage('location_failed'));
   };
 
   return (
@@ -165,7 +146,7 @@ export default function VillageStep({ answers, change, villages, quickVillages }
           const code = village.village_code || village.code;
           const chosenCode = answers.village?.village_code || answers.village?.code;
           return (
-            <button key={code} type="button" aria-pressed={code === chosenCode} onClick={() => chooseQuick(village)}>
+            <button key={code} type="button" aria-pressed={code === chosenCode} onClick={() => choose(village)}>
               {village.name}, {village.block}
             </button>
           );
@@ -176,13 +157,7 @@ export default function VillageStep({ answers, change, villages, quickVillages }
         {t('use_location')}
       </button>
       <p className={styles.note} aria-live="polite">
-        {locationSource === 'ip' && answers.village
-          ? `Detected near ${answers.village.name} • Tap 'Use my location' for exact GPS`
-          : locationSource === 'gps' && answers.village
-            ? `Using GPS location: ${answers.village.name}`
-            : locationSource === 'manual' && answers.village
-              ? `Selected: ${answers.village.name}`
-              : t(message ?? 'location_note')}
+        {t(message ?? 'location_note')}
       </p>
     </>
   );
