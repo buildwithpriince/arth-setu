@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { buildPlan } from '@/lib/finance/plan.js';
+import ChatButton from '../chat/ChatButton';
 import Header from '../Header';
 import { useLanguage } from '../language/useLanguage';
 import StepButtons from '../StepButtons';
 import { firstProblem, LIMITS, planInputFrom } from '../start/answers';
 import { useAnswers } from '../start/useAnswers';
 import styles from './Report.module.css';
+import { reportForChat } from './reportForChat';
 
 // Someone may open this page before answering, for example from the menu.
 function AnswerFirst({ problem }) {
@@ -54,6 +56,7 @@ export default function ReportFrame({ children }) {
         {isReady && <Title answers={answers} />}
         {isReady && children(answers, buildPlan(planInputFrom(answers)))}
       </main>
+      {isReady && <ChatButton report={reportForChat(answers)} />}
       {isReady && <StepButtons />}
     </>
   );

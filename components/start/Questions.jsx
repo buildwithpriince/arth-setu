@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 // Straight from plan.js: lib/finance/index.js would also send zod to the phone.
 import { buildPlan } from '@/lib/finance/plan.js';
+import ChatButton from '../chat/ChatButton';
 import Header from '../Header';
 import { useLanguage } from '../language/useLanguage';
 import StepButtons from '../StepButtons';
@@ -61,6 +62,8 @@ export default function Questions({ villages, quickVillages, examples }) {
           <LoanSheet plan={input && buildPlan(input)} />
         </form>
       </main>
+      {/* No report yet, so the chat explains the words we use. */}
+      <ChatButton report={null} />
       {/* Its Next button sends the form above, so a missing answer is shown first. */}
       <StepButtons form={FORM_ID} />
     </>

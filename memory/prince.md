@@ -183,3 +183,11 @@
 - **Tested:** Went from the first page to the full report and back at 360 wide with all three examples, on top of the newest main. With no village or business, "Next" asks for it. 162 of 164 tests pass and the app builds. One failing test is Jeet's `category: 'other'`. The other is `chat.json`, which has 74 lines in Hindi and Gujarati but none in English.
 - **Affects others:** Jeet, please place the chat button above this bar, which is 93px tall on a phone. Your English `chat.json` is not merged yet, so the language test fails on main. Apurva, `make_plan` is gone from all three languages.
 - **Not done:** Not opened on a real phone.
+
+## 17 Dec, 2:21 pm: Chat button on every step
+- **What:** Jeet's chat button is now on the first page, the loan planner, your area, schemes and the full report. `reportForChat(answers)` gathers the loan plan, scheme comparison, answers and place for it.
+- **Why this way:** Every page gives the chat the same data from one function, with the same calculations as the screen. The village may be missing, because "Schemes" works without one. On the first page there is no report yet, so the chat explains our words.
+- **Files:** components/report/reportForChat.js and its test, components/report/ReportFrame.jsx, components/schemes/Schemes.jsx, components/start/Questions.jsx, app/globals.css, messages/hi/chat.json, messages/gu/chat.json
+- **Tested:** All 313 tests pass, lint is clean and the app builds. Opened the chat and pressed all six ready questions on the five pages, at 360 and 1366 wide, in all three languages. The button is 15px or more above the step bar.
+- **Affects others:** Apurva, please check three draft lines in Hindi and Gujarati: `fact_business_mill`, `fact_business_repair` and `fact_business_other`. Also, `/api/report` allows `trade`, but the contract says `sell`.
+- **Not done:** Real AI answers were not tried here, because there is no Gemini key on this computer. The chat always compares schemes at 12% bank interest, even if the user moves the slider. Not opened on a real phone.
