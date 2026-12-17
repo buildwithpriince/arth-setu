@@ -1,5 +1,7 @@
 {
-  "open": "Chat",
+  "open": "Need help?",
+  "open_more": "Ask about your loan",
+  "helper": "ArthSetu helper",
   "title": "Ask about your report",
   "close": "Close chat",
   "intro": "I can explain your report. I can make mistakes, so check with the bank or agency before you decide.",

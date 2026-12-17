@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLanguage } from '@/components/language/useLanguage';
 import ChatWindow from './ChatWindow.jsx';
+import HelperIcon from './HelperIcon.jsx';
 import styles from './chat.module.css';
 
 function useChatViewport(launcher, dialog) {
@@ -44,7 +45,11 @@ export default function ChatButton({ report = null }) {
     <>
       <button type="button" ref={launcher} className={styles.launcher} onClick={openChat}
         aria-haspopup="dialog" aria-controls={dialogId} aria-expanded={open}>
-        {t('open')}
+        <span className={styles.badge}><HelperIcon /></span>
+        <span className={styles.launcherText}>
+          <b>{t('open')}</b>
+          <small>{t('open_more')}</small>
+        </span>
       </button>
       <ChatWindow dialog={dialog} id={dialogId} report={report} onClose={() => setOpen(false)} />
     </>
