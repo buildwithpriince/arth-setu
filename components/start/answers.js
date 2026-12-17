@@ -40,12 +40,12 @@ export function readNumber(text) {
 export const savingsAreOk = ({ margin }) => margin >= MIN_SAVINGS && margin <= MAX_SAVINGS;
 export const profitIsOk = ({ profit_per_100: profit }) => profit > 0 && profit <= 100;
 
-// Repair work is neither making nor selling, so it has no activity yet.
-const ACTIVITIES = { dairy: 'make', retail: 'sell', textiles: 'make', mill: 'make', other: 'make' };
+// Repair work is neither making nor selling, and we do not know what an 'other' business does.
+const ACTIVITIES = { dairy: 'make', retail: 'sell', textiles: 'make', mill: 'make' };
 // In the order the screens show them.
 export const BUSINESSES = ['dairy', 'retail', 'textiles', 'mill', 'repair', 'other'];
-// For these the user can change 'make' to 'sell'.
-export const ASKS_ACTIVITY = ['textiles', 'other'];
+// Only a tailor may stitch clothes or just sell them. The others do one known thing.
+export const ASKS_ACTIVITY = ['textiles'];
 
 export function chooseBusiness(answers, category) {
   return { ...answers, category, activity: ACTIVITIES[category] };
