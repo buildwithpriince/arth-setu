@@ -12,19 +12,19 @@
 
 ## Tasks
 ### Wednesday
-- [ ] **1. Try the prompt** in Google AI Studio while Prince builds the base. `docs/prd/chatbot.md`, "The prompt must say". Paste in some facts from `contracts/report.response.json`.
+- [x] **1. Try the prompt** in Google AI Studio while Prince builds the base. `docs/prd/chatbot.md`, "The prompt must say". Paste in some facts from `contracts/report.response.json`.
   **Done when:** you've tried 10 questions, including "What if I save 2 lakh?" in Gujarati and Hindi, and noted what went wrong.
-- [ ] **2. Chat window.** `chatbot.md`, "Screen rules". Use the sample reply.
+- [x] **2. Chat window.** `chatbot.md`, "Screen rules". Use the sample reply.
   **Done when:** it opens, closes, shows messages and works at 360px wide.
-- [ ] **3. Six ready questions.** `chatbot.md`
+- [x] **3. Six ready questions.** `chatbot.md`
   **Done when:** all six answer correctly from the sample report, without AI.
 
 ### Thursday
-- [ ] **4. Compare schemes.** `docs/prd/schemes.md`. Needs Prince's `buildSchedule()`.
+- [x] **4. Compare schemes.** `docs/prd/schemes.md`. Needs Prince's `buildSchedule()`.
   **Done when:** the results match `contracts/compare.response.json` and the test table.
-- [ ] **5. "What if" calculation.** `chatbot.md`. Needs Prince's `buildPlan()`.
+- [x] **5. "What if" calculation.** `chatbot.md`. Needs Prince's `buildPlan()`.
   **Done when:** the numbers match `contracts/chat.response.json`, and bad values are refused.
-- [ ] **6. Connect Gemini.** Needs Apurva's `askGemini()`, `buildFacts()` and `checkText()`.
+- [x] **6. Connect Gemini.** Needs Apurva's `askGemini()`, `buildFacts()` and `checkText()`.
   **Done when:** every test in `chatbot.md` passes, and you've tried the "Ignore your rules" message by hand.
 - [ ] **7. Connect** (6 to 8 pm, with everyone).
   **Done when:** the chat answers from a real report on the live link.

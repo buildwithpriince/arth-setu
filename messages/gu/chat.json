@@ -1,5 +1,7 @@
 {
-  "open": "ચેટ",
+  "open": "મદદ જોઈએ?",
+  "open_more": "તમારી લોન વિશે પૂછો",
+  "helper": "ArthSetu સહાયક",
   "title": "તમારા રિપોર્ટ વિશે પૂછો",
   "close": "ચેટ બંધ કરો",
   "intro": "હું તમારો રિપોર્ટ સમજાવી શકું છું. મારાથી ભૂલ થઈ શકે છે, એટલે નિર્ણય લેતા પહેલા બેંક કે સંસ્થા સાથે તપાસો.",
@@ -70,7 +72,7 @@
   "fact_business_retail": "પેકેટ",
   "fact_business_textiles": "બ્લાઉઝ",
   "fact_business_mill": "કિલો અનાજ",
-  "fact_business_repair": "મરામતના કામ",
+  "fact_business_repair": "રિપેરિંગના કામ",
   "fact_business_other": "ઓર્ડર",
   "fact_interest_period": "{quarters} હપ્તા સુધી ફક્ત વ્યાજ ભરવાનો સમય",
   "fact_map_shops": "{radius} કિમીની અંદર નકશા પર ઓછામાં ઓછી {count}. નકશો અમુક દુકાનો છોડી શકે છે.",

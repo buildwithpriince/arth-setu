@@ -53,7 +53,7 @@ User accounts and passwords, all-India data, live mandi prices, loan application
 
 ## Limits
 - **Area:** villages in Vadodara district as drawn in 2011, which includes today's Chhota Udaipur district.
-- **Businesses:** dairy, retail (kirana) and textiles.
+- **Businesses:** dairy, retail (kirana), textiles, flour mill, repairs, and "other", where users type their own.
 
 ## The two given schemes
 | | Micro Finance | Term Loan |
