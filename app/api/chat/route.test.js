@@ -38,3 +38,12 @@ test('rejects an invalid request before calling the provider', async () => {
   expect(response.status).toBe(400);
   expect(askGemini).not.toHaveBeenCalled();
 });
+
+test('returns a ready answer when the provider rejects a credential', async () => {
+  askGemini.mockRejectedValueOnce(Object.assign(new Error('Invalid credential'), { status: 400 }));
+  const response = await POST(request(chatRequest));
+
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ kind: 'answer', source: 'ready_made' });
+  expect(askGemini).toHaveBeenCalledTimes(1);
+});
