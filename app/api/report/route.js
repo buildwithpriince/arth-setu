@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { buildPlan, planFields } from '@/lib/finance';
-import { compareSchemes } from '@/lib/schemes';
+import { compareFor } from '@/components/schemes/compareFor';
 import { haversineKm } from '@/lib/geo/haversine';
 import { GET as getShops } from '@/app/api/shops/route';
 import { buildReport } from '@/lib/advice';
@@ -150,25 +150,11 @@ export async function POST(request) {
       interest_only_mode: inputs.interest_only_mode,
     });
 
-    const isService = inputs.category === 'repair';
-    const rawCompare = compareSchemes({
-      project_cost: plan.project_cost,
-      margin: inputs.margin,
-      category: inputs.category,
-      activity: isService ? 'sell' : (inputs.activity ?? 'sell'),
-      special_group: false,
-      bank_rate_percent: 12,
-    });
-    const compare = isService
-      ? {
-          ...rawCompare,
-          options: rawCompare.options.map((opt) => ({
-            ...opt,
-            fit: 'check',
-            reasons: opt.reasons.filter((r) => r !== 'PMEGP_SELLING_ONLY_LIMITED'),
-          })),
-        }
-      : rawCompare;
+    // The same comparison as on the schemes screen.
+    const compare = compareFor(
+      { ...inputs, activity: inputs.activity ?? 'sell' },
+      { special_group: false, bank_rate_percent: 12 },
+    );
 
     const location = await buildRealLocation(village, inputs);
 

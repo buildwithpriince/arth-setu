@@ -35,16 +35,17 @@ function VillageButton({ village, chosen, onChoose }) {
   );
 }
 
-export default function VillageStep({ answers, change, villages, quickVillages }) {
+export default function VillageStep({ answers, change, villages, quickVillages, spokenName }) {
   const { t } = useLanguage('screens');
-  const [typedText, setTypedText] = useState(answers.village?.name || '');
-  const [isTyping, setIsTyping] = useState(false);
+  const [typedText, setTypedText] = useState(spokenName || answers.village?.name || '');
+  // A spoken name is searched as if the user typed it.
+  const [isTyping, setIsTyping] = useState(Boolean(spokenName));
   const text = isTyping ? typedText : (answers.village?.name || typedText);
   const [remoteMatches, setRemoteMatches] = useState(null);
   const [searching, setSearching] = useState(false);
   const [message, setMessage] = useState(null);
   const prefetchedRef = useRef('');
-  const isUserTypingRef = useRef(false);
+  const isUserTypingRef = useRef(Boolean(spokenName));
 
   useEffect(() => {
     const q = text.trim();
@@ -91,7 +92,9 @@ export default function VillageStep({ answers, change, villages, quickVillages }
 
   const localMatches = findVillages(villages, text);
   const matches = text.trim() === '' ? [] : (remoteMatches ?? localMatches);
-  const rawShown = text.trim() === '' && answers.village ? [answers.village] : matches;
+  // A chosen town may not be in our own list, so it is shown as it is.
+  const isChosen = Boolean(answers.village) && (!isTyping || text.trim() === '');
+  const rawShown = isChosen ? [answers.village] : matches;
   const shown = rawShown.filter((v, idx, arr) => {
     const code = v.village_code || v.code;
     return arr.findIndex((item) => (item.village_code || item.code) === code) === idx;
@@ -143,7 +146,7 @@ export default function VillageStep({ answers, change, villages, quickVillages }
           />
         ))}
       </div>
-      {text.trim() !== '' && !searching && matches.length === 0 && <p>{t('no_village')}</p>}
+      {text.trim() !== '' && !isChosen && !searching && matches.length === 0 && <p>{t('no_village')}</p>}
       <p>{t('quick_villages')}</p>
       <div className={styles.choice}>
         {quickVillages.map((village) => {

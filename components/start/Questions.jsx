@@ -26,11 +26,14 @@ export default function Questions({ villages, quickVillages, examples }) {
   const router = useRouter();
   const answers = useAnswers();
   const [problem, setProblem] = useState(null);
+  // count grows with every spoken village, so the village step starts again with the new name.
+  const [spoken, setSpoken] = useState({ name: '', count: 0 });
 
   const change = (changes) => {
     setProblem(null);
     changeAnswers(changes);
   };
+  const showVillage = (name) => setSpoken(({ count }) => ({ name, count: count + 1 }));
   const openExample = (example) => {
     setAnswers(answersFromExample(example));
     router.push('/report');
@@ -53,10 +56,13 @@ export default function Questions({ villages, quickVillages, examples }) {
           <div>
             <h1>{t('home_question')}</h1>
             <p className={styles.more}>{t('end_intro')}</p>
-            <VoiceFill villages={villages} answers={answers} change={change} />
+            <VoiceFill villages={villages} answers={answers} change={change} showVillage={showVillage} />
             {Object.entries(STEPS).map(([name, Step]) => (
               <section key={name} id={name} className={styles.step}>
-                <Step answers={answers} change={change} villages={villages} quickVillages={quickVillages} />
+                <Step
+                  key={name === 'village' ? spoken.count : name} spokenName={spoken.name}
+                  answers={answers} change={change} villages={villages} quickVillages={quickVillages}
+                />
                 <p className={styles.problem} role="alert">{problem === name && t(`need_${name}`, LIMITS)}</p>
               </section>
             ))}

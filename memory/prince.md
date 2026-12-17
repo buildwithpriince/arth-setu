@@ -231,3 +231,11 @@
 - **Tested:** 403 tests pass and 23 are skipped, lint is clean and the app builds. On screen, two pretend sentences gave the right answers and stayed on the page.
 - **Affects others:** Apurva, this changes your voice and report code. Task 9 is open again, because it needs a fluent speaker. Please check the draft line `voice_shops` in Hindi and Gujarati.
 - **Not done:** Not tried with a real microphone, the real AI or the sound of the Listen button. Without AI, the user types the name of an "other" business.
+
+## 17 Dec, 8:36 pm: Spoken village, make or sell, and the PDF edge
+- **What:** Voice now fills towns such as Vadodara, Padra and Savli. When several places have the spoken name, the name goes in the search box and the user picks one. "Will you make or stitch things?" shows only for tailoring. The right border of the cards is no longer cut off in the PDF.
+- **Why this way:** The AI was asked only for a village, so it gave nothing for Vadodara. We no longer ask what an "other" business does, so it gets the lower PMEGP money limits, like repairs, and we never promise too much.
+- **Files:** components/start/, components/schemes/compareFor.js and its test, app/api/report/route.js, app/print.css, lib/advice/voice.js and its test, lib/chat/index.test.js
+- **Tested:** 413 tests pass and 23 are skipped, lint is clean and the app builds. On screen: pretend sentences with Vadodara, Padra, Itola and Rampura, and all six businesses. The full report was printed to a PDF and checked.
+- **Affects others:** Jeet, this changes your `app/print.css` and one test in `lib/chat/`. For "other", the chat no longer compares schemes, as with repairs. Apurva, this changes your voice and report code.
+- **Not done:** Not tried with a real microphone or the real AI.
