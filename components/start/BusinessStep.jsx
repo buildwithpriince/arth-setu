@@ -1,43 +1,70 @@
 'use client';
 
-import { plainShop } from '../art/drawings';
+import Icon from '../art/Icon';
 import { useLanguage } from '../language/useLanguage';
-import { chooseBusiness } from './answers';
+import { ASKS_ACTIVITY, chooseBusiness } from './answers';
+import NumberField from './NumberField';
 import styles from './Questions.module.css';
 
-// In the same order as the drawings.
-const BUSINESSES = ['dairy', 'retail', 'textiles'];
+const BUSINESS_ICONS = { dairy: 'milk', retail: 'shop', textiles: 'shirt', mill: 'mill', repair: 'repair', other: 'plus' };
+const MAX_NAME_LETTERS = 40;
 const ACTIVITIES = { make: 'make_yes', sell: 'make_no' };
+
+function OwnBusiness({ answers, change }) {
+  const { t } = useLanguage('screens');
+  return (
+    <label className={styles.own}>
+      {t('ask_other')}
+      <input
+        className={styles.box} type="text" autoComplete="off" maxLength={MAX_NAME_LETTERS} value={answers.business_name}
+        onChange={(event) => change({ business_name: event.target.value })}
+      />
+    </label>
+  );
+}
+
+function MakeOrSell({ answers, change }) {
+  const { t } = useLanguage('screens');
+  return (
+    <fieldset className={styles.choice}>
+      <legend>{t('ask_make')}</legend>
+      {Object.entries(ACTIVITIES).map(([activity, key]) => (
+        <button key={activity} type="button" aria-pressed={answers.activity === activity} onClick={() => change({ activity })}>
+          {t(key)}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
 
 export default function BusinessStep({ answers, change }) {
   const { t } = useLanguage('screens');
   return (
     <>
-      <h1>{t('ask_business')}</h1>
+      <h2>{t('ask_business')}</h2>
       <p className={styles.more}>{t('ask_business_more')}</p>
       <div className={styles.businesses}>
-        {BUSINESSES.map((category, index) => (
+        {Object.entries(BUSINESS_ICONS).map(([category, icon]) => (
           <button
-            key={category}
-            type="button"
-            aria-pressed={answers.category === category}
+            key={category} type="button" aria-pressed={answers.category === category}
             onClick={() => change(chooseBusiness(answers, category))}
           >
-            <svg viewBox="-12 -282 230 290" aria-hidden="true" dangerouslySetInnerHTML={{ __html: plainShop(index) }} />
+            <span><Icon name={icon} size={28} /></span>
             {t(`shop_${category}`)}
           </button>
         ))}
       </div>
-      {answers.category === 'textiles' && (
-        <fieldset className={styles.choice}>
-          <legend>{t('ask_make')}</legend>
-          {Object.entries(ACTIVITIES).map(([activity, key]) => (
-            <button key={activity} type="button" aria-pressed={answers.activity === activity} onClick={() => change({ activity })}>
-              {t(key)}
-            </button>
-          ))}
-        </fieldset>
-      )}
+      {answers.category === 'other' && <OwnBusiness answers={answers} change={change} />}
+      {ASKS_ACTIVITY.includes(answers.category) && <MakeOrSell answers={answers} change={change} />}
+      <details className={styles.details}>
+        <summary>{t('optional_details')}</summary>
+        <p className={styles.more}>{t('ask_shops_more')}</p>
+        {/* Empty means "I don't know", which is null and never 0. */}
+        <NumberField
+          label={t('shops_you_know')} isMoney={false} value={answers.shops_user_count ?? undefined}
+          onChange={(number) => change({ shops_user_count: number ?? null })}
+        />
+      </details>
     </>
   );
 }

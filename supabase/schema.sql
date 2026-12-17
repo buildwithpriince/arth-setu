@@ -17,7 +17,7 @@ create index if not exists villages_name_idx on villages (lower(name) text_patte
 -- Used when the live map service fails.
 create table if not exists shops (
   osm_id text primary key,              -- e.g. 'node/123'
-  category text not null check (category in ('dairy', 'retail', 'textiles')),
+  category text not null check (category in ('dairy', 'retail', 'textiles', 'mill', 'repair', 'other')),
   name text,
   lat double precision not null,
   lon double precision not null,
@@ -28,7 +28,7 @@ create index if not exists shops_place_idx on shops (category, lat, lon);
 -- Usual profit in different areas. Collected by the team, with a source for every row.
 create table if not exists area_rates (
   id bigint generated always as identity primary key,
-  category text not null check (category in ('dairy', 'retail', 'textiles')),
+  category text not null check (category in ('dairy', 'retail', 'textiles', 'mill', 'repair', 'other')),
   area_type text not null check (area_type in ('near_city', 'rural')),
   profit_per_100_low numeric not null check (profit_per_100_low > 0),
   profit_per_100_high numeric not null check (profit_per_100_high <= 100),
@@ -40,7 +40,7 @@ create table if not exists area_rates (
 
 create table if not exists prices (
   id bigint generated always as identity primary key,
-  category text not null check (category in ('dairy', 'retail', 'textiles')),
+  category text not null check (category in ('dairy', 'retail', 'textiles', 'mill', 'repair', 'other')),
   item text not null,
   unit text not null,
   low numeric not null,
@@ -58,6 +58,14 @@ create table if not exists reports (
   result jsonb not null,
   created_at timestamptz not null default now()
 );
+
+-- Tables made before 17 Dec allow only three businesses. Running this again is safe.
+alter table shops drop constraint if exists shops_category_check;
+alter table shops add constraint shops_category_check check (category in ('dairy', 'retail', 'textiles', 'mill', 'repair', 'other'));
+alter table area_rates drop constraint if exists area_rates_category_check;
+alter table area_rates add constraint area_rates_category_check check (category in ('dairy', 'retail', 'textiles', 'mill', 'repair', 'other'));
+alter table prices drop constraint if exists prices_category_check;
+alter table prices add constraint prices_category_check check (category in ('dairy', 'retail', 'textiles', 'mill', 'repair', 'other'));
 
 -- Lock every table. With security on and no policies, browsers can read nothing.
 alter table villages enable row level security;

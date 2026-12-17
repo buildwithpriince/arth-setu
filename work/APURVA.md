@@ -26,7 +26,7 @@ All details are in `docs/prd/advice.md`.
   **Done when:** real advice passes the checks, and a wrong key gives ready-made advice.
 - [x] **5. Hindi and Gujarati** ready-made advice and `advice.json`.
   **Done when:** all 9 business and language pairs work.
-- [ ] **6. Translate `screens.json` and `chat.json`** as Prince and Jeet finish them.
+- [x] **6. Translate `screens.json` and `chat.json`** as Prince and Jeet finish them.
   **Done when:** the test shows the same keys in all three languages.
 - [ ] **7. Connect** (6 to 8 pm, with everyone). Replace the samples with the real `buildPlan()`, `compareSchemes()` and `buildLocation()`.
   **Done when:** a real village gives a full report in Gujarati.
