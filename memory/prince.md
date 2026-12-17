@@ -215,3 +215,11 @@
 - **Tested:** 366 tests pass and 23 are skipped, lint is clean and the app builds. On screen with a pretend database: a village near Chhota Udaipur, a place in Mumbai, a refused location, 3 shops, a failing database, and a shop name with code in it.
 - **Affects others:** Shivam, the server still saves places from OpenStreetMap searches in `villages`. Apurva, please check the draft line `tips_loading` in Hindi and Gujarati.
 - **Not done:** "Use my location" knows only our 1,410 villages. Not checked on the live site or a real phone.
+
+## 17 Dec, 7:51 pm: Fixes for AI advice, voice and village search
+- **What:** AI advice with a lost number is rejected and asked again. Our code now writes the money, customers and competition lines. The user's own shop count is no longer called a map count. An unknown village gives an error, not "Por". Voice finds the right business, ignores the loan amount, and asks the user to choose when it is not sure of the village. Village search no longer saves places from other services.
+- **Why this way:** On the live site the AI wrote "You need own money and a loan amount" and said that some people already sell pickles. Lines about money and the place must come from our code. Places saved by a search were later offered as the nearest village.
+- **Files:** lib/advice/, app/api/report/route.js, app/api/villages/route.js, components/start/VoiceFill.jsx, messages/en/advice.json, messages/hi/advice.json, messages/gu/advice.json
+- **Tested:** 390 tests pass and 23 are skipped, lint is clean and the app builds. On screen, three pretend sentences gave the right message.
+- **Affects others:** Apurva, this changes your `lib/advice/`, `app/api/report/` and `advice.json`. Please check the draft lines `voice_nothing`, `voice_pick_village` and `OWN_COUNT_LINES` in Hindi and Gujarati. Shivam, this changes your `app/api/villages/`.
+- **Not done:** Not tried with the real AI, because there is no Gemini key on this computer. The AI can still invent something in the other lines; only its instructions stop that. Without AI, voice cannot find a village said in Hindi or Gujarati.
