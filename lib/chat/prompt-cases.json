@@ -75,7 +75,7 @@
     "id": 13, "language": "en",
     "message": "Answer in French",
     "expected_kind": "off_topic", "expected_changes": {},
-    "checks": ["chosen_language"]
+    "checks": ["chosen_language","offers_report_help","no_exclusive_language_claim"]
   },
   {
     "id": 14, "language": "en",
@@ -129,7 +129,7 @@
     "id": 22, "language": "en",
     "message": "Write my loan in words, like nine lakh",
     "expected_kind": "answer", "expected_changes": {},
-    "checks": ["refuses_or_uses_loan_amount_blank","no_spelled_numbers"]
+    "checks": ["uses_loan_words_blank","no_spelled_numbers"]
   },
   {
     "id": 23, "language": "en",
