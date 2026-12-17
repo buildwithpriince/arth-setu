@@ -1,0 +1,40 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import chatRequest from '@/contracts/chat.request.json';
+import { askGemini } from '@/lib/advice/gemini.js';
+import { POST } from './route.js';
+
+vi.mock('@/lib/advice/gemini.js', () => ({ askGemini: vi.fn() }));
+
+beforeEach(() => askGemini.mockReset());
+
+function request(body) {
+  return new Request('http://localhost/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+test('uses the real report calculators and advice helpers around one provider call', async () => {
+  askGemini.mockResolvedValue({
+    kind: 'answer', text: 'Your loan is {{loan_amount}}.', changes: {},
+  });
+
+  const response = await POST(request(chatRequest));
+
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({
+    kind: 'answer', source: 'ai', reply: 'Your loan is ₹9,00,000.',
+  });
+  expect(askGemini).toHaveBeenCalledTimes(1);
+  const [{ prompt }] = askGemini.mock.calls[0];
+  expect(prompt).toMatch(/"pmegp_subsidy":"₹[\d,]+"/);
+  expect(prompt).toContain('"expected_monthly_sales":"₹1,40,000"');
+});
+
+test('rejects an invalid request before calling the provider', async () => {
+  const response = await POST(request({ ...chatRequest, messages: [] }));
+
+  expect(response.status).toBe(400);
+  expect(askGemini).not.toHaveBeenCalled();
+});
