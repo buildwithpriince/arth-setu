@@ -15,7 +15,11 @@ function askPhone(onPlace, onError) {
     return;
   }
   const found = ({ coords }) => onPlace({ lat: coords.latitude, lon: coords.longitude });
-  navigator.geolocation.getCurrentPosition(found, onError, { timeout: LOCATION_WAIT_MS });
+  navigator.geolocation.getCurrentPosition(found, onError, {
+    enableHighAccuracy: true,
+    timeout: LOCATION_WAIT_MS,
+    maximumAge: 0,
+  });
 }
 
 function VillageButton({ village, chosen, onChoose }) {
