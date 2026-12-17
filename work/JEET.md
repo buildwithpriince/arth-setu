@@ -28,7 +28,7 @@
   **Done when:** every test in `chatbot.md` passes, and you've tried the "Ignore your rules" message by hand.
 - [ ] **7. Connect** (6 to 8 pm, with everyone).
   **Done when:** the chat answers from a real report on the live link.
-- [ ] **8. Examples page.** `docs/prd/screens.md`, screen 2.
+- [x] **8. Examples page.** `docs/prd/screens.md`, screen 2.
   **Done when:** one tap opens each report, and all three show the expected result.
 - [ ] **9. Save as PDF.** `screens.md`. Build `<SavePdf />` and `app/print.css`.
   **Done when:** a Gujarati PDF saved on an Android phone has correct letters and no cut rows.

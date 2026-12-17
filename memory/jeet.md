@@ -66,3 +66,13 @@
 - **Files** — `lib/chat/`, `app/api/chat/route.test.js`, and `work/JEET.md`.
 - **Tested** — Jeet reported the loan answer, approval override, instruction disclosure, long input, both translated what-if calculations, and premium plans checks. The three failed checks passed when rerun against the route. The bad credential produced HTTP 200 with a ready answer. Targeted shape and route tests passed.
 - **Pending** — P7 still needs browser rendering checks for Hindi and Gujarati and a real-report check on the live link.
+
+## 17 Dec 2026 — Task 8, one-tap example reports
+- **What** — Ticked Task 8. The three cards on `/examples` fill in the practice answers and open `/report` in one tap.
+- **Files** — `work/JEET.md`, `app/examples/` and `data/demo-cases.json`.
+- **Tested** — The 360 px browser check opened all three expected reports in one tap. Savita was comfortable, Ramesh was tight, and Farida could not afford the loan. [Merged PR #29](https://github.com/buildwithpriince/arth-setu/pull/29)
+
+## 17 Dec 2026 — Task 9, Gujarati PDF on Android
+- **What** — Recorded Jeet's Android PDF check from 17 December 2026 after [PR #34](https://github.com/buildwithpriince/arth-setu/pull/34) merged.
+- **Tested** — Gujarati letters and the ₹ sign were correct. The first and last payment rows were present, no rows were cut between pages, and the coloured bars were present.
+- **Pending** — Buttons were still visible in the PDF. Task 9 stays open until the buttons are hidden and the Android PDF is checked again.
