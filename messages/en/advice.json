@@ -16,6 +16,8 @@
   "voice_filling": "Filling your form…",
   "voice_unsupported": "Voice input works in Chrome or Edge. You can still tap below.",
   "voice_done": "Filled from your voice. Check the answers below.",
+  "voice_nothing": "We could not find your answers in that. Please try again, or fill them below.",
+  "voice_pick_village": "Please choose your village below.",
   "listen_advice": "Listen",
   "stop_listening": "Stop",
   "voice_point_1": "1. Your village name (e.g., Por, Savli, Padra)",

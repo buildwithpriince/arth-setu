@@ -207,3 +207,19 @@
 - **Tested:** Not tested yet.
 - **Affects others:** Jeet, `app/print.css` makes every background clear, so the coloured bars in the report will probably be missing from the PDF.
 - **Not done:** The PDF was not checked on a computer or a real phone.
+
+## 17 Dec, 7:40 pm: Fixes found on the live site
+- **What:** "Use my location" finds the nearest village on the phone again. Shop names on the map can no longer run code. "No shops on the map" shows only when the count is 0, and "Not available yet" when we do not know. The chat now knows the map's shop count. "(sending)" is now "Getting AI advice…".
+- **Why this way:** The screen promises "Your location stays on this phone", but the place was sent to our server. The server also found the wrong village or none in all 10 places we tried. The map and the chat share one request, so they show the same count.
+- **Files:** components/area/, components/start/VillageStep.jsx, components/report/ReportFrame.jsx, components/report/reportForChat.js and its test, components/schemes/Schemes.jsx, messages/en/screens.json, messages/hi/screens.json, messages/gu/screens.json
+- **Tested:** 366 tests pass and 23 are skipped, lint is clean and the app builds. On screen with a pretend database: a village near Chhota Udaipur, a place in Mumbai, a refused location, 3 shops, a failing database, and a shop name with code in it.
+- **Affects others:** Shivam, the server still saves places from OpenStreetMap searches in `villages`. Apurva, please check the draft line `tips_loading` in Hindi and Gujarati.
+- **Not done:** "Use my location" knows only our 1,410 villages. Not checked on the live site or a real phone.
+
+## 17 Dec, 7:51 pm: Fixes for AI advice, voice and village search
+- **What:** AI advice with a lost number is rejected and asked again. Our code now writes the money, customers and competition lines. The user's own shop count is no longer called a map count. An unknown village gives an error, not "Por". Voice finds the right business, ignores the loan amount, and asks the user to choose when it is not sure of the village. Village search no longer saves places from other services.
+- **Why this way:** On the live site the AI wrote "You need own money and a loan amount" and said that some people already sell pickles. Lines about money and the place must come from our code. Places saved by a search were later offered as the nearest village.
+- **Files:** lib/advice/, app/api/report/route.js, app/api/villages/route.js, components/start/VoiceFill.jsx, messages/en/advice.json, messages/hi/advice.json, messages/gu/advice.json
+- **Tested:** 390 tests pass and 23 are skipped, lint is clean and the app builds. On screen, three pretend sentences gave the right message.
+- **Affects others:** Apurva, this changes your `lib/advice/`, `app/api/report/` and `advice.json`. Please check the draft lines `voice_nothing`, `voice_pick_village` and `OWN_COUNT_LINES` in Hindi and Gujarati. Shivam, this changes your `app/api/villages/`.
+- **Not done:** Not tried with the real AI, because there is no Gemini key on this computer. The AI can still invent something in the other lines; only its instructions stop that. Without AI, voice cannot find a village said in Hindi or Gujarati.

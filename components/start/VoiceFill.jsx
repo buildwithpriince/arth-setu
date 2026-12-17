@@ -8,21 +8,17 @@ import { chooseBusiness, firstProblem } from './answers';
 
 const SPEECH_LANGS = { en: 'en-IN', hi: 'hi-IN', gu: 'gu-IN' };
 
-function matchVillage(villages = [], query = '') {
-  if (!query) return null;
-  const q = query.trim().toLowerCase();
-  return (
-    villages.find((v) => v.name.toLowerCase() === q) ||
-    villages.find((v) => v.name.toLowerCase().startsWith(q)) ||
-    villages.find((v) => v.name.toLowerCase().includes(q)) ||
-    villages.find((v) => (v.block || '').toLowerCase() === q) ||
-    null
-  );
+// Only a full name that one village has. Many villages share a name, and a guess could pick the wrong one.
+function matchVillage(villages, query) {
+  const wanted = query?.trim().toLowerCase();
+  const found = villages.filter(({ name }) => name.toLowerCase() === wanted);
+  return found.length === 1 ? found[0] : null;
 }
 
 export default function VoiceFill({ villages, answers, change }) {
   const router = useRouter();
   const { language, t } = useLanguage('advice');
+  const { t: screenText } = useLanguage('screens');
   const [status, setStatus] = useState('idle');
   const [transcript, setTranscript] = useState('');
   const [summary, setSummary] = useState('');
@@ -99,7 +95,7 @@ export default function VoiceFill({ villages, answers, change }) {
             const next = chooseBusiness(answers, data.category);
             updates.category = next.category;
             updates.activity = data.activity ?? next.activity;
-            filledParts.push(data.business_name || data.category);
+            filledParts.push(data.business_name || screenText(`shop_${data.category}`));
           }
           if (data.business_name) updates.business_name = data.business_name;
           if (data.margin) {
@@ -115,18 +111,21 @@ export default function VoiceFill({ villages, answers, change }) {
           const merged = { ...answers, ...updates };
           const missing = firstProblem(merged);
           setSummary(filledParts.join(' · '));
-          if (!missing) {
+          if (Object.keys(updates).length === 0) {
+            setStatus('nothing');
+          } else if (!missing) {
             setStatus('redirecting');
             setTimeout(() => router.push('/report'), 1200);
           } else {
-            setStatus('done');
+            setStatus(updates.village ? 'done' : 'no_village');
             document.getElementById(missing)?.scrollIntoView({ behavior: 'smooth' });
           }
         } else {
-          setStatus('idle');
+          setStatus('nothing');
         }
-      } catch {
-        setStatus('idle');
+      } catch (error) {
+        console.warn('The voice answer could not be read.', error);
+        setStatus('nothing');
       }
     };
 
@@ -191,9 +190,11 @@ export default function VoiceFill({ villages, answers, change }) {
       </ul>
       {transcript && <p style={{ margin: '8px 0 0', fontSize: '0.9rem' }}>“{transcript}”</p>}
       {status === 'unsupported' && <p style={{ margin: '8px 0 0', color: '#92400e' }}>{t('voice_unsupported')}</p>}
-      {status === 'done' && (
+      {status === 'nothing' && <p role="alert" style={{ margin: '8px 0 0', color: '#92400e' }}>{t('voice_nothing')}</p>}
+      {(status === 'done' || status === 'no_village') && (
         <p style={{ margin: '8px 0 0', color: '#14532d' }}>
           {t('voice_done')}{summary ? ` (${summary})` : ''}
+          {status === 'no_village' && ` ${t('voice_pick_village')}`}
         </p>
       )}
       {status === 'redirecting' && (

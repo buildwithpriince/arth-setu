@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { buildPlan, planFields } from '@/lib/finance';
@@ -8,45 +6,23 @@ import { haversineKm } from '@/lib/geo/haversine';
 import { GET as getShops } from '@/app/api/shops/route';
 import { buildReport } from '@/lib/advice';
 import { saveReport } from '@/lib/advice/save';
-import sampleReport from '@/contracts/report.response.json';
+import { readVillages } from '@/components/home/villages';
 
 export const maxDuration = 60;
 
-let villageList = null;
-let villageMap = null;
-
-function loadVillages() {
-  if (villageList && villageMap) return { villageList, villageMap };
-  villageList = [];
-  villageMap = new Map();
-  try {
-    const csv = fs.readFileSync(path.resolve(process.cwd(), 'data', 'villages_vadodara.csv'), 'utf8');
-    for (const line of csv.split(/\r?\n/).slice(1)) {
-      const [village_code, name, block, lat, lon] = line.split(',');
-      if (village_code && name) {
-        const entry = {
-          village_code: village_code.trim(),
-          name: name.trim(),
-          block: block?.trim() || 'Vadodara',
-          lat: Number(lat),
-          lon: Number(lon),
-        };
-        villageList.push(entry);
-        villageMap.set(entry.village_code, entry);
-      }
-    }
-  } catch {
-    // Fall back to request/sample village if CSV is unavailable
-  }
-  return { villageList, villageMap };
+function findVillage({ village_code, village_name, block_name }) {
+  const known = readVillages().find(({ code }) => code === village_code);
+  if (known) return { village_code, name: known.name, block: known.block, lat: known.lat, lon: known.lon };
+  if (!village_name) return null;
+  return { village_code, name: village_name, block: block_name ?? '', lat: null, lon: null };
 }
 
 function countVillagesInRadius(center, radiusKm) {
-  const { villageList: list } = loadVillages();
-  if (!list.length || !Number.isFinite(center.lat) || !Number.isFinite(center.lon)) return null;
+  const list = readVillages();
+  if (!list.length || !Number.isFinite(center?.lat) || !Number.isFinite(center?.lon)) return null;
   let count = 0;
   for (const v of list) {
-    if (v.village_code === center.village_code) continue;
+    if (v.code === center.village_code) continue;
     if (haversineKm(center.lat, center.lon, v.lat, v.lon) <= radiusKm) count += 1;
   }
   return count;
@@ -74,30 +50,23 @@ const ReportRequestShape = z
     'Give both profit_per_100 and monthly_fixed_cost, or neither.'
   );
 
-async function buildRealLocation(inputs) {
-  const { villageMap: map } = loadVillages();
-  const resolvedVillage = map.get(String(inputs.village_code)) || {
-    village_code: inputs.village_code,
-    name: inputs.village_name || sampleReport.location.village.name,
-    block: inputs.block_name || sampleReport.location.village.block,
-    lat: sampleReport.location.village.lat,
-    lon: sampleReport.location.village.lon,
-  };
-
+async function buildRealLocation(resolvedVillage, inputs) {
   let geo = null;
-  try {
-    const params = new URLSearchParams({
-      lat: String(resolvedVillage.lat),
-      lon: String(resolvedVillage.lon),
-      category: inputs.category,
-      village_code: resolvedVillage.village_code,
-      region_label: `${resolvedVillage.name}, ${resolvedVillage.block}`,
-    });
-    if (inputs.shops_user_count != null) params.set('user_count', String(inputs.shops_user_count));
-    const geoRes = await getShops(new Request(`http://localhost/api/shops?${params.toString()}`));
-    if (geoRes.ok) geo = await geoRes.json();
-  } catch {
-    geo = null;
+  if (Number.isFinite(resolvedVillage.lat) && Number.isFinite(resolvedVillage.lon)) {
+    try {
+      const params = new URLSearchParams({
+        lat: String(resolvedVillage.lat),
+        lon: String(resolvedVillage.lon),
+        category: inputs.category,
+        village_code: resolvedVillage.village_code,
+        region_label: `${resolvedVillage.name}, ${resolvedVillage.block}`,
+      });
+      if (inputs.shops_user_count != null) params.set('user_count', String(inputs.shops_user_count));
+      const geoRes = await getShops(new Request(`http://localhost/api/shops?${params.toString()}`));
+      if (geoRes.ok) geo = await geoRes.json();
+    } catch {
+      geo = null;
+    }
   }
 
   const peopleValue = inputs.radius_km === 5 ? (geo?.people_5km ?? null) : (geo?.people_10km ?? null);
@@ -117,7 +86,7 @@ async function buildRealLocation(inputs) {
     villages_in_radius: {
       value: countVillagesInRadius(resolvedVillage, inputs.radius_km),
       source: 'DataMeet village map',
-      quality: 'measured',
+      quality: Number.isFinite(resolvedVillage.lat) ? 'measured' : 'missing',
       as_of: null,
     },
     people: {
@@ -144,8 +113,8 @@ async function buildRealLocation(inputs) {
       quality: peoplePerShop == null ? 'missing' : 'estimate',
       as_of: null,
     },
-    usual_profit_per_100: sampleReport.location.usual_profit_per_100,
-    prices: sampleReport.location.prices,
+    usual_profit_per_100: { low: null, high: null, source: null, quality: 'missing' },
+    prices: [],
     nearest_shops: mappedShops.slice(0, 5).map((s) => ({
       name: s.name ?? null,
       distance_km: s.distance_km ?? null,
@@ -168,6 +137,9 @@ export async function POST(request) {
     }
 
     const inputs = parsed.data;
+    const village = findVillage(inputs);
+    if (!village) return NextResponse.json({ error: 'Unknown village' }, { status: 400 });
+
     const plan = buildPlan({
       margin: inputs.margin,
       category: inputs.category,
@@ -197,7 +169,7 @@ export async function POST(request) {
         }
       : rawCompare;
 
-    const location = await buildRealLocation(inputs);
+    const location = await buildRealLocation(village, inputs);
 
     const report = await buildReport({
       inputs,

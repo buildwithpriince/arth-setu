@@ -9,6 +9,7 @@
 .villageName { font-size: 16px; fill: #33443a; }
 .centreName { font-size: 19px; font-weight: 800; fill: var(--ink); }
 
+.noShops { margin: 10px 0 12px; padding: 8px 12px; border-radius: var(--corner); background: #fef3c7; color: #92400e; font-size: 16px; }
 .facts { margin-top: 14px; border-top: 1px solid var(--line); list-style: none; }
 .facts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .facts b { color: var(--deep); font-size: 20px; text-align: right; }

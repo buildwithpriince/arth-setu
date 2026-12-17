@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { buildPlan } from '@/lib/finance/plan.js';
+import { useShops } from '../area/useShops';
 import ChatButton from '../chat/ChatButton';
 import Header from '../Header';
 import { useLanguage } from '../language/useLanguage';
@@ -48,6 +49,7 @@ export default function ReportFrame({ children }) {
   const answers = useAnswers(null);
   const problem = answers && firstProblem(answers);
   const isReady = answers && !problem;
+  const { counts } = useShops(answers);
   return (
     <>
       <Header />
@@ -56,7 +58,7 @@ export default function ReportFrame({ children }) {
         {isReady && <Title answers={answers} />}
         {isReady && children(answers, buildPlan(planInputFrom(answers)))}
       </main>
-      {isReady && <ChatButton report={reportForChat(answers)} />}
+      {isReady && <ChatButton report={reportForChat(answers, counts.within10)} />}
       {isReady && <StepButtons />}
     </>
   );
