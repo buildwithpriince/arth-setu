@@ -118,3 +118,19 @@
 - **Tested:** 101 tests pass, lint is clean and the app builds. Looked at `/` and the first question on `/start` at 360 and 1366 wide, and `/` in Hindi. Nothing is wider than the screen.
 - **Affects others:** Use `var(--corner)` for corners, `var(--line)` for lines and `var(--font-heading)` for headings.
 - **Not done:** The pages are the same as before, only the look changed. Not opened on a real phone.
+
+## 17 Dec, 12:40 pm: New first page with three steps
+- **What:** `/` now asks for the village, business and savings on one page, with a loan sheet that changes while typing. "Check if I can repay" opens the sales questions with a live answer. "Try an example" fills in everything. The old home page is at `/about`, and `/start` is gone.
+- **Why this way:** All answers sit in one `useState`, so going back loses nothing. Examples use the phone's own menu, which never covers the page. Savings start at ₹50,000 so the sheet shows numbers at once.
+- **Files:** app/page.js, app/about/page.js, components/Header.jsx, components/start/, components/home/Home.jsx, components/art/drawings.js, messages/en/screens.json, docs/prd/screens.md
+- **Tested:** All 98 tests pass, lint is clean and the app builds. Looked at 360 and 1366 wide, in English and Gujarati. ₹14,000, ₹14,010, ₹6,00,000 and all three examples give the right results.
+- **Affects others:** Apurva, I added draft Hindi and Gujarati in your files. Please check app_subtitle, try_example, quick_villages, optional_details, unused_savings and make_plan. They need a fluent speaker. Jeet, examples open from the header. Everyone, /about lists only features that work, so add a line to `FEATURES` in Home.jsx when yours does.
+- **Not done:** Only our village list can be searched. Only three businesses. No voice. Not opened on a real phone.
+
+## 17 Dec, 12:50 pm: One font for all English text
+- **What:** All English text now uses Bricolage Grotesque. It replaces Newsreader and Plus Jakarta Sans.
+- **Why this way:** The team prefers how it looks. One file holds every thickness, about 59 KB with the rupee sign instead of 71 KB for two fonts.
+- **Files:** app/layout.js, app/globals.css, docs/prd/screens.md
+- **Tested:** All 98 tests pass and the app builds. Looked at `/` and `/about` at 360 and 1366 wide.
+- **Affects others:** `var(--font-heading)` is gone. Headings get the font without any change.
+- **Not done:** Not opened on a real phone.

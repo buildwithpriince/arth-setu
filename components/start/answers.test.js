@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  chooseBusiness, EMPTY_ANSWERS, findVillages, nearestVillage, planInputFrom, problemIn, readNumber,
+  answersFromExample, chooseBusiness, EMPTY_ANSWERS, findVillages, firstProblem, nearestVillage, planInputFrom, readNumber,
 } from './answers.js';
 
 const POR = { code: '519894', name: 'Por', block: 'Vadodara', lat: 22.13653, lon: 73.18683 };
@@ -14,25 +14,25 @@ it('reads a number with commas, and an empty box as no answer', () => {
   expect(readNumber('')).toBeUndefined();
 });
 
-describe('problemIn', () => {
-  it.each(['village', 'business', 'savings', 'shops'])('stops an empty %s step', (step) => {
-    expect(problemIn(step, EMPTY_ANSWERS)).toBe(`need_${step}`);
+describe('firstProblem', () => {
+  const ready = { ...EMPTY_ANSWERS, village: POR, category: 'dairy', margin: 50000 };
+
+  it('names the first step that is not complete', () => {
+    expect(firstProblem(EMPTY_ANSWERS)).toBe('village');
+    expect(firstProblem({ ...EMPTY_ANSWERS, village: POR })).toBe('business');
+    expect(firstProblem(ready)).toBeNull();
   });
 
-  it.each([[999, 'need_savings'], [1000, null], [10000000, null], [10000001, 'need_savings']])(
-    'savings of %i give %s',
-    (margin, problem) => expect(problemIn('savings', { margin })).toBe(problem),
+  it.each([[undefined, 'savings'], [999, 'savings'], [1000, null], [10000000, null], [10000001, 'savings']])(
+    'savings of %s give %s',
+    (margin, problem) => expect(firstProblem({ ...ready, margin })).toBe(problem),
   );
+});
 
-  it('accepts "I don\'t know" and 0 shops', () => {
-    expect(problemIn('shops', { shops_user_count: null })).toBeNull();
-    expect(problemIn('shops', { shops_user_count: 0 })).toBeNull();
-  });
-
-  it('accepts 0 costs and 0 sales, but not keeping 0 or 101', () => {
-    expect(problemIn('sales', SALES)).toBeNull();
-    expect(problemIn('sales', { ...SALES, profit_per_100: 0 })).toBe('need_profit');
-    expect(problemIn('sales', { ...SALES, profit_per_100: 101 })).toBe('need_profit');
+it('fills every answer from an example and marks it as one', () => {
+  const inputs = { margin: 12000, category: 'retail', shops_user_count: null };
+  expect(answersFromExample({ village: POR, inputs })).toEqual({
+    ...EMPTY_ANSWERS, ...inputs, village: POR, is_example: true,
   });
 });
 
@@ -43,7 +43,8 @@ it('asks make or sell only for textiles', () => {
 
 it('sends sales parts to the plan only when both are known', () => {
   const basic = { margin: 100000, category: 'dairy' };
-  expect(planInputFrom({ margin: 100000 })).toBeNull();
+  expect(planInputFrom({ margin: 999 })).toBeNull();
+  expect(planInputFrom({ margin: 100000, ...SALES })).toEqual({ margin: 100000 });
   expect(planInputFrom({ ...basic, profit_per_100: 20 })).toEqual(basic);
   expect(planInputFrom({ ...basic, ...SALES })).toEqual({ ...basic, ...SALES });
 });

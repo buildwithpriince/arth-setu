@@ -3,7 +3,7 @@
 **Your job:** make it usable by someone who has never filled in an online form, and memorable to a judge in 10 seconds.
 
 ## Design: like a printed bank passbook
-The team agreed this look on 17 Dec. The page is being rebuilt as three screens: questions on `/`, then a report with two tabs, "Your loan" and "Your area". The home page described below moves to `/about`.
+The team agreed this look on 17 Dec. The page is being rebuilt as three screens: questions on `/`, then a report with two tabs, "Your loan" and "Your area".
 
 The home page looks like a full product and shows every feature. The detail is inside the report. The pictures are parts of the app: a village street you can tap, a loan bridge ("Setu" means bridge) with one pillar for each payment, and a map of real villages.
 
@@ -15,7 +15,7 @@ The home page looks like a full product and shows every feature. The detail is i
 | Lines and corners | Thin `#D6D0C4` lines. Corners are 6px at most, set once as `--corner` |
 | Highlight | Yellow `#F2B233`, for interest and the chosen tab |
 | Good / tight / bad | Green, amber and red, each on a light tint, always with a word and icon |
-| Letters | Newsreader for English headings and Plus Jakarta Sans for other English text, both kept inside our app. The phone's own letters for Hindi and Gujarati |
+| Letters | Bricolage Grotesque for all English text, kept inside our app. The phone's own letters for Hindi and Gujarati |
 
 Avoid purple gradients, glass cards, robot icons and emoji.
 
@@ -23,11 +23,11 @@ Avoid purple gradients, glass cards, robot icons and emoji.
 - The kite is a small drawing in code. No photos, video or animation library.
 - Only `transform` moves, and only after a tap. Nothing moves in a loop.
 - No blur, shadows or gradients, because they are slow to draw.
-- Only two downloaded fonts, for English, about 71 KB together with the rupee sign. The Hindi and Gujarati ones we tried were 257 KB and 159 KB, and phones already have good letters for both.
+- Only one downloaded font, for English, about 59 KB with the rupee sign. The Hindi and Gujarati ones we tried were 257 KB and 159 KB, and phones already have good letters for both.
 - If the user's phone asks for less motion, nothing moves.
 
 ## Screens
-**1. Home** (`/`). What ArthSetu does, a village street with the three example shops, all features, four steps, the loan planner with the bridge, the scheme table and the village map. A feature without a link in `components/home/Home.jsx` shows "Coming soon". Add its link when it works.
+**1. About** (`/about`). The earlier home page: what ArthSetu does, a village street with the three example shops, the features that work, four steps, the loan planner with the bridge, the scheme table and the village map. When your feature works, add a line for it to `FEATURES` in `components/home/Home.jsx`.
 
 **2. Examples** (`/examples`, built by Jeet). Three cards from `data/demo-cases.json`. One tap fills in everything and opens the report.
 
@@ -39,16 +39,12 @@ Avoid purple gradients, glass cards, robot icons and emoji.
 
 Label them "Example. Not a real person." Their inputs are invented, but the report runs through the real code. Call it "Try an example", not a "demo account", because there is no account.
 
-**3. Questions** (`/start`), one per screen, with progress and a back button:
-1. Your village
-2. Your business. For textiles, also ask: "Will you make or stitch things, or only buy and sell?"
-3. Your savings
-4. Similar shops nearby: a number box and a large **I don't know** button. It calls `/api/shops` and shows what we found. Use the wording in Task 5 of `place.md`.
-5. **Sales calculator:** three inputs and a live answer
-   - Out of every ₹100 you sell, how much do you keep? (starts at the usual local rate, if we have it)
-   - Fixed costs each month (rent, helper, electricity)
-   - How much do you think you will sell in a month?
-   - Answer: "To repay this loan, you need to sell about **₹5,175 a day**."
+**3. First page** (`/`), all on one page, with the loan sheet beside it on a laptop and below it on a phone:
+1. Your village: search our list, tap one of four villages, or use the phone's location
+2. Your business. For textiles, also ask: "Will you make or stitch things?" Similar shops nearby are optional. Empty means "I don't know", which is `null` and never 0
+3. Your savings: a number box, a slider and four quick amounts
+
+The loan sheet changes while typing. Its button, "Check if I can repay", opens the sales questions and a live answer. These move to the report when it is built. **Try an example** in the header fills in everything from `data/demo-cases.json`.
 
 **4. Report** (`/report`, and `/report/[id]` for saved ones), most important first:
 1. **Can you repay it?** Comfortable, tight or too much
@@ -67,7 +63,7 @@ Every fact has a small label: Measured, Partial, You told us, Estimate or Not av
 ## Server and client components
 In the App Router, components run on the **server** unless the file starts with `'use client'`. Questions and the calculator need clicks and typing, so they are client components. Keep the rest as server components where you can.
 
-Keep the answers in `useState` in one parent component on `/start`. No state library.
+Keep the answers in `useState` in one parent component, `components/start/Questions.jsx`. No state library.
 
 ## Rules
 - Build against `contracts/report.response.json` until the real one is merged.

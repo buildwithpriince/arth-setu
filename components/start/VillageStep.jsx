@@ -28,7 +28,7 @@ function VillageButton({ village, chosen, onChoose }) {
   );
 }
 
-export default function VillageStep({ answers, change, villages }) {
+export default function VillageStep({ answers, change, villages, quickVillages }) {
   const { t } = useLanguage('screens');
   const [text, setText] = useState('');
   const [message, setMessage] = useState(null);
@@ -36,6 +36,10 @@ export default function VillageStep({ answers, change, villages }) {
   const shown = text.trim() === '' && answers.village ? [answers.village] : matches;
 
   const choose = (village) => change({ village });
+  const chooseQuick = (village) => {
+    setText('');
+    choose(village);
+  };
   const findMe = () => {
     setMessage('finding_location');
     const onPlace = (place) => {
@@ -49,7 +53,7 @@ export default function VillageStep({ answers, change, villages }) {
 
   return (
     <>
-      <h1>{t('ask_village')}</h1>
+      <h2>{t('ask_village')}</h2>
       <p className={styles.more}>{t('ask_village_more')}</p>
       <label className={styles.field}>
         {t('your_village')}
@@ -61,6 +65,14 @@ export default function VillageStep({ answers, change, villages }) {
         ))}
       </div>
       {text.trim() !== '' && matches.length === 0 && <p>{t('no_village')}</p>}
+      <p>{t('quick_villages')}</p>
+      <div className={styles.choice}>
+        {quickVillages.map((village) => (
+          <button key={village.code} type="button" aria-pressed={village === answers.village} onClick={() => chooseQuick(village)}>
+            {village.name}, {village.block}
+          </button>
+        ))}
+      </div>
       <button type="button" className={styles.second} onClick={findMe}>
         <Icon name="pin" />
         {t('use_location')}

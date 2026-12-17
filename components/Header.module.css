@@ -1,26 +1,23 @@
 .header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: var(--card); }
-.row { display: flex; gap: 22px; align-items: center; width: min(1200px, 100% - 40px); min-height: 72px; margin-inline: auto; }
-.name { display: flex; gap: 10px; align-items: center; min-height: 48px; color: var(--deep); font-size: 23px; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; }
-.links { display: flex; gap: 4px; margin-inline: auto; }
-.links a { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: var(--corner); color: var(--quiet); font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.links a:hover { background: var(--leaf); color: var(--deep); }
+.row { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; width: min(1200px, 100% - 40px); min-height: 72px; margin-inline: auto; }
+.name { display: flex; gap: 10px; align-items: center; min-height: 48px; margin-right: auto; color: var(--deep); font-size: 23px; font-weight: 800; line-height: 1.2; text-decoration: none; }
+.name small { display: block; color: var(--quiet); font-size: 14px; font-weight: 500; }
 .languages { display: flex; border: 1px solid var(--line); border-radius: var(--corner); overflow: hidden; }
-.languages button { min-width: 44px; border: 0; background: none; font-weight: 700; }
+.languages button { padding: 0 14px; border: 0; background: none; font-size: 16px; font-weight: 600; }
 .languages button[aria-pressed='true'] { background: var(--brand); color: #fff; }
-.start { display: flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: var(--corner); background: var(--brand); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.menu { display: none; }
+/* Before the languages on a laptop, but on its own line below them on a phone. */
+.more { display: flex; order: -1; gap: 14px; align-items: center; }
+.name { order: -2; }
+.more a { display: flex; align-items: center; min-height: 48px; font-size: 16px; font-weight: 600; }
+.more select { min-height: 48px; max-width: 190px; padding: 0 12px; border: 1px solid var(--ink); border-radius: var(--corner); background: var(--card); font-size: 16px; font-weight: 600; }
 
-@media (max-width: 1160px) {
-  .links { position: absolute; inset: 100% 0 auto; display: none; padding: 8px 20px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
-  .open { display: grid; }
-  .languages { margin-left: auto; }
-  .menu { display: grid; place-items: center; width: 48px; border: 1px solid var(--line); border-radius: var(--corner); background: none; }
-}
-
-@media (max-width: 600px) {
-  .row { gap: 10px; width: calc(100% - 32px); min-height: 64px; }
-  .start { display: none; }
+@media (max-width: 800px) {
+  /* Two lines are too tall to keep on screen while scrolling. */
+  .header { position: static; }
+  .row { gap: 4px 8px; width: calc(100% - 32px); padding-block: 8px; }
   .name { gap: 7px; font-size: 18px; }
   .name svg { width: 32px; height: 32px; }
-  .languages button { min-width: 36px; }
+  .name small { display: none; }
+  .languages button { padding: 0 8px; font-size: 14px; }
+  .more { order: 1; justify-content: space-between; width: 100%; }
 }
