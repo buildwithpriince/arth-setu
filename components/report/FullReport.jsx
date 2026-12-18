@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Area } from '../area/AreaReport';
+import ReadAloud from '../extras/ReadAloud';
 import SavePdf from '../extras/SavePdf';
 import { formatRupees } from '../formatRupees';
 import { useLanguage } from '../language/useLanguage';
@@ -69,7 +70,7 @@ export default function FullReport({ villages }) {
     <ReportFrame>
       {(answers, plan) => (
         <>
-          <div className={styles.save}><SavePdf /></div>
+          <div className={styles.save}><SavePdf /><ReadAloud plan={plan} /></div>
           <CanRepay plan={plan} />
           <KeyNumbers plan={plan} />
           <PaymentSummary plan={plan} />
