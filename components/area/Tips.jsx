@@ -1,14 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 // Straight from this file: lib/advice/index.js also holds the AI code, which is for the server only.
 import { getReadyMadeAdvice } from '@/lib/advice/ready-made.js';
-import { formatForSpeech, pickVoice } from '@/lib/advice/speech.js';
+import { formatForSpeech } from '@/lib/advice/speech.js';
 import { useLanguage } from '../language/useLanguage';
+import { chooseSpeech } from '../language/voice';
 import styles from './Area.module.css';
 import { tipLists } from './tip-lists';
 
 const HAS_TIPS = ['dairy', 'retail', 'textiles', 'mill', 'repair', 'other'];
+
+// Never an English voice for Gujarati text: that is what sounded English before.
+function speechFor(language, text) {
+  const voices = globalThis.window?.speechSynthesis?.getVoices() ?? [];
+  return chooseSpeech(voices, language, text);
+}
+
+function subscribeToVoices(notify) {
+  const speech = globalThis.window?.speechSynthesis;
+  speech?.addEventListener('voiceschanged', notify);
+  return () => speech?.removeEventListener('voiceschanged', notify);
+}
 
 export default function Tips({ category, answers }) {
   const { t } = useLanguage('screens');
@@ -16,6 +29,8 @@ export default function Tips({ category, answers }) {
   const hasTips = HAS_TIPS.includes(category);
   const [reportState, setReportState] = useState({ payload: null, data: null });
   const [speaking, setSpeaking] = useState(false);
+  // Voices load late in some browsers, so the button appears once one fits.
+  const hasVoice = useSyncExternalStore(subscribeToVoices, () => Boolean(speechFor(language)), () => false);
 
   const hasSalesPair = answers?.profit_per_100 != null && answers?.monthly_fixed_cost != null;
   const payload = hasTips && answers?.village?.code && answers?.margin
@@ -111,12 +126,11 @@ export default function Tips({ category, answers }) {
       activeAdvice.money,
       ...Object.values(lists).flat(),
     ].filter(Boolean).join('. ');
-    const text = formatForSpeech(rawText, language);
-    const utterance = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    const chosenVoice = pickVoice(voices, language);
-    if (chosenVoice) utterance.voice = chosenVoice;
-    utterance.lang = chosenVoice?.lang || (language === 'hi' ? 'hi-IN' : language === 'gu' ? 'gu-IN' : 'en-IN');
+    const choice = speechFor(language, formatForSpeech(rawText, language));
+    if (!choice) return;
+    const utterance = new SpeechSynthesisUtterance(choice.text);
+    utterance.voice = choice.voice;
+    utterance.lang = choice.voice.lang;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.cancel();
@@ -128,7 +142,7 @@ export default function Tips({ category, answers }) {
     <section className={styles.card}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
         <h2>{adviceText('section_title')}</h2>
-        {hasTips && activeAdvice && (
+        {hasTips && activeAdvice && hasVoice && (
           <button
             type="button"
             onClick={toggleSpeak}
