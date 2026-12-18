@@ -100,3 +100,8 @@
 - **What** — Ticked Task 10 after [PR #46](https://github.com/buildwithpriince/arth-setu/pull/46) merged and [PR #47](https://github.com/buildwithpriince/arth-setu/pull/47) mounted the report summary control.
 - **Tested** — Jeet reported English and Hindi read aloud, Gujarati hidden/unavailable on his phone, Stop works, and no two Listen buttons on that phone. Codex verified native English and Hindi speech starts and stops in the deployed browser, Gujarati hidden without a matching voice, matching fake Gujarati voice playback, and cancellation on language change and unmount.
 - **Affects others** — Codex observed two Listen controls in English and Hindi on a separate browser with matching voices. Prince can decide whether their labels or placement need differentiation. Actual Gujarati speech on a device with a Gujarati voice was not tested.
+
+## 18 Dec 2026 — Task 11, PMEGP portal check
+- **What** — Checked 18 Dec 2026: the application form is accessible. The scheme's continuation approval and the 8 Dec reopening were not confirmed, so rules_checked_on stays 2026-12-16 and PMEGP_STATUS_CHECK stays.
+- **Evidence** — Jeet opened the [New Application form through the PMEGP portal](https://pmegp.msme.gov.in/Home/HomePage); the declaration said applying does not guarantee subsidy and release depends on financial-year funds. He did not submit an application. Jeet also supplied the [28 Oct 2026 MSME PIB release](https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2329819), reporting 25,895 enterprises supported and ₹794.52 crore subsidy in FY 2026-27 through October 2026.
+- **Pending** — Task 11 stays unticked; no PMEGP rules or contracts were changed.
