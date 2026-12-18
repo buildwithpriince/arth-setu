@@ -105,3 +105,7 @@
 - **What** — Checked 18 Dec 2026: the application form is accessible. The scheme's continuation approval and the 8 Dec reopening were not confirmed, so rules_checked_on stays 2026-12-16 and PMEGP_STATUS_CHECK stays.
 - **Evidence** — Jeet opened the [New Application form through the PMEGP portal](https://pmegp.msme.gov.in/Home/HomePage); the declaration said applying does not guarantee subsidy and release depends on financial-year funds. He did not submit an application. Jeet also supplied the [28 Oct 2026 MSME PIB release](https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2329819), reporting 25,895 enterprises supported and ₹794.52 crore subsidy in FY 2026-27 through October 2026.
 - **Pending** — Task 11 stays unticked; no PMEGP rules or contracts were changed.
+
+## 18 Dec 2026 — Task 7, final live-link verification
+- **Tested** — Jeet tested https://arth-setu-beta.vercel.app in a browser on 18 Dec 2026. With the app language set to Hindi, the what-if reply came back in Hindi (PASS). With the app language set to Gujarati, the what-if reply came back in Gujarati (PASS).
+- **Tested** — On Farida's example at `/examples`, the chat question “What if I save 10 lakh?” produced an affordability warning and suggested a safer amount (PASS). The answer label was not recorded.
