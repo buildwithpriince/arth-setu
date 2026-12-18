@@ -1,4 +1,4 @@
-import { readVillages } from '@/components/home/villages';
+import { readAllPlaces, readVillages } from '@/components/home/villages';
 import { getDb } from '@/lib/db';
 import { haversineKm } from '@/lib/geo/haversine';
 
@@ -19,7 +19,7 @@ function normalizeVillage(row) {
     state: row.state || 'Gujarat',
     lat: Number(row.lat),
     lon: Number(row.lon),
-    source: row.source || 'census_2011',
+    source: row.source || (row.kind ? 'openstreetmap' : 'census_2011'),
   };
 }
 
@@ -93,7 +93,7 @@ async function tryGetDb() {
 
 async function searchLocal(db, q) {
   const start = q.toLowerCase();
-  const ours = readVillages().filter((v) => v.name.toLowerCase().startsWith(start)).map(normalizeVillage);
+  const ours = readAllPlaces().filter((v) => v.name.toLowerCase().startsWith(start)).map(normalizeVillage);
   if (!db) return ours;
   const { data, error } = await db
     .from('villages')

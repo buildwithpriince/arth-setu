@@ -19,6 +19,10 @@ function popup(title, ...lines) {
 
 const kmText = ({ distance_km }) => `${distance_km.toFixed(1)} km`;
 const SOURCE = 'Overture Maps & Foursquare';
+// In a city every shop has another one nearby, so one "hub" would cover the whole city.
+const BIGGEST_HUB_M = 2000;
+// With more dots than this, big dots would hide the map.
+const MANY_DOTS = 300;
 
 export default function VillageMap({ village, geoData }) {
   const [radiusKm, setRadiusKm] = useState(10);
@@ -37,8 +41,9 @@ export default function VillageMap({ village, geoData }) {
       el._leaflet_id = null;
     }
 
+    // One canvas for all dots. A city can have thousands, too many separate shapes for a cheap phone.
     const zoom = radiusKm === 5 ? 12 : 11;
-    const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lon], zoom);
+    const map = L.map(el, { scrollWheelZoom: false, preferCanvas: true }).setView([lat, lon], zoom);
     mapRef.current = map;
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -70,7 +75,8 @@ export default function VillageMap({ village, geoData }) {
     }
 
     // DBSCAN cluster overlays
-    for (const cluster of geoData?.clusters || []) {
+    const hubs = (geoData?.clusters || []).filter(({ radius_m }) => radius_m <= BIGGEST_HUB_M);
+    for (const cluster of hubs) {
       L.circle([cluster.center_lat, cluster.center_lon], {
         radius: cluster.radius_m,
         color: '#B45309',
@@ -82,10 +88,14 @@ export default function VillageMap({ village, geoData }) {
         .addTo(map);
     }
 
+    const shops = geoData?.competitors_10km || [];
+    const anchors = geoData?.demand_anchors_10km || [];
+    const smaller = shops.length + anchors.length > MANY_DOTS ? 2 : 0;
+
     // Demand anchors
-    for (const anchor of geoData?.demand_anchors_10km || []) {
+    for (const anchor of anchors) {
       L.circleMarker([anchor.lat, anchor.lon], {
-        radius: 5,
+        radius: 5 - smaller,
         color: '#1D4ED8',
         fillColor: '#3B82F6',
         fillOpacity: 0.85,
@@ -96,9 +106,9 @@ export default function VillageMap({ village, geoData }) {
     }
 
     // Competitor markers
-    for (const shop of geoData?.competitors_10km || []) {
+    for (const shop of shops) {
       L.circleMarker([shop.lat, shop.lon], {
-        radius: 6,
+        radius: 6 - smaller,
         color: '#14532D',
         fillColor: '#16A34A',
         fillOpacity: 0.9,

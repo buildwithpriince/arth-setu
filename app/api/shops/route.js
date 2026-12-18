@@ -1,7 +1,8 @@
 import { getDb } from '@/lib/db';
 import { classifyArea } from '@/lib/geo/classify';
 import { dbscanHaversine } from '@/lib/geo/dbscan';
-import { deduplicatePois, haversineKm, partitionByRadius } from '@/lib/geo/haversine';
+import { haversineKm, partitionByRadius } from '@/lib/geo/haversine';
+import { readShopsInBox } from '@/lib/geo/shopsInBox';
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -93,6 +94,32 @@ function buildCacheResponse(row, userReportedCount, population) {
   );
 }
 
+const ANCHOR_CATEGORIES = [
+  'anchor_school', 'anchor_health', 'anchor_market', 'anchor_clinic', 'anchor_hospital', 'anchor_marketplace',
+  'school', 'clinic', 'hospital', 'market',
+];
+
+// When the database fails, both lists are empty and the screen says "Not available", never 0.
+async function readPlaces(db, categories, centre) {
+  try {
+    const [shops, anchors] = await Promise.all([
+      readShopsInBox(db, categories, centre),
+      readShopsInBox(db, ANCHOR_CATEGORIES, centre),
+    ]);
+    return {
+      shops,
+      anchors: anchors.map((anchor) => ({
+        ...anchor,
+        kind: anchor.category.replace(/^anchor_/, ''),
+        source: anchor.source || 'Overture Maps & Foursquare',
+      })),
+    };
+  } catch (error) {
+    console.warn(error.message);
+    return { shops: [], anchors: [] };
+  }
+}
+
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const rawLat = searchParams.get('lat');
@@ -149,52 +176,14 @@ export async function GET(request) {
     // Tier 2: Supabase shops bounding-box + Haversine (Overture Maps & Foursquare)
     const dbCat = mapDbCategory(category);
     const cats = Array.from(new Set([category, dbCat]));
-    const anchorCats = [
-      'anchor_school',
-      'anchor_health',
-      'anchor_market',
-      'anchor_clinic',
-      'anchor_hospital',
-      'anchor_marketplace',
-      'school',
-      'clinic',
-      'hospital',
-      'market',
-    ];
-    const [{ data: savedShops }, { data: savedAnchors }] = await Promise.all([
-      db
-        .from('shops')
-        .select('osm_id, name, category, raw_type, lat, lon, confidence, source')
-        .in('category', cats)
-        .gte('lat', lat - 0.09)
-        .lte('lat', lat + 0.09)
-        .gte('lon', lon - 0.1)
-        .lte('lon', lon + 0.1)
-        .limit(500),
-      db
-        .from('shops')
-        .select('osm_id, name, category, raw_type, lat, lon, confidence, source')
-        .in('category', anchorCats)
-        .gte('lat', lat - 0.09)
-        .lte('lat', lat + 0.09)
-        .gte('lon', lon - 0.1)
-        .lte('lon', lon + 0.1)
-        .limit(500),
-    ]);
-
-    const dedupedSavedShops = deduplicatePois(savedShops || []);
-    const dedupedSavedAnchors = deduplicatePois(
-      (savedAnchors || []).map((a) => ({
-        ...a,
-        kind: a.category.replace(/^anchor_/, ''),
-        source: a.source || 'Overture Maps & Foursquare',
-      }))
-    );
-    const { competitors_5km, competitors_10km } = partitionByRadius(dedupedSavedShops, lat, lon);
-    const { competitors_10km: demand_anchors_10km } = partitionByRadius(dedupedSavedAnchors, lat, lon);
+    const { shops, anchors } = await readPlaces(db, cats, { lat, lon });
+    const { competitors_5km, competitors_10km } = partitionByRadius(shops, lat, lon);
+    const { competitors_10km: demand_anchors_10km } = partitionByRadius(anchors, lat, lon);
 
     if (competitors_10km.length > 0 || demand_anchors_10km.length > 0) {
-      const clusters = dbscanHaversine(competitors_10km, { clusterRadiusKm: 1.2, minSamples: 2 });
+      const clusters = dbscanHaversine(competitors_10km, { clusterRadiusKm: 1.2, minSamples: 2 })
+        // The shops are already in competitors_10km. Sending them twice is slow on a weak connection.
+        .map(({ members, ...cluster }) => cluster);
       const classification = classifyArea({
         competitors5km: competitors_5km,
         competitors10km: competitors_10km,

@@ -5,6 +5,7 @@ const MAX_RESULTS = 6;
 const KM_PER_DEGREE = 111;
 // Further than this, the person is probably outside our villages.
 const NEAREST_LIMIT_KM = 10;
+const NEAREST_CHOICES = 4;
 
 // The smallest and biggest savings, as text for the messages.
 export const LIMITS = { min: formatRupees(MIN_SAVINGS), max: formatRupees(MAX_SAVINGS) };
@@ -87,15 +88,11 @@ function kmBetween(a, b) {
   return Math.hypot(north, east);
 }
 
-export function nearestVillage(villages, place) {
-  let best = null;
-  let bestKm = NEAREST_LIMIT_KM;
-  for (const village of villages) {
-    const km = kmBetween(place, village);
-    if (km <= bestKm) {
-      best = village;
-      bestKm = km;
-    }
-  }
-  return best;
+// The nearest places first, as { village, km }. Empty when the person is outside our area.
+export function nearestVillages(villages, place) {
+  return villages
+    .map((village) => ({ village, km: kmBetween(place, village) }))
+    .filter(({ km }) => km <= NEAREST_LIMIT_KM)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, NEAREST_CHOICES);
 }

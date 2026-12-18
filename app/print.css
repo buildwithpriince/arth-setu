@@ -26,7 +26,10 @@
     background: white;
   }
 
-  body:has([data-report-print]) :is(header, nav, button, dialog, input, select, textarea, a[href^="/"]) {
+  body:has([data-report-print]) :is(
+    header, nav, button, dialog, input, select, textarea, a[href^="/"],
+    summary, [role="button"], .leaflet-control-zoom
+  ) {
     display: none !important;
   }
 

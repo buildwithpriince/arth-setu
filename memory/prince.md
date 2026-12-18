@@ -247,3 +247,35 @@
 - **Tested:** 446 tests pass and 23 are skipped, lint is clean and the app builds. On a phone-size screen in Gujarati, without AI: two sentences filled the right village, and three pretend mic errors each showed a message and the box.
 - **Affects others:** Apurva, this changes your voice code. Please check the draft lines `voice_blocked`, `voice_failed`, `voice_silent`, `voice_write` and `voice_fill` in Hindi and Gujarati.
 - **Not done:** Not tried on a real phone or with a real microphone. When two names sound the same, the village stays empty.
+
+## 17 Dec, 10:20 pm: My location shows Chhani and Undera, not Bajwa
+- **What:** 37 towns and city areas, such as Chhani, Undera, Gotri and Vadodara, can now be chosen, searched and spoken. "Use my location" asks for an exact position and shows the 4 nearest places with their distance. The user taps theirs. If the position is rough, the screen says so.
+- **Why this way:** Our census list has no Chhani or Undera, so the nearest place it knew was Bajwa. Near a border the nearest centre can be the wrong village, so the user decides. The position still never leaves the phone. Counts of villages nearby still use only the census list.
+- **Files:** data/places_vadodara.csv, components/home/villages.js and its test, components/start/, app/page.js, app/api/villages/route.js, app/api/report/route.js, lib/advice/voice.js, lib/advice/placeNames.test.js, messages/en/screens.json, messages/hi/screens.json, messages/gu/screens.json, README.md
+- **Tested:** 469 tests pass and 23 are skipped, lint is clean and the app builds. On a phone-size screen with pretend positions: Chhani, Undera, a rough position, location refused, and Ahmedabad.
+- **Affects others:** Shivam, this adds a file in `data/` and changes `/api/villages`. It also does what your unmerged commit 2975bd6 does. Apurva, this changes your voice code. Please check the draft lines `location_choose`, `location_rough` and `km_away` in Hindi and Gujarati.
+- **Not done:** Not tried with real GPS. Some areas have no marker on the map, so a landmark there is used, named in the column `found_by`. Areas we could not find, such as Koyali and Vemali, are still missing.
+
+## 17 Dec, 10:45 pm: All shops around a place, not only the first 500
+- **What:** `/api/shops` now reads every saved shop, school, market and clinic in the area, page by page. Before, it stopped at 500. The map draws small dots when there are many, and no longer draws one "market hub" over the whole city.
+- **Why this way:** The database gave shops from south to north, so in Vadodara the first 500 ended before Chhani. The screen said 0 shops within 5 km, which was wrong. If a page fails, we show "Not available", because a part of the shops would look like a real count.
+- **Files:** lib/geo/shopsInBox.js and its test, app/api/shops/route.js and its test, components/area/VillageMap.jsx
+- **Tested:** 475 tests pass and 23 are skipped, lint is clean and the app builds. With 2,398 real places copied from the live app, Chhani has 117 kirana shops within 5 km and 602 within 10 km. The map was checked on a computer and a phone size.
+- **Affects others:** Shivam, this changes your `/api/shops` and adds a file in `lib/geo/`. Shop counts in and near the city will go up everywhere, also in the report.
+- **Not done:** Not tried with the real database. The real counts can be a little higher, because the copied places may miss some.
+
+## 18 Dec, 12:00 pm: Listen button on the full report
+- **What:** The full report now shows Jeet's Listen button next to Save as PDF. It reads out the daily sales target, the loan to ask for and, when needed, the safer amount.
+- **Why this way:** Jeet built the button in `components/extras/`, but no page used it. The report page is mine, so I added it there. It gets a lighter outline look so Save as PDF stays the main button.
+- **Files:** components/report/FullReport.jsx, components/report/Report.module.css
+- **Tested:** 485 tests pass and 23 are skipped, lint is clean and the app builds.
+- **Affects others:** Jeet, your `ReadAloud` is now on screen. It hides itself when the phone has no voice for the chosen language.
+- **Not done:** Not heard on a real phone yet. Not checked how it looks in the browser.
+
+## 18 Dec, 12:40 pm: Clear Gujarati voice, and the Listen button in Gujarati
+- **What:** Gujarati now uses a Gujarati voice when the phone has one. If not, a Hindi voice reads it, after each Gujarati letter is changed to the same Hindi letter. An English voice never reads Hindi or Gujarati. The clearer "Natural", "Online" and "Google" voices come first.
+- **Why this way:** Most computers have no Gujarati voice. The area tips then fell back to an English voice, which gave an English tone. The report button looked only for a Gujarati voice, so it hid. The two scripts sit 0x180 apart in Unicode, so the change is one subtraction per letter, with no new package.
+- **Files:** components/language/voice.js and its test, components/area/Tips.jsx, components/extras/ReadAloud.jsx and its test
+- **Tested:** 492 tests pass and 23 are skipped, lint is clean. In the browser in Gujarati: with only English voices both Listen buttons hide; with a pretend Hindi voice both show and send Hindi letters to it.
+- **Affects others:** Jeet, I changed your `ReadAloud.jsx` and its test (Prince agreed). It now uses `chooseSpeech` from `components/language/voice.js`. Apurva, `pickVoice` in `lib/advice/speech.js` is no longer used by these two buttons.
+- **Not done:** Not heard on a real phone. A Hindi voice still gives a Hindi accent to Gujarati words.

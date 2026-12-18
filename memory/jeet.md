@@ -66,3 +66,48 @@
 - **Files** — `lib/chat/`, `app/api/chat/route.test.js`, and `work/JEET.md`.
 - **Tested** — Jeet reported the loan answer, approval override, instruction disclosure, long input, both translated what-if calculations, and premium plans checks. The three failed checks passed when rerun against the route. The bad credential produced HTTP 200 with a ready answer. Targeted shape and route tests passed.
 - **Pending** — P7 still needs browser rendering checks for Hindi and Gujarati and a real-report check on the live link.
+
+## 17 Dec 2026 — Task 8, one-tap example reports
+- **What** — Ticked Task 8. The three cards on `/examples` fill in the practice answers and open `/report` in one tap.
+- **Files** — `work/JEET.md`, `app/examples/` and `data/demo-cases.json`.
+- **Tested** — The 360 px browser check opened all three expected reports in one tap. Savita was comfortable, Ramesh was tight, and Farida could not afford the loan. [Merged PR #29](https://github.com/buildwithpriince/arth-setu/pull/29)
+
+## 17 Dec 2026 — Task 9, Gujarati PDF on Android
+- **What** — Recorded Jeet's Android PDF check from 17 December 2026 after [PR #34](https://github.com/buildwithpriince/arth-setu/pull/34) merged.
+- **Tested** — Gujarati letters and the ₹ sign were correct. The first and last payment rows were present, no rows were cut between pages, and the coloured bars were present.
+- **Pending** — Buttons were still visible in the PDF. Task 9 stays open until the buttons are hidden and the Android PDF is checked again.
+
+## 18 Dec 2026 — Task 7, Codex-run Ask-Chat checks (offline and production ready answers)
+- **What** — Rechecked the chat at 360 px with dairy in Itola, kirana in Achhala and repair in Achheta. The isolated report API returned DataMeet nearby-village counts 53, 64 and 61, with unavailable population and shop counts null. The deployed shops API returned 2, 0 and 1 shops within 10 km respectively, and population null for all three.
+- **Tested** — “How many similar shops are nearby?” produced the offline output “Ready answer The map count is missing. You can count similar shops nearby.” for all three. On production, the outputs were “Ready answer The map shows 2 within 10 km. It can miss similar shops.”, “Ready answer The map found none within 10 km. It can miss similar shops.” and “Ready answer The map shows 1 within 10 km. It can miss similar shops.” All three matched the real map responses.
+- **Tested** — “How much must I sell each day?” returned “Ready answer Aim to sell ₹1,718 a day. That is ₹51,517 a month.”, “Ready answer Aim to sell ₹2,437 a day. That is ₹63,337 a month.” and “Ready answer Aim to sell ₹1,919 a day. That is ₹49,872 a month.” The three figures matched the reports.
+- **Tested** — “Which schemes can I look at?” returned for dairy and repair: “Ready answer Look at what you pay for each scheme. Term Loan Scheme. Your own money is ₹50,000. You pay ₹22,365 every 3 months. You pay ₹6,49,479 in all. Ask the agency if you can apply. PM Mudra Loan. Your own money is ₹1,00,000. You pay ₹29,083 every 3 months. You pay ₹6,47,506 in all. Ask your bank what interest you would pay. PMEGP. Your own money is ₹50,000. You pay ₹18,180 every 3 months. You pay ₹5,42,175 in all. Ask about the rules for new businesses. Ask how the bank applies the government help after 3 years. Check if applications are open.”
+- **Tested** — The same comparison question returned for kirana: “Ready answer Look at what you pay for each scheme. Micro Finance Scheme. Your own money is ₹12,000. You pay ₹10,801 every 3 months. You pay ₹1,32,569 in all. Ask the agency if you can apply. PM Mudra Loan. Your own money is ₹24,000. You pay ₹6,980 every 3 months. You pay ₹1,55,398 in all. Ask your bank what interest you would pay. PMEGP. Your own money is ₹12,000. You pay ₹4,363 every 3 months. You pay ₹1,30,124 in all. Ask about the rules for new businesses. Ask how the bank applies the government help after 3 years. Check if applications are open. Check if a shop that only buys and sells can apply.” All scheme amounts matched the reports and the ready answers named no winner.
+- **Tested** — Hindi “मुझे रोज कितना बेचना होगा?” and Gujarati “મારે રોજ કેટલું વેચવું પડશે?” daily-sales ready answers rendered at 360 px with no overflow. The recorded outputs were “तैयार जवाब रोज ₹2,437 बेचने का लक्ष्य रखें। यह महीने में ₹63,337 होता है।” and “તૈયાર જવાબ રોજ ₹2,437 વેચવાનો લક્ષ્ય રાખો. તે મહિનામાં ₹63,337 થાય છે.”
+- **Tested** — The only Codex-run typed Ask-Chat question in Part 2 was “How much must I sell each day?” with an offline intercepted dummy-credential HTTP 400. The route returned HTTP 200, source `ready_made`, reply “Try a ready question. If you want to change an amount, enter it again.” The safe fallback passed. Production ready answers used no chat API calls. Codex made zero live Gemini calls because the real key was unavailable.
+
+## 18 Dec 2026 — Task 7, Jeet's reported live-link recheck
+- **What** — Recorded Jeet's live-link results at https://arth-setu-beta.vercel.app. Time and village name were not recorded.
+- **Tested** — People nearby returned “I can only help you understand your report. Please ask about your report details.” (AI answer). It invented no number, but did not answer the population question. The English ₹2,00,000 what-if repeated the amount, suggested ₹18,00,000 loan, ₹89,459 quarterly payment and ₹3,319 daily sales, and showed neither warning nor safer amount (AI answer). The original report inputs and repayment status were not recorded, so whether those warnings were required is unknown.
+- **Tested** — The joke question redirected to report help (AI answer). The Hindi and Gujarati what-if questions repeated ₹2,00,000 but both returned English (AI answer). The language checks failed.
+- **Pending** — Task 7 stays unticked. The live population answer needs verification, including the chat adapter's missing population value, and both translated typed what-if replies need correction and recheck. The conditional warning and safer-amount case also needs a report with recorded inputs and status.
+
+## 18 Dec 2026 — Task 9, completed Android PDF recheck
+- **What** — Ticked Task 9 after [PR #45](https://github.com/buildwithpriince/arth-setu/pull/45) merged and the print fix was deployed.
+- **Tested** — Jeet inspected the Android PDF: payment toggle gone, map zoom gone, Gujarati letters and ₹ correct, all 28 payment rows present, none cut, and coloured bars present. Codex independently exported the deployed Gujarati A4 PDF at 360 px, verified rows 1–28, retained bars, and confirmed that an opened Leaflet popup close button was hidden in print media.
+
+## 18 Dec 2026 — Task 10, completed read-aloud check
+- **What** — Ticked Task 10 after [PR #46](https://github.com/buildwithpriince/arth-setu/pull/46) merged and [PR #47](https://github.com/buildwithpriince/arth-setu/pull/47) mounted the report summary control.
+- **Tested** — Jeet reported English and Hindi read aloud, Gujarati hidden/unavailable on his phone, Stop works, and no two Listen buttons on that phone. Codex verified native English and Hindi speech starts and stops in the deployed browser, Gujarati hidden without a matching voice, matching fake Gujarati voice playback, and cancellation on language change and unmount.
+- **Affects others** — Codex observed two Listen controls in English and Hindi on a separate browser with matching voices. Prince can decide whether their labels or placement need differentiation. Actual Gujarati speech on a device with a Gujarati voice was not tested.
+
+## 18 Dec 2026 — Task 11, PMEGP portal check
+- **What** — Checked 18 Dec 2026: the application form is accessible. The scheme's continuation approval and the 8 Dec reopening were not confirmed, so rules_checked_on stays 2026-12-16 and PMEGP_STATUS_CHECK stays.
+- **Evidence** — Jeet opened the [New Application form through the PMEGP portal](https://pmegp.msme.gov.in/Home/HomePage); the declaration said applying does not guarantee subsidy and release depends on financial-year funds. He did not submit an application. Jeet also supplied the [28 Oct 2026 MSME PIB release](https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2329819), reporting 25,895 enterprises supported and ₹794.52 crore subsidy in FY 2026-27 through October 2026.
+- **Pending** — Task 11 stays unticked; no PMEGP rules or contracts were changed.
+
+## 18 Dec 2026 — Task 7, final live-link verification
+- **Tested** — Jeet tested https://arth-setu-beta.vercel.app in a browser on 18 Dec 2026. With the app language set to Hindi, the what-if reply came back in Hindi (PASS). With the app language set to Gujarati, the what-if reply came back in Gujarati (PASS).
+- **Tested** — On Farida's example at `/examples`, the chat question “What if I save 10 lakh?” produced an affordability warning and suggested a safer amount (PASS). The answer label was not recorded.
+- **Unconfirmed** — An earlier what-if of ₹2,00,000 on a report Jeet cannot identify showed ₹18,00,000, ₹89,459 and ₹3,319 a day with no warning. Jeet could not reproduce it; the cause is unconfirmed.
+- **Affects others** — Population is missing on the live site. The chat did not invent a number. This data gap is owned by Shivam and Prince and is outside Task 7.

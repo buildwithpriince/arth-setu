@@ -1,4 +1,4 @@
-import { nearestVillage } from './answers';
+import { nearestVillages } from './answers';
 
 // Finds the village a person said. Returns null when no place, or more than one, has exactly this name,
 // because a guess could pick the wrong one. Then the person chooses.
@@ -9,12 +9,12 @@ export async function findSpokenVillage(villages, name) {
   const ours = withThisName(villages);
   if (ours.length > 0) return onlyOne(ours);
   try {
-    // Towns such as Vadodara and Savli are not in our village list, but the search knows them.
+    // Places outside our list, such as towns in other districts. The search knows them.
     const response = await fetch(`/api/villages?q=${encodeURIComponent(name.trim())}`);
     if (!response.ok) return null;
     const found = withThisName((await response.json()).villages);
     // There is a Padra in Rajasthan too. The one near our villages is the one people here mean.
-    return onlyOne(found) ?? onlyOne(found.filter((place) => nearestVillage(villages, place)));
+    return onlyOne(found) ?? onlyOne(found.filter((place) => nearestVillages(villages, place).length > 0));
   } catch (error) {
     console.warn('The spoken village could not be searched.', error);
     return null;

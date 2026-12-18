@@ -1,38 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Icon from '../art/Icon';
 import { useLanguage } from '../language/useLanguage';
-import { findVillages, nearestVillage } from './answers';
+import { findVillages } from './answers';
+import NearMe from './NearMe';
 import styles from './Questions.module.css';
+import VillageButton from './VillageButton';
 
-const LOCATION_WAIT_MS = 10000;
 const SEARCH_DEBOUNCE_MS = 300;
 
-// Asks the phone only after a tap. The place is compared here and never sent anywhere.
-function askPhone(onPlace, onError) {
-  if (!navigator.geolocation) {
-    onError();
-    return;
-  }
-  const found = ({ coords }) => onPlace({ lat: coords.latitude, lon: coords.longitude });
-  navigator.geolocation.getCurrentPosition(found, onError, { timeout: LOCATION_WAIT_MS });
-}
-
-function VillageButton({ village, chosen, onChoose }) {
-  const code = village.village_code || village.code;
-  const chosenCode = chosen?.village_code || chosen?.code;
-  const parts = [village.block, village.district].filter(Boolean);
-  const subtitle =
-    parts.length === 2 && parts[0].toLowerCase() === parts[1].toLowerCase()
-      ? parts[0]
-      : parts.join(', ');
-  return (
-    <button type="button" aria-pressed={code === chosenCode} onClick={() => onChoose(village)}>
-      <b>{village.name}</b>
-      <span>{subtitle}</span>
-    </button>
-  );
+function blockAndDistrict({ block, district }) {
+  const parts = [block, district].filter(Boolean);
+  return parts[0]?.toLowerCase() === parts[1]?.toLowerCase() ? parts[0] : parts.join(', ');
 }
 
 export default function VillageStep({ answers, change, villages, quickVillages, spokenName }) {
@@ -43,7 +22,6 @@ export default function VillageStep({ answers, change, villages, quickVillages, 
   const text = isTyping ? typedText : (answers.village?.name || typedText);
   const [remoteMatches, setRemoteMatches] = useState(null);
   const [searching, setSearching] = useState(false);
-  const [message, setMessage] = useState(null);
   const prefetchedRef = useRef('');
   const isUserTypingRef = useRef(Boolean(spokenName));
 
@@ -105,18 +83,7 @@ export default function VillageStep({ answers, change, villages, quickVillages, 
     setRemoteMatches(null);
     setIsTyping(false);
     setTypedText(village.name);
-    setMessage(null);
     change({ village });
-  };
-
-  const findMe = () => {
-    setMessage('finding_location');
-    const onPlace = (place) => {
-      const village = nearestVillage(villages, place);
-      if (village) choose(village);
-      else setMessage('location_far');
-    };
-    askPhone(onPlace, () => setMessage('location_failed'));
   };
 
   return (
@@ -141,6 +108,7 @@ export default function VillageStep({ answers, change, villages, quickVillages, 
           <VillageButton
             key={`${village.village_code || village.code || village.name}-${index}`}
             village={village}
+            note={blockAndDistrict(village)}
             chosen={answers.village}
             onChoose={choose}
           />
@@ -159,13 +127,7 @@ export default function VillageStep({ answers, change, villages, quickVillages, 
           );
         })}
       </div>
-      <button type="button" className={styles.second} onClick={findMe}>
-        <Icon name="pin" />
-        {t('use_location')}
-      </button>
-      <p className={styles.note} aria-live="polite">
-        {t(message ?? 'location_note')}
-      </p>
+      <NearMe villages={villages} chosen={answers.village} onChoose={choose} />
     </>
   );
 }
