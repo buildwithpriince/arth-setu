@@ -26,7 +26,7 @@
   **Done when:** the numbers match `contracts/chat.response.json`, and bad values are refused.
 - [x] **6. Connect Gemini.** Needs Apurva's `askGemini()`, `buildFacts()` and `checkText()`.
   **Done when:** every test in `chatbot.md` passes, and you've tried the "Ignore your rules" message by hand.
-- [ ] **7. Connect** (6 to 8 pm, with everyone).
+- [x] **7. Connect** (6 to 8 pm, with everyone).
   **Done when:** the chat answers from a real report on the live link.
 - [x] **8. Examples page.** `docs/prd/screens.md`, screen 2.
   **Done when:** one tap opens each report, and all three show the expected result.
