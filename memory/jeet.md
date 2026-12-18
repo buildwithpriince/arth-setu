@@ -95,3 +95,8 @@
 ## 18 Dec 2026 — Task 9, completed Android PDF recheck
 - **What** — Ticked Task 9 after [PR #45](https://github.com/buildwithpriince/arth-setu/pull/45) merged and the print fix was deployed.
 - **Tested** — Jeet inspected the Android PDF: payment toggle gone, map zoom gone, Gujarati letters and ₹ correct, all 28 payment rows present, none cut, and coloured bars present. Codex independently exported the deployed Gujarati A4 PDF at 360 px, verified rows 1–28, retained bars, and confirmed that an opened Leaflet popup close button was hidden in print media.
+
+## 18 Dec 2026 — Task 10, completed read-aloud check
+- **What** — Ticked Task 10 after [PR #46](https://github.com/buildwithpriince/arth-setu/pull/46) merged and [PR #47](https://github.com/buildwithpriince/arth-setu/pull/47) mounted the report summary control.
+- **Tested** — Jeet reported English and Hindi read aloud, Gujarati hidden/unavailable on his phone, Stop works, and no two Listen buttons on that phone. Codex verified native English and Hindi speech starts and stops in the deployed browser, Gujarati hidden without a matching voice, matching fake Gujarati voice playback, and cancellation on language change and unmount.
+- **Affects others** — Codex observed two Listen controls in English and Hindi on a separate browser with matching voices. Prince can decide whether their labels or placement need differentiation. Actual Gujarati speech on a device with a Gujarati voice was not tested.

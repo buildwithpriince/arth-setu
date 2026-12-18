@@ -32,7 +32,7 @@
   **Done when:** one tap opens each report, and all three show the expected result.
 - [x] **9. Save as PDF.** `screens.md`. Build `<SavePdf />` and `app/print.css`.
   **Done when:** a Gujarati PDF saved on an Android phone has correct letters and no cut rows.
-- [ ] **10. Read aloud**, only if time is left. `screens.md`
+- [x] **10. Read aloud**, only if time is left. `screens.md`
 
 ### Friday
 - [ ] **11. Check PMEGP's status** on https://pmegp.msme.gov.in and update `rules_checked_on`.
