@@ -41,9 +41,9 @@ export default function VillageMap({ village, geoData }) {
       el._leaflet_id = null;
     }
 
-    // One canvas for all dots. A city can have thousands, too many separate shapes for a cheap phone.
     const zoom = radiusKm === 5 ? 12 : 11;
-    const map = L.map(el, { scrollWheelZoom: false, preferCanvas: true }).setView([lat, lon], zoom);
+    // Default SVG renderer avoids Leaflet's Canvas _ctx.clearRect race on Strict Mode remounts
+    const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lon], zoom);
     mapRef.current = map;
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
