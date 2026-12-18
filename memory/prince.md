@@ -263,3 +263,11 @@
 - **Tested:** 475 tests pass and 23 are skipped, lint is clean and the app builds. With 2,398 real places copied from the live app, Chhani has 117 kirana shops within 5 km and 602 within 10 km. The map was checked on a computer and a phone size.
 - **Affects others:** Shivam, this changes your `/api/shops` and adds a file in `lib/geo/`. Shop counts in and near the city will go up everywhere, also in the report.
 - **Not done:** Not tried with the real database. The real counts can be a little higher, because the copied places may miss some.
+
+## 18 Dec, 12:00 pm: Listen button on the full report
+- **What:** The full report now shows Jeet's Listen button next to Save as PDF. It reads out the daily sales target, the loan to ask for and, when needed, the safer amount.
+- **Why this way:** Jeet built the button in `components/extras/`, but no page used it. The report page is mine, so I added it there. It gets a lighter outline look so Save as PDF stays the main button.
+- **Files:** components/report/FullReport.jsx, components/report/Report.module.css
+- **Tested:** 485 tests pass and 23 are skipped, lint is clean and the app builds.
+- **Affects others:** Jeet, your `ReadAloud` is now on screen. It hides itself when the phone has no voice for the chosen language.
+- **Not done:** Not heard on a real phone yet. Not checked how it looks in the browser.
