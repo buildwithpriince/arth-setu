@@ -109,3 +109,5 @@
 ## 18 Dec 2026 — Task 7, final live-link verification
 - **Tested** — Jeet tested https://arth-setu-beta.vercel.app in a browser on 18 Dec 2026. With the app language set to Hindi, the what-if reply came back in Hindi (PASS). With the app language set to Gujarati, the what-if reply came back in Gujarati (PASS).
 - **Tested** — On Farida's example at `/examples`, the chat question “What if I save 10 lakh?” produced an affordability warning and suggested a safer amount (PASS). The answer label was not recorded.
+- **Unconfirmed** — An earlier what-if of ₹2,00,000 on a report Jeet cannot identify showed ₹18,00,000, ₹89,459 and ₹3,319 a day with no warning. Jeet could not reproduce it; the cause is unconfirmed.
+- **Affects others** — Population is missing on the live site. The chat did not invent a number. This data gap is owned by Shivam and Prince and is outside Task 7.
