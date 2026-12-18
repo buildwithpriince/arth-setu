@@ -58,12 +58,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('stays hidden without speech support or a voice for the selected language', () => {
+test('stays hidden without speech support or a voice that can say the language', () => {
   expect(render()).toBeNull();
-  voices = [{ lang: 'hi-IN' }, { lang: 'en-IN' }];
+  voices = [{ lang: 'en-IN' }, { lang: 'en-US' }];
   expect(render()).toBeNull();
   delete window.speechSynthesis;
   expect(render()).toBeNull();
+});
+
+test('reads Gujarati with a Hindi voice, in Hindi letters, when there is no Gujarati voice', () => {
+  const hindi = { lang: 'hi-IN' };
+  voices = [{ lang: 'en-IN' }, hindi];
+  render().props.onClick();
+  const [{ text, voice }] = speech.speak.mock.calls[0];
+  expect(voice).toBe(hindi);
+  expect(text).not.toMatch(/[઀-૿]/);
+  expect(text).toMatch(/[ऀ-ॿ]/);
 });
 
 test('handles a delayed matching voice and toggles a native button from Listen to Stop', () => {

@@ -3,12 +3,14 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLanguage } from '@/components/language/useLanguage';
 import { formatRupees } from '@/components/formatRupees.js';
-import { formatForSpeech, pickVoice } from '@/lib/advice/speech.js';
+import { chooseSpeech } from '@/components/language/voice.js';
+import { formatForSpeech } from '@/lib/advice/speech.js';
 import { getReadyAnswer } from '@/lib/chat/ready-made.js';
 
-function voiceFor(language) {
+// Most computers have no Gujarati voice, so a Hindi voice may read Gujarati (see voice.js).
+function speechFor(language, text) {
   const voices = globalThis.window?.speechSynthesis?.getVoices() ?? [];
-  return pickVoice(voices.filter(({ lang }) => lang?.toLowerCase().split('-')[0] === language), language);
+  return chooseSpeech(voices, language, text);
 }
 
 function subscribeToVoices(notify) {
@@ -78,15 +80,15 @@ export default function ReadAloud({ plan }) {
   const { language, t } = useLanguage('advice');
   const { t: chat } = useLanguage('chat');
   const { t: screens } = useLanguage('screens');
-  const hasVoice = useSyncExternalStore(subscribeToVoices, () => Boolean(voiceFor(language)), () => false);
+  const hasVoice = useSyncExternalStore(subscribeToVoices, () => Boolean(speechFor(language)), () => false);
   const { speaking, play, stop } = usePlayback(language);
 
   if (!plan || !hasVoice) return null;
 
   function toggle() {
     if (speaking) return stop();
-    const voice = voiceFor(language);
-    if (voice) play(summary(plan, chat, screens, language), voice);
+    const choice = speechFor(language, summary(plan, chat, screens, language));
+    if (choice) play(choice.text, choice.voice);
   }
 
   return <button type="button" onClick={toggle}>{t(speaking ? 'stop_listening' : 'listen_advice')}</button>;
