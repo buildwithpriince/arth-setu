@@ -271,3 +271,11 @@
 - **Tested:** 485 tests pass and 23 are skipped, lint is clean and the app builds.
 - **Affects others:** Jeet, your `ReadAloud` is now on screen. It hides itself when the phone has no voice for the chosen language.
 - **Not done:** Not heard on a real phone yet. Not checked how it looks in the browser.
+
+## 18 Dec, 12:40 pm: Clear Gujarati voice, and the Listen button in Gujarati
+- **What:** Gujarati now uses a Gujarati voice when the phone has one. If not, a Hindi voice reads it, after each Gujarati letter is changed to the same Hindi letter. An English voice never reads Hindi or Gujarati. The clearer "Natural", "Online" and "Google" voices come first.
+- **Why this way:** Most computers have no Gujarati voice. The area tips then fell back to an English voice, which gave an English tone. The report button looked only for a Gujarati voice, so it hid. The two scripts sit 0x180 apart in Unicode, so the change is one subtraction per letter, with no new package.
+- **Files:** components/language/voice.js and its test, components/area/Tips.jsx, components/extras/ReadAloud.jsx and its test
+- **Tested:** 492 tests pass and 23 are skipped, lint is clean. In the browser in Gujarati: with only English voices both Listen buttons hide; with a pretend Hindi voice both show and send Hindi letters to it.
+- **Affects others:** Jeet, I changed your `ReadAloud.jsx` and its test (Prince agreed). It now uses `chooseSpeech` from `components/language/voice.js`. Apurva, `pickVoice` in `lib/advice/speech.js` is no longer used by these two buttons.
+- **Not done:** Not heard on a real phone. A Hindi voice still gives a Hindi accent to Gujarati words.
