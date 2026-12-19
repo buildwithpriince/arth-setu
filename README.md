@@ -4,152 +4,302 @@ A rural business feasibility and financial roadmap application for first-time en
 
 **Code calculates. AI explains. Every number shows its source.**
 
-## The Problem
+ArthSetu helps aspiring shop owners check local competition and nearby landmarks, estimate a realistic loan and daily sales target, compare government schemes, and generate a shareable, print-ready business report—without relying on an LLM for math.
+
+## Table of Contents
+- [The Problem & Target Audience](#the-problem--target-audience)
+- [Our Approach (Deterministic-First Architecture)](#our-approach-deterministic-first-architecture)
+- [Features & How They Work](#features--how-they-work)
+- [User Journey](#user-journey)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [API Reference](#api-reference)
+- [Database Schema Overview](#database-schema-overview)
+- [Local Setup & Environment Variables](#local-setup--environment-variables)
+- [Data Pipeline & Import Scripts](#data-pipeline--import-scripts)
+- [Testing, Linting & Verification](#testing-linting--verification)
+- [Troubleshooting](#troubleshooting)
+- [Documentation & Data Credits](#documentation--data-credits)
+- [Limits](#limits)
+
+---
+
+## The Problem & Target Audience
+
+### The Problem
 Government schemes lend first-time rural entrepreneurs up to 90% of a business's starting cost, yet many still struggle after opening. Before taking a loan, they often have to guess local demand and nearby competition, navigate confusing scheme rules, and commit to repayments without knowing the daily sales needed to pay the loan back.
 
-## Target Audience
-- First-time small business owners and aspiring rural entrepreneurs in the Vadodara district (including areas using a basic Android phone and preferring Gujarati or Hindi, as well as English).
+### Target Audience
+- First-time small business owners and aspiring rural entrepreneurs in the Vadodara district (including users on basic Android phones who prefer Gujarati or Hindi, as well as English).
 - Mentors and advisors helping them compare loan options and plan a realistic shop or service business.
 
-## Our Approach
-1. **Deterministic calculations first**: Village and distance lookups (`lib/geo/`), nearby shop and demand-anchor counts, loan repayment schedules (`lib/finance/`), and government scheme rules (`lib/schemes/`) run in server-side JavaScript—never guessed by an LLM.
-2. **Traceable sources for every number**: Each figure is tied to its dataset or formula—Overture Maps Places stored in Supabase, DataMeet and WorldPop village data, or deterministic finance and scheme rules. User-entered numbers are kept separate from mapped data.
-3. **AI strictly for explanation, with checked fallbacks**: Google Gemini (`lib/advice/`, `lib/chat/`) is used only to explain calculated results, answer "what if" questions around our code's math, or extract structured planner inputs from voice transcripts. Replies pass validation checks (`lib/advice/check.js`, `lib/chat/shape.js`), and ready-made fallback replies (`ready-made.js`) are returned whenever Gemini is unavailable or a check fails.
+---
+
+## Our Approach (Deterministic-First Architecture)
+
+1. **Deterministic calculations first**: Village/distance lookups (`lib/geo/`), shop and demand-anchor counts, loan repayment schedules (`lib/finance/`), and government scheme rules (`lib/schemes/`) run strictly in server-side JavaScript—never guessed by an LLM.
+2. **Traceable sources for every number**: Each figure links to its dataset or formula (Overture Maps Places stored in Supabase, DataMeet and WorldPop village data, or deterministic finance and scheme rules).
+3. **Guarded AI explanations & checked fallbacks**: Google Gemini (`lib/advice/gemini.js`) is used only to explain calculated facts, answer "what if" questions around our code's math, or extract structured planner inputs from voice transcripts. Outputs are validated with Zod schemas and checks (`lib/advice/check.js`, `lib/chat/shape.js`), with blank-filling (`fillBlanks`) for calculated numbers. Whenever Gemini is unconfigured, times out, or fails a check, deterministic fallback replies (`lib/advice/ready-made.js`, `lib/chat/ready-made.js`) are returned.
+4. **Honest data separation**: User-entered shop counts (`"Shops you told us about"`) are visually separated from mapped POI counts. Empty map results display `"No shops on the map"` rather than `"no shops"`.
+
+---
 
 ## Features & How They Work
 
 ### 1. Village Lookup & High-Accuracy GPS Location
 - **Input**: Village name search query (`q`) or browser geolocation (`lat`, `lon`, `accuracy`).
-- **How it works**: `components/start/VillageStep.jsx` calls `navigator.geolocation.getCurrentPosition` with `{ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }` and warns if accuracy is coarser than `3000` m. `GET /api/villages` queries Supabase `villages` (with a bounding-box filter before `.limit(2000)`) or falls back to `data/villages_vadodara.csv`, sorting matches by ascending Haversine distance (`lib/geo/haversine.js`). Name searches fall back to Photon or Nominatim if local results are sparse.
-- **Output**: Matching village list with `village_code`, coordinates, and `distance_km`.
+- **Processing**: `components/start/VillageStep.jsx` calls `navigator.geolocation.getCurrentPosition` with `{ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }` and clears any stale saved village before running. `GET /api/villages` queries Supabase `villages` with a `lat`/`lon` bounding-box filter before `.limit(2000)` (or falls back to `data/villages_vadodara.csv`) and sorts matches by ascending Haversine distance (`lib/geo/haversine.js`). Name searches fall back to Photon (`photon.komoot.io/api/`) or Nominatim if local matches are sparse.
+- **Output**: Matching villages with `village_code`, coordinates, and `distance_km`.
+- **Fallback / Edge Cases**: If browser accuracy is coarser than `3000` m (common on desktop Wi-Fi/ISP geolocation), the UI warns with `location_coarse` and asks the user to pick manually instead of locking onto a coarse point. Denied/failed GPS shows inline errors (`location_denied`, `location_failed`, `location_far`) and never substitutes a fake village.
 
 ### 2. Nearby Shop & Demand-Anchor Analysis
-- **Input**: Selected `village_code` or coordinates (`lat`, `lon`), business `category`, and optional user-entered count of similar shops.
-- **How it works**: `GET /api/shops` is Supabase-only (no live Overpass calls). It checks `region_geo_cache` first (exact `geo_hash`, then nearby `<= 3 km`), then queries `shops` (Overture Maps Places & Foursquare data) within a 10 km bounding box for competitors and demand anchors (`anchor_school`, `anchor_health`, `anchor_market`, plus legacy tags). It deduplicates POIs, partitions by 5 km and 10 km Haversine radius, runs DBSCAN clustering (`lib/geo/dbscan.js`), and attaches `people_5km`, `people_10km`, and `people_year` from `villages`.
-- **Output**: Mapped 5 km/10 km counts, demand anchors, map clusters, population estimates, and honest empty states (`"No shops on the map"` / `supabase_empty`), kept visually separate from user-entered counts.
+- **Input**: `village_code` or coordinates (`lat`, `lon`), business `category`, and optional user-entered count of similar shops.
+- **Processing**: `GET /api/shops` is **Supabase-only** (no live Overpass calls). It first checks `region_geo_cache` (exact `geo_hash`, then nearest non-empty row for the same `category` within `lat ± 0.03`, `lon ± 0.03`, Haversine `<= 3 km`). If missed, it queries `shops` (Overture Maps Places & Foursquare data) within `lat ± 0.09`, `lon ± 0.10` for competitor categories (`retail`, `dairy`, `textiles`, `mill`, `repair`) and demand anchors (`anchor_school`, `anchor_health`, `anchor_market`, plus legacy tags). It deduplicates POIs, partitions by `5 km` and `10 km` Haversine radius, runs pure-JS DBSCAN clustering (`lib/geo/dbscan.js`, `clusterRadiusKm = 1.2`, `minSamples = 2`), classifies coverage (`lib/geo/classify.js`), and attaches `people_5km`, `people_10km`, and `people_year` from `villages`.
+- **Output**: `competitors_5km`, `competitors_10km`, `demand_anchors_10km`, `clusters`, `osm_coverage_level`, population fields, and `data_source` (`cached_fresh`, `supabase_primary`, `supabase_fallback`, or `supabase_empty`).
+- **Fallback / Edge Cases**: If no rows exist in Supabase, returns empty arrays with `data_source: "supabase_empty"` and displays `"No shops on the map"`. `AreaReport.jsx` shows a loading state while fetching instead of flashing `0`. `VillageMap.jsx` fits the Leaflet map bounds to the active `5 km` or `10 km` ring (guarded for React Strict Mode).
 
 ### 3. Financial Roadmap & Loan Planner
-- **Input**: Business category, savings, project cost, and optional sales/cost inputs.
-- **How it works**: `POST /api/finance/plan` validates input with `planInput` (Zod) and calls `buildPlan()` (`lib/finance/`), computing loan limits, interest rates, quarterly payment schedules, and the monthly/daily sales needed to repay.
-- **Output**: Structured loan summary, quarterly repayment schedule, and affordability/daily-sales targets.
+- **Input**: `margin` (savings in whole rupees, `1,000`–`1,00,00,000`), `category` (6 supported businesses), optional `profit_per_100` (`> 0` to `100`) and `monthly_fixed_cost` (`>= 0`, provided together or neither), optional `expected_monthly_sales` (`>= 0`), and `interest_only_mode` (`pay` or `capitalise`, default `pay`).
+- **Processing**: `POST /api/finance/plan` validates with `planInput` (`lib/finance/input.js`, Zod) and runs `buildPlan()` (`lib/finance/index.js`). Project cost is `10 × savings` (10% own money, 90% loan), capped by the matching scheme limit (`lib/finance/schemes.js`). Annual interest rates are stored as whole numbers in basis points (`650` = `6.5%`, `800` = `8.0%`).
+- **Output**: Selected scheme, loan amount, quarterly repayment schedule (`lib/finance/schedule.js`), and monthly/daily sales needed to repay (`lib/finance/sales.js`).
+- **Fallback / Edge Cases**: Invalid JSON or out-of-range fields return HTTP `400` with a plain-language message.
 
 ### 4. Government Scheme Comparison
-- **Input**: Project cost, own money (savings), and bank interest rate.
-- **How it works**: `POST /api/finance/compare` validates input with `compareInput` (Zod) and runs `compareSchemes()` (`lib/schemes/`) using deterministic rules for the configured schemes.
-- **Output**: Side-by-side comparison of eligible loan options and repayment terms.
+- **Input**: Project cost, own money (`margin`), and bank interest rate (default `12%`, `lib/schemes/rules.js`).
+- **Processing**: `POST /api/finance/compare` validates with `compareInput` (`lib/schemes/input.js`) and executes `compareSchemes()` (`lib/schemes/compare.js`) using deterministic rules.
+- **Output**: Side-by-side comparison of the configured schemes:
 
-### 5. AI Chat Helper & Voice Input
-- **Input**: User question (including "what if" scenarios) or spoken transcript in `en`, `gu`, or `hi`.
-- **How it works**: Browser speech input uses `SpeechRecognition` / `webkitSpeechRecognition` (`components/start/speech.js`), and `POST /api/voice/extract` parses transcripts into structured planner inputs via `extractVoiceInputs()` (`lib/advice/voice.js`). `POST /api/chat` runs `answerChat()` (`lib/chat/`), pairing Gemini (`askGemini`) with deterministic calculations (`buildFacts`, `compareSchemes`, `lib/chat/what-if.js`), blank-filling (`fillBlanks`), and validation (`checkText`).
-- **Output**: Checked reply grounded in calculated numbers, or a ready-made fallback (`ready-made.js`) when Gemini is unavailable or a check fails.
+| Scheme | Max Project Cost | Max Loan | Own Money | Gov. Help / Subsidy | Interest (p.a.) | Repayment Term (Interest-Only Included) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Micro Finance Scheme** | ₹1,40,000 | ₹1,25,000 | 10% | — | 6.5% (`650`) | 3 yrs / 12 quarters (1 qtr) |
+| **Term Loan Scheme** | ₹50,00,000 | ₹45,00,000 | 10% | — | 8.0% (`800`) | 7 yrs / 28 quarters (2 qtrs) |
+| **PM Mudra Loan** | — | ₹10,00,000 | 20% (0% up to ₹50,000) | — | Bank rate | 5 yrs / 20 qtrs (2 qtrs); 7 yrs / 28 qtrs (4 qtrs) above ₹5,00,000 |
+| **PMEGP** | ₹20,00,000 (sell) / ₹50,00,000 (make) | — | 10% (5% special) | 25% (35% special) | Bank rate | 7 yrs / 28 quarters (2 qtrs) |
 
-### 6. Multilingual UI (`en`, `gu`, `hi`)
+### 5. AI Chat Helper & "What If" Questions
+- **Input**: User question, current report facts, language, and optional conversation history.
+- **Processing**: `POST /api/chat` delegates to `answerChat()` (`lib/chat/index.js`) with injected dependencies (`askGemini`, `buildFacts`, `checkText`, `fillBlanks`, `compareSchemes`). "What if" numeric changes are detected and recalculated in code (`lib/chat/what-if.js`).
+- **Output**: Checked reply grounded in calculated figures.
+- **Fallback / Edge Cases**: If Gemini is unconfigured, errors, or fails validation checks, `lib/chat/ready-made.js` supplies a deterministic reply.
+
+### 6. Voice Input & Transcript Extraction
+- **Input**: Spoken audio via browser `SpeechRecognition` / `webkitSpeechRecognition` (`components/start/speech.js`), producing a text transcript (`1`–`500` chars) and language (`en`, `hi`, `gu`).
+- **Processing**: `POST /api/voice/extract` validates input with Zod and calls `extractVoiceInputs()` (`lib/advice/voice.js`).
+- **Output**: Structured planner input fields extracted from the transcript.
+- **Fallback / Edge Cases**: Invalid payloads return HTTP `400`; extraction failures return HTTP `500` with a clear error message.
+
+### 7. Multilingual UI (`en`, `gu`, `hi`)
 - **Input**: Selected language (`en`, `gu`, or `hi`).
-- **How it works**: UI strings, labels, and fallback messages are stored per language under `messages/en/`, `messages/gu/`, and `messages/hi/`, consumed via `components/language/`.
-- **Output**: Localized interface, area report labels, advice, and chat replies.
+- **Processing**: Translations live under `messages/{en,gu,hi}/{advice,chat,screens}.json` and are loaded via `components/language/`.
+- **Output**: Localized UI labels, area report text, scheme details, advice, and chat fallbacks.
 
-### 7. Report Generation & Print-Ready PDF Export
-- **Input**: Full planner answers, language, and village details.
-- **How it works**: `POST /api/report` validates input with Zod, combines `buildPlan()`, `compareFor()`, `GET /api/shops`, `buildReport()` (`lib/advice/`), and saves the report via `saveReport()`. Saved reports load via `GET /api/report/[id]`. PDF export triggers `window.print()` (`components/extras/SavePdf.jsx`) with print styles (`app/print.css`).
-- **Output**: Shareable report ID/link, full business report, and print-ready PDF via the browser dialog.
+### 8. Full Report Generation, Shareable Links & Print-Ready PDF Export
+- **Input**: Complete planner answers, language, and village details.
+- **Processing**: `POST /api/report` validates with Zod, combines `buildPlan()`, `compareFor()`, `GET /api/shops`, and `buildReport()` (`lib/advice/`), then persists the report via `saveReport()` (`lib/advice/save.js`) to Supabase `reports`. Saved reports are loaded with `GET /api/report/[id]`. PDF export invokes `window.print()` (`components/extras/SavePdf.jsx`) using `app/print.css`.
+- **Output**: Full business report, shareable report ID/link, and print-ready PDF via the browser dialog.
+
+---
 
 ## User Journey
-1. **Pick a language** (`en`, `gu`, or `hi`) on `/`, or open a ready-made sample on `/examples`.
-2. **Choose a village** by searching its name or tapping **"Use my location"** (high-accuracy GPS, with a warning if the browser only returns an approximate network location).
-3. **Enter business details**—category, savings, project cost, and optional sales/cost figures (or speak them using voice input).
-4. **Review the Area Report** (`/report/area`) showing mapped competitors within 5 km and 10 km, demand anchors, population estimates, and your own shop count kept separate from map data.
-5. **Compare schemes & check repayment** (`/schemes`, `/report`) to see eligible loan options, quarterly payment schedules, and the daily sales needed to repay.
-6. **Generate, ask, and save** (`/report/full`): view the full report with checked Gemini or ready-made advice, ask follow-up "what if" questions in chat, and export a PDF via `window.print()`.
+1. **Pick a language** (`en`, `gu`, or `hi`) on `/`, or open a one-tap sample on `/examples`.
+2. **Choose a village** by searching its name or tapping **"Use my location"** (high-accuracy GPS, with an accuracy warning if the browser returns a coarse network location).
+3. **Enter business details**: business category, savings, project cost, and optional sales/cost figures (or speak them via voice input).
+4. **Review the Area Report** (`/report/area`): mapped competitors within 5 km and 10 km, demand anchors, population estimates, and the Leaflet radius map—with user-entered shop counts separated from mapped data.
+5. **Compare schemes & check repayment** (`/schemes`, `/report`): eligible loan options, quarterly repayment schedules, and the daily sales needed to repay.
+6. **Generate, ask, and save** (`/report/full`): view the full report with checked Gemini or ready-made advice, ask follow-up "what if" questions in chat, and save/print a PDF via `window.print()`.
+
+---
 
 ## Tech Stack
-- **Web framework**: Next.js 16 (App Router), React 19, plain JavaScript & CSS
-- **Database & cache**: Supabase (`@supabase/supabase-js`), Upstash Redis (`@upstash/redis`)
-- **AI & validation**: Google Gemini (`@google/genai`), Zod (`zod`), `server-only`
-- **Maps & data pipeline**: Leaflet (`leaflet`, `react-leaflet`) with OpenStreetMap map tiles, Python & DuckDB scripts for extracting and filtering Overture Maps Places data
-- **Testing & linting**: Vitest (`vitest`), ESLint (`eslint`, `eslint-config-next`)
+- **Frontend**: Next.js `16.5.2` (App Router), React `19.3.1`, plain JavaScript & CSS (`app/print.css`, CSS Modules)
+- **Backend / API**: Next.js Route Handlers (`app/api/`), `server-only` (`0.0.1`)
+- **Database / Cache**: Supabase (`@supabase/supabase-js` `2.120.1`), Upstash Redis (`@upstash/redis` `1.41.1`, optional)
+- **AI / Validation**: Google Gemini (`@google/genai` `3.10.0`), Zod (`zod` `4.6.7`)
+- **Maps / Data Pipeline**: Leaflet (`leaflet` `1.9.4`, `react-leaflet` `5.0.0`) with OpenStreetMap map tiles; Python + DuckDB scripts for extracting and filtering Overture Maps Places data
+- **Testing / Linting**: Vitest (`vitest` `5.1.2`), ESLint (`eslint` `10`, `eslint-config-next` `16.5.2`)
+
+---
 
 ## Project Structure
 ```
-app/          Next.js App Router pages (/, /about, /examples, /report, /schemes) and API routes (app/api/)
-components/   UI modules (area, art, chat, extras, home, language, payments, report, schemes, start)
-lib/          Core logic (advice, chat, finance, geo, schemes) and server database client (db.js)
-data/         Local reference datasets (villages and places CSVs, demo cases)
-messages/     UI translations in English (en), Gujarati (gu), and Hindi (hi)
-scripts/      Python/DuckDB Overture Maps pipeline and Node data import/seed utilities
-supabase/     Database schema and migration SQL files
-contracts/    Shared JSON/data shape contracts
-docs/         Product specs, data contracts, plain-language guide, and contributor notes
+app/
+  page.js                 Home & guided question flow
+  about/                  About page
+  examples/               One-tap example scenarios
+  schemes/                Scheme comparison page
+  report/                 Report summary (/report), area report (/report/area), full report (/report/full)
+  api/                    REST route handlers (health, villages, shops, finance, report, chat, voice)
+  print.css               Print-to-PDF stylesheet
+components/
+  start/                  VillageStep, BusinessStep, SavingsStep, LoanSheet, speech.js, useAnswers.js
+  area/                   AreaReport, VillageMap (Leaflet), Tips, around.js, tip-lists.js
+  payments/               PaymentPicker
+  report/                 BudgetSplit, PaymentChart, PaymentTable, ReportFrame, reportForChat.js
+  schemes/                Scheme comparison UI and compareFor.js
+  chat/                   ChatWindow and chat UI
+  extras/                 SavePdf.jsx (window.print())
+  language/               Language selector and translation loader
+  home/, art/             Landing page components and SVG icons
+lib/
+  db.js                   Server-only Supabase client
+  geo/                    haversine.js, dbscan.js, classify.js, overpass.js
+  finance/                index.js, input.js, plan.js, sales.js, schedule.js, schemes.js, budget-examples.js
+  schemes/                index.js, input.js, compare.js, rules.js
+  advice/                 index.js, gemini.js, facts.js, check.js, prompt.js, ready-made.js, save.js, shape.js, voice.js
+  chat/                   index.js, adapter-facts.js, history.js, prompt.js, ready-made.js, shape.js, what-if.js
+data/
+  villages_vadodara.csv   Derived DataMeet village reference data
+  places_vadodara.csv     Towns and city areas reference data
+  demo-cases.json         Sample planner scenarios
+messages/
+  en/, gu/, hi/           advice.json, chat.json, screens.json per language
+scripts/
+  extract-overture-places.py      DuckDB extraction from Overture Maps S3 release
+  filter-overture.py              DuckDB category mapping & filtering
+  import-overture-to-supabase.mjs Batched upsert into Supabase shops table
+  seed-demo-geo.mjs               Optional demo village geo cache seeder
+  add_population.py               Population enrichment helper
+  build-memory.mjs                Team memory utility
+supabase/
+  schema.sql              Core tables & RLS policies
+  geo_cache_migration.sql region_geo_cache & village columns migration
+  scheme_tables.sql       scheme_configs & alternative_scheme_configs tables + seed rows
+contracts/                Shared JSON request/response contract fixtures
+docs/                     PRD.md, CONTRACTS.md, WORDS.md, and docs/prd/ specs
 ```
 
-For product specs, data shapes, and contributor rules, see `docs/PRD.md`, `docs/CONTRACTS.md`, and `AGENTS.md`.
+---
 
-## API Routes
-| Endpoint | Method | Purpose |
+## API Reference
+
+| Endpoint | Method | Key Inputs | Key Outputs | Backing Module |
+| --- | --- | --- | --- | --- |
+| `/api/health` | `GET` | — | `{ status: "ok" }` | `app/api/health/route.js` |
+| `/api/villages` | `GET` | `q` (search) or `lat`, `lon`, `radius_km` (default `15`) | `{ villages: [{ village_code, name, block, district, state, lat, lon, distance_km?, source }] }` | `lib/db.js`, `components/home/villages.js`, `lib/geo/haversine.js` |
+| `/api/shops` | `GET` | `lat`, `lon` (or `village_code`), `category`, optional `user_count` | `competitors_5km`, `competitors_10km`, `demand_anchors_10km`, `clusters`, `osm_coverage_level`, `people_5km`, `people_10km`, `people_year`, `data_source` | `lib/db.js`, `lib/geo/` |
+| `/api/finance/plan` | `POST` | `margin`, `category`, optional `profit_per_100`, `monthly_fixed_cost`, `expected_monthly_sales`, `interest_only_mode` | Loan summary, quarterly schedule, monthly/daily sales needed | `lib/finance/` |
+| `/api/finance/compare` | `POST` | Project cost, own money, bank interest rate | Side-by-side comparison across configured schemes | `lib/schemes/` |
+| `/api/report` | `POST` | Full planner inputs, `language`, `village_code`, optional `village_name`/`block_name` | Saved report ID and full report payload | `lib/finance/`, `lib/schemes/`, `app/api/shops/route.js`, `lib/advice/` |
+| `/api/report/[id]` | `GET` | Route param `id` (UUID) | Saved report JSON or error status | `lib/advice/save.js` |
+| `/api/chat` | `POST` | User message, report facts, language, history | Checked explanation or "what if" reply | `lib/chat/`, `lib/advice/`, `lib/schemes/` |
+| `/api/voice/extract` | `POST` | `{ transcript, language }` (`en` \| `hi` \| `gu`) | Extracted planner input fields | `lib/advice/voice.js` |
+
+**Endpoint notes**:
+- `/api/villages`: Returns HTTP `400` on invalid `lat`/`lon`. Uses a bounding-box filter in Supabase before `.limit(2000)` and sorts ascending by `distance_km`. Falls back to `data/villages_vadodara.csv` if Supabase returns no rows, then Photon/Nominatim for remote lookup.
+- `/api/shops`: **Supabase-only** (never calls Overpass). Selects only `osm_id, name, category, raw_type, lat, lon, confidence, source` from `shops` (never phone numbers or emails). Returns `data_source: "supabase_empty"` with empty arrays when nothing matches.
+- `/api/report`: Returns HTTP `400` on invalid inputs and falls back to ready-made advice when Gemini is unavailable or fails checks.
+- `/api/chat`: Returns ready-made replies when Gemini fails or rejects credentials (`reason: 'model_request'`).
+
+---
+
+## Database Schema Overview
+
+All tables enable Row Level Security (RLS) with `anon` and `authenticated` revoked—only server-side code using `SUPABASE_SECRET_KEY` (`service_role`) accesses them.
+
+| SQL File | Table | Purpose & Key Columns |
 | --- | --- | --- |
-| `/api/health` | `GET` | Health check for the server and configured services |
-| `/api/villages` | `GET` | Search villages by name (`q`) or find nearest villages by coordinates (`lat`, `lon`) |
-| `/api/shops` | `GET` | Query nearby competitors, demand anchors, and village population from Supabase |
-| `/api/finance/plan` | `POST` | Calculate loan terms, payment schedule, and daily sales needed to repay |
-| `/api/finance/compare` | `POST` | Compare eligible government loan schemes side by side |
-| `/api/report` | `POST` | Generate and save a business report with checked AI or ready-made advice |
-| `/api/report/[id]` | `GET` | Load a saved report by ID |
-| `/api/chat` | `POST` | Answer user questions using calculated results and checked AI replies |
-| `/api/voice/extract` | `POST` | Extract structured planner inputs from a voice transcript |
+| `supabase/schema.sql` | `villages` | Village lookup & population: `village_code` (PK), `name`, `block`, `lat`, `lon`, `people_5km`, `people_10km`, `people_year` (+ `villages_name_idx`) |
+| `supabase/schema.sql` | `shops` | Saved POIs & demand anchors: `osm_id` (PK), `category` (`dairy`, `retail`, `textiles`, `mill`, `repair`, `other`), `name`, `lat`, `lon`, `fetched_at` (+ `shops_place_idx`) |
+| `supabase/schema.sql` | `area_rates` | Usual profit per ₹100 by category & area type (`near_city` / `rural`), with `source` and `collected_on` |
+| `supabase/schema.sql` | `prices` | Reference item price ranges (`low`, `high`) by category with `source` and `source_url` |
+| `supabase/schema.sql` | `reports` | Saved reports: `id` (UUID PK), `language` (`en` \| `hi` \| `gu`), `inputs` (jsonb), `result` (jsonb), `created_at` |
+| `supabase/geo_cache_migration.sql` | `villages` (alter) | Adds `district`, `state`, and `source` columns |
+| `supabase/geo_cache_migration.sql` | `region_geo_cache` | Precomputed geo results: `geo_hash` (PK), `region_label`, `category`, `lat`, `lon`, `competitors_5km`, `competitors_10km`, `demand_anchors_10km`, `clusters`, `osm_coverage_level`, `niche_classification`, `source`, `retrieved_at` |
+| `supabase/scheme_tables.sql` | `scheme_configs` | Display reference for `micro_finance` and `term_loan` (calculations use `lib/finance/schemes.js`) |
+| `supabase/scheme_tables.sql` | `alternative_scheme_configs` | Display reference for `mudra` and `pmegp` (calculations use `lib/schemes/rules.js`) |
 
-## Local Setup
-**Prerequisites**: Node.js and npm. Python with `duckdb` is only needed if you run the Overture Maps extraction/filtering scripts.
+---
 
+## Local Setup & Environment Variables
+
+### Prerequisites
+- Node.js and npm
+- Python with `duckdb` (only needed if running `scripts/extract-overture-places.py` or `scripts/filter-overture.py`)
+
+### Setup Commands
 ```powershell
 npm install
 Copy-Item .env.example .env.local   # PowerShell (macOS/Linux: cp .env.example .env.local)
 # Fill in .env.local with your own keys. Never commit .env.local.
 npm run dev
 ```
-Open `http://localhost:3000`. Run a production build with `npm run build` and tests with `npm test`.
+Open `http://localhost:3000`.
 
-## Environment Variables
-All server variables are listed in `.env.example` (none may start with `NEXT_PUBLIC_`):
+### Environment Variables (from `.env.example`)
+None of these may start with `NEXT_PUBLIC_`, so secrets stay strictly on the server.
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `SUPABASE_URL` | Yes | Supabase project URL for server-side database access |
-| `SUPABASE_SECRET_KEY` | Yes | Supabase secret key (`sb_secret_...`), used only on the server |
-| `GEMINI_API_KEY` | Optional | Google Gemini API key for AI advice, chat, and voice extraction (falls back to ready-made replies when missing) |
-| `GEMINI_MODEL` | Optional | Exact name of the Gemini Flash model to use |
-| `OVERPASS_URL` | Optional | OpenStreetMap Overpass endpoint (kept configurable for data scripts) |
-| `OVERPASS_USER_AGENT` | Optional | App identifier sent to Overpass/Photon/Nominatim endpoints |
-| `UPSTASH_REDIS_REST_URL` | Optional | Upstash Redis REST URL for optional caching |
-| `UPSTASH_REDIS_REST_TOKEN` | Optional | Upstash Redis REST token for optional caching |
+| Variable | Required | Purpose | Fallback / Default |
+| --- | --- | --- | --- |
+| `SUPABASE_URL` | Yes | Supabase project URL | Required for DB reads/writes |
+| `SUPABASE_SECRET_KEY` | Yes | Supabase secret key (`sb_secret_...`) | Required for server-side DB access |
+| `GEMINI_API_KEY` | Optional | Google Gemini API key | Falls back to ready-made advice/chat replies |
+| `GEMINI_MODEL` | Optional | Exact Gemini Flash model name | Required only when using live Gemini |
+| `OVERPASS_URL` | Optional | Overpass endpoint (default in `.env.example`: `https://overpass-api.de/api/interpreter`) | Used only by optional data scripts; `/api/shops` is Supabase-only |
+| `OVERPASS_USER_AGENT` | Optional | App identifier sent to Overpass/Photon/Nominatim | Falls back to built-in user agent |
+| `UPSTASH_REDIS_REST_URL` | Optional | Upstash Redis REST URL | App runs without Redis when empty |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional | Upstash Redis REST token | App runs without Redis when empty |
 
-## Database & Data Pipeline
-Run these SQL files in the Supabase SQL Editor to create the required tables:
-1. `supabase/schema.sql`
-2. `supabase/geo_cache_migration.sql`
-3. `supabase/scheme_tables.sql`
+---
 
-Data pipeline scripts in `scripts/`:
+## Data Pipeline & Import Scripts
+
+1. **Apply SQL schemas** in the Supabase SQL Editor in order:
+   - `supabase/schema.sql`
+   - `supabase/geo_cache_migration.sql`
+   - `supabase/scheme_tables.sql`
+2. **Extract, filter, and import Overture Maps Places data**:
 ```powershell
-# 1. Extract Overture Maps Places with DuckDB (--area: vadodara or gujarat)
+# 1. Extract Overture Maps Places release with DuckDB (--area: vadodara or gujarat)
 python scripts/extract-overture-places.py --area gujarat
 
 # 2. Filter extracted places into ArthSetu business and anchor categories
 python scripts/filter-overture.py
 
-# 3. Import filtered CSV into Supabase (reads SUPABASE_URL and SUPABASE_SECRET_KEY)
+# 3. Batch-upsert filtered CSV into Supabase shops (reads SUPABASE_URL & SUPABASE_SECRET_KEY)
 node scripts/import-overture-to-supabase.mjs overture_gujarat_filtered.csv
 
-# 4. Optional: seed demo village geo cache rows (supports --village=<name>, --photon-only, --force)
+# 4. Optional: seed demo village region_geo_cache rows
+# Flags: --village=<name>, --photon-only, --force
 npm run seed:geo
 ```
 
-## Testing & Verification
+> **Note**: `scripts/seed-demo-geo.mjs` includes a 2-failure Overpass circuit breaker and automatically falls back to Photon when public Overpass mirrors fail. It skips non-empty cached rows unless `--force` is passed.
+
+---
+
+## Testing, Linting & Verification
+
 ```powershell
-npm test        # Runs the Vitest unit test suite (live-only tests are skipped without API keys)
-npm run lint    # Runs ESLint checks
-npm run build   # Verifies the Next.js production build
+npm test        # Vitest suite (unit tests across finance, schemes, geo, chat, advice, API routes)
+npm run lint    # ESLint checks
+npm run build   # Next.js production build verification
 ```
 
-## Data credits
+- **Test coverage**: Covers `lib/finance/`, `lib/schemes/`, `lib/geo/` (`haversine`, `dbscan`, `classify`), `lib/advice/`, `lib/chat/`, `components/` (`start`, `area`, `report`, `schemes`, `language`), and API routes (`app/api/shops/route.test.js`, `app/api/villages/route.test.js`, `app/api/chat/route.test.js`).
+- **Skipped live tests**: `lib/chat/prompt-cases.live.test.js` (23 tests) is skipped when running offline / without live API keys.
+
+### Quick Manual Smoke-Test Checklist
+- `GET /api/health` → `{ "status": "ok" }`
+- `GET /api/villages?lat=22.311&lon=73.173&radius_km=15` → sorted nearest villages ascending by `distance_km`
+- `GET /api/shops?lat=22.369&lon=73.128&category=retail` → returns Supabase data (or `supabase_empty` if unseeded) with zero Overpass calls
+
+---
+
+## Troubleshooting
+
+- **Missing `SUPABASE_URL` / `SUPABASE_SECRET_KEY`**: Ensure `.env.local` exists (copied from `.env.example`) and uses the `sb_secret_...` key, not a publishable key.
+- **Empty map results (`"No shops on the map"`)**: Confirm `shops` or `region_geo_cache` has been populated for your area via `scripts/import-overture-to-supabase.mjs` or `npm run seed:geo`.
+- **Coarse GPS / wrong village on desktop**: Desktop Wi-Fi/ISP geolocation often has accuracy `> 3000` m. The UI detects this and shows `location_coarse`—type or pick your village manually instead.
+- **AI replies look generic**: When `GEMINI_API_KEY` or `GEMINI_MODEL` is unset, invalid, or rate-limited, ArthSetu intentionally serves checked ready-made replies (`lib/advice/ready-made.js`, `lib/chat/ready-made.js`).
+- **Leaflet map doesn't frame the ring on load**: `VillageMap.jsx` fits bounds to the active `5 km` or `10 km` circle inside a guarded `useEffect` (`map._loaded && map.getContainer()?.isConnected`) to avoid React Strict Mode errors.
+
+---
+
+## Documentation & Data Credits
+
+- **Docs**: [`docs/PRD.md`](docs/PRD.md) (product spec), [`docs/CONTRACTS.md`](docs/CONTRACTS.md) (data contracts), [`docs/WORDS.md`](docs/WORDS.md) (plain-language rules), and [`AGENTS.md`](AGENTS.md) (contributor/agent rules).
+
+### Data Credits
 - Village coordinates: [indian_village_boundaries by gggodhwani](https://github.com/gggodhwani/indian_village_boundaries), CC0
 - Village codes and names: [DataMeet](https://github.com/datameet/indian_village_boundaries), Open Database License (ODbL). `data/villages_vadodara.csv` is derived from it and shared under the same licence
 - People nearby: [WorldPop](https://www.worldpop.org) R2025A, University of Southampton, CC BY 4.0, DOI 10.5258/SOTON/WP00840
@@ -157,4 +307,4 @@ npm run build   # Verifies the Next.js production build
 - Shops and nearby landmarks (POIs): [Overture Maps Foundation](https://overturemaps.org) Places dataset (with Open Source Places contributions from [Foursquare](https://opensource.foursquare.com)), plus © OpenStreetMap contributors, ODbL (map tiles)
 
 ## Limits
-Results are estimates for planning, not a loan approval. The app covers Vadodara district as drawn in 2011. People counts are modelled estimates, and shop data is incomplete.
+Results are planning estimates, not loan approvals. The app covers Vadodara district as drawn in 2011. Population counts are modelled estimates, and mapped shop/POI coverage is incomplete.
