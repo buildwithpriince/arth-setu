@@ -9,6 +9,7 @@ ArthSetu helps aspiring shop owners check local competition and nearby landmarks
 ## Table of Contents
 - [The Problem & Target Audience](#the-problem--target-audience)
 - [Our Approach (Deterministic-First Architecture)](#our-approach-deterministic-first-architecture)
+- [Architecture & Data Flows](#architecture--data-flows)
 - [Features & How They Work](#features--how-they-work)
 - [User Journey](#user-journey)
 - [Tech Stack](#tech-stack)
@@ -41,6 +42,134 @@ Government schemes lend first-time rural entrepreneurs up to 90% of a business's
 2. **Traceable sources for every number**: Each figure links to its dataset or formula (Overture Maps Places stored in Supabase, DataMeet and WorldPop village data, or deterministic finance and scheme rules).
 3. **Guarded AI explanations & checked fallbacks**: Google Gemini (`lib/advice/gemini.js`) is used only to explain calculated facts, answer "what if" questions around our code's math, or extract structured planner inputs from voice transcripts. Outputs are validated with Zod schemas and checks (`lib/advice/check.js`, `lib/chat/shape.js`), with blank-filling (`fillBlanks`) for calculated numbers. Whenever Gemini is unconfigured, times out, or fails a check, deterministic fallback replies (`lib/advice/ready-made.js`, `lib/chat/ready-made.js`) are returned.
 4. **Honest data separation**: User-entered shop counts (`"Shops you told us about"`) are visually separated from mapped POI counts. Empty map results display `"No shops on the map"` rather than `"no shops"`.
+
+---
+
+## Architecture & Data Flows
+
+### 1. System Architecture
+Deterministic server code computes all numbers, Supabase holds all data, and Gemini is isolated behind validation checks with ready-made fallbacks.
+
+```mermaid
+flowchart LR
+  subgraph Client["Browser Client"]
+    UI["Next.js UI (en, gu, hi)"]
+    Map["Leaflet Map + OSM Tiles"]
+    Speech["Web Speech API"]
+  end
+
+  subgraph API["Next.js App Router API"]
+    GeoAPI["/api/villages & /api/shops"]
+    FinAPI["/api/finance/plan & /compare"]
+    RepAPI["/api/report & /api/report/[id]"]
+    AIAPI["/api/chat & /api/voice/extract"]
+  end
+
+  subgraph Core["Server Logic (lib/)"]
+    GeoLib["lib/geo/ (Haversine, DBSCAN, Classify)"]
+    FinLib["lib/finance/ & lib/schemes/"]
+    AILib["lib/advice/ & lib/chat/ (Zod + Checks)"]
+    Fallback["ready-made.js Fallbacks"]
+  end
+
+  subgraph Data["External & Storage"]
+    DB["Supabase (villages, shops, region_geo_cache, reports)"]
+    CSV["Local Fallback (villages_vadodara.csv)"]
+    Gemini["Google Gemini (Optional)"]
+    Redis["Upstash Redis (Optional)"]
+  end
+
+  UI --> GeoAPI
+  UI --> FinAPI
+  UI --> RepAPI
+  UI --> AIAPI
+  Map <--> UI
+  Speech --> AIAPI
+
+  GeoAPI --> GeoLib
+  GeoLib --> DB
+  GeoLib -. "CSV fallback" .-> CSV
+  GeoLib -. "Optional cache" .-> Redis
+
+  FinAPI --> FinLib
+
+  RepAPI --> FinLib
+  RepAPI --> GeoLib
+  RepAPI --> AILib
+  RepAPI --> DB
+
+  AIAPI --> AILib
+  AILib -->|"Explain / Extract"| Gemini
+  AILib -. "On error / fail" .-> Fallback
+```
+
+### 2. Location, Shop Analysis & Report Flow
+End-to-end GPS-to-PDF lifecycle: `/api/shops` is Supabase-only (no live Overpass calls), and coarse GPS triggers a manual-pick warning.
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant UI as VillageStep / AreaReport
+  participant GPS as Browser Geolocation
+  participant Villages as GET /api/villages
+  participant Shops as GET /api/shops
+  participant Report as POST /api/report
+  participant DB as Supabase
+  participant AI as Gemini + Checks
+
+  User->>UI: Click "Use my location"
+  UI->>GPS: getCurrentPosition(highAccuracy, maxAge=0)
+  GPS-->>UI: lat, lon, accuracy
+
+  alt accuracy > 3000m
+    UI-->>User: Show location_coarse warning (pick manually)
+  else accuracy <= 3000m
+    UI->>Villages: Request nearest villages (lat, lon)
+    Villages->>DB: Bbox query (fallback: CSV / Photon)
+    Villages-->>UI: Sorted villages (distance_km)
+  end
+
+  UI->>Shops: Request POIs (lat, lon, category)
+  Shops->>DB: Check region_geo_cache (<= 3 km)
+
+  alt cache miss
+    Shops->>DB: Query shops (Overture POIs, 10 km bbox)
+  end
+
+  Shops-->>UI: 5 km / 10 km counts, anchors, clusters (or supabase_empty)
+
+  UI->>Report: Submit planner answers & language
+  Report->>AI: Explain calculated facts
+  alt Gemini unavailable or check fails
+    AI-->>Report: Fallback to ready-made.js
+  else valid AI explanation
+    AI-->>Report: Checked explanation
+  end
+  Report->>DB: Save report (reports table)
+  Report-->>UI: Shareable report ID & full report
+  User->>UI: Export PDF (window.print())
+```
+
+### 3. Offline Overture Data Pipeline
+This pipeline runs offline before deployment; `/api/shops` reads only the resulting Supabase tables.
+
+```mermaid
+flowchart TD
+  S3["Overture Maps Places (S3 Release)"] --> Extract["scripts/extract-overture-places.py (DuckDB)"]
+  Extract --> Filter["scripts/filter-overture.py (Business & Anchor Categories)"]
+  Filter --> FilteredCSV["overture_gujarat_filtered.csv"]
+  FilteredCSV --> Import["scripts/import-overture-to-supabase.mjs (Batched Upsert)"]
+  Import --> ShopsTbl["Supabase: shops table"]
+
+  subgraph Optional["Optional Cache Seeding"]
+    Seed["npm run seed:geo (scripts/seed-demo-geo.mjs)"] --> Overpass["Overpass API (2-fail circuit breaker)"]
+    Overpass -. "Fallback" .-> Photon["Photon API"]
+    Seed --> CacheTbl["Supabase: region_geo_cache table"]
+  end
+
+  ShopsTbl --> Read["GET /api/shops (Read-Only)"]
+  CacheTbl --> Read
+```
 
 ---
 
@@ -242,6 +371,8 @@ None of these may start with `NEXT_PUBLIC_`, so secrets stay strictly on the ser
 ---
 
 ## Data Pipeline & Import Scripts
+
+See [3. Offline Overture Data Pipeline](#3-offline-overture-data-pipeline) for a visual overview of this offline flow.
 
 1. **Apply SQL schemas** in the Supabase SQL Editor in order:
    - `supabase/schema.sql`
