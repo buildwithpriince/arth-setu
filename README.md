@@ -4,6 +4,13 @@ A rural business feasibility and financial roadmap application for first-time en
 
 **Code calculates. AI explains. Every number shows its source.**
 
+## The Problem
+Government schemes lend first-time rural entrepreneurs up to 90% of a business's starting cost, yet many still struggle after opening. Before taking a loan, they often have to guess local demand and nearby competition, navigate confusing scheme rules, and commit to repayments without knowing the daily sales needed to pay the loan back.
+
+## Target Audience
+- First-time small business owners and aspiring rural entrepreneurs in the Vadodara district (including areas using a basic Android phone and preferring Gujarati or Hindi, as well as English).
+- Mentors and advisors helping them compare loan options and plan a realistic shop or service business.
+
 ## Core Features
 - **Village lookup & GPS location**: Search villages or use high-accuracy browser geolocation to find the nearest mapped village.
 - **Nearby shop & POI analysis**: Counts nearby competitors and demand anchors within 5 km and 10 km, backed by Overture Maps Places data stored in Supabase.
