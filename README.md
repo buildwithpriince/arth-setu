@@ -94,12 +94,19 @@ node scripts/import-overture-to-supabase.mjs overture_gujarat_filtered.csv
 npm run seed:geo
 ```
 
+## Testing & Verification
+```powershell
+npm test        # Runs the Vitest unit test suite (live-only tests are skipped without API keys)
+npm run lint    # Runs ESLint checks
+npm run build   # Verifies the Next.js production build
+```
+
 ## Data credits
 - Village coordinates: [indian_village_boundaries by gggodhwani](https://github.com/gggodhwani/indian_village_boundaries), CC0
 - Village codes and names: [DataMeet](https://github.com/datameet/indian_village_boundaries), Open Database License (ODbL). `data/villages_vadodara.csv` is derived from it and shared under the same licence
 - People nearby: [WorldPop](https://www.worldpop.org) R2025A, University of Southampton, CC BY 4.0, DOI 10.5258/SOTON/WP00840
 - Towns and city areas in `data/places_vadodara.csv`: © OpenStreetMap contributors, ODbL, and [Wikidata](https://www.wikidata.org), CC0
-- Shops: © OpenStreetMap contributors, ODbL
+- Shops and nearby landmarks (POIs): [Overture Maps Foundation](https://overturemaps.org) Places dataset (with Open Source Places contributions from [Foursquare](https://opensource.foursquare.com)), plus © OpenStreetMap contributors, ODbL (map tiles)
 
 ## Limits
 Results are estimates for planning, not a loan approval. The app covers Vadodara district as drawn in 2011. People counts are modelled estimates, and shop data is incomplete.
