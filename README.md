@@ -48,15 +48,51 @@ For product specs, data shapes, and contributor rules, see `docs/PRD.md`, `docs/
 | `/api/chat` | `POST` | Answer user questions using calculated results and checked AI replies |
 | `/api/voice/extract` | `POST` | Extract structured planner inputs from a voice transcript |
 
-## Run it
-*These commands work once Prince has merged the base.*
+## Local Setup
+**Prerequisites**: Node.js and npm. Python with `duckdb` is only needed if you run the Overture Maps extraction/filtering scripts.
 
-```bash
+```powershell
 npm install
-copy .env.example .env.local      # Windows; use cp on Mac or Linux, then fill it in
+Copy-Item .env.example .env.local   # PowerShell (macOS/Linux: cp .env.example .env.local)
+# Fill in .env.local with your own keys. Never commit .env.local.
 npm run dev
 ```
-Open http://localhost:3000. Run the tests with `npm test`.
+Open `http://localhost:3000`. Run a production build with `npm run build` and tests with `npm test`.
+
+## Environment Variables
+All server variables are listed in `.env.example` (none may start with `NEXT_PUBLIC_`):
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `SUPABASE_URL` | Yes | Supabase project URL for server-side database access |
+| `SUPABASE_SECRET_KEY` | Yes | Supabase secret key (`sb_secret_...`), used only on the server |
+| `GEMINI_API_KEY` | Optional | Google Gemini API key for AI advice, chat, and voice extraction (falls back to ready-made replies when missing) |
+| `GEMINI_MODEL` | Optional | Exact name of the Gemini Flash model to use |
+| `OVERPASS_URL` | Optional | OpenStreetMap Overpass endpoint (kept configurable for data scripts) |
+| `OVERPASS_USER_AGENT` | Optional | App identifier sent to Overpass/Photon/Nominatim endpoints |
+| `UPSTASH_REDIS_REST_URL` | Optional | Upstash Redis REST URL for optional caching |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional | Upstash Redis REST token for optional caching |
+
+## Database & Data Pipeline
+Run these SQL files in the Supabase SQL Editor to create the required tables:
+1. `supabase/schema.sql`
+2. `supabase/geo_cache_migration.sql`
+3. `supabase/scheme_tables.sql`
+
+Data pipeline scripts in `scripts/`:
+```powershell
+# 1. Extract Overture Maps Places with DuckDB (--area: vadodara or gujarat)
+python scripts/extract-overture-places.py --area gujarat
+
+# 2. Filter extracted places into ArthSetu business and anchor categories
+python scripts/filter-overture.py
+
+# 3. Import filtered CSV into Supabase (reads SUPABASE_URL and SUPABASE_SECRET_KEY)
+node scripts/import-overture-to-supabase.mjs overture_gujarat_filtered.csv
+
+# 4. Optional: seed demo village geo cache rows (supports --village=<name>, --photon-only, --force)
+npm run seed:geo
+```
 
 ## Data credits
 - Village coordinates: [indian_village_boundaries by gggodhwani](https://github.com/gggodhwani/indian_village_boundaries), CC0
