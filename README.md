@@ -20,27 +20,33 @@ A rural business feasibility and financial roadmap application for first-time en
 - **Maps & data pipeline**: Leaflet (`leaflet`, `react-leaflet`) with OpenStreetMap map tiles, Python & DuckDB scripts for extracting and filtering Overture Maps Places data
 - **Testing & linting**: Vitest (`vitest`), ESLint (`eslint`, `eslint-config-next`)
 
-## Start here
-1. **Your own file in `work/`:** your tasks in order, ready to give to your AI
-2. `docs/PLAN.md`: roles, 3-day schedule, Git steps
-3. `docs/PRD.md`: what we are building
-4. `docs/CONTRACTS.md`: data shapes
-5. `docs/prd/`: full details of each part
-6. `docs/WORDS.md`: the simple words we use
-7. `docs/JUDGE-PREP.md`: questions to practise
-8. `memory/`: what each person has built so far
-
-`AGENTS.md` holds the rules for AI coding tools.
-
-## How it fits together
+## Project Structure
 ```
-Browser → Next.js server → lib/finance    loan, sales calculator
-                         → lib/schemes    given schemes, Mudra, PMEGP
-                         → lib/location   Redis → Overpass → Supabase copy
-                         → lib/advice     Gemini → checks → ready-made backup
-                         → lib/chat       question → Gemini → our calculation → checked reply
-                         → Supabase       villages, shops, rates, prices, reports
+app/          Next.js App Router pages (/, /about, /examples, /report, /schemes) and API routes (app/api/)
+components/   UI modules (area, art, chat, extras, home, language, payments, report, schemes, start)
+lib/          Core logic (advice, chat, finance, geo, schemes) and server database client (db.js)
+data/         Local reference datasets (villages and places CSVs, demo cases)
+messages/     UI translations in English (en), Gujarati (gu), and Hindi (hi)
+scripts/      Python/DuckDB Overture Maps pipeline and Node data import/seed utilities
+supabase/     Database schema and migration SQL files
+contracts/    Shared JSON/data shape contracts
+docs/         Product specs, data contracts, plain-language guide, and contributor notes
 ```
+
+For product specs, data shapes, and contributor rules, see `docs/PRD.md`, `docs/CONTRACTS.md`, and `AGENTS.md`.
+
+## API Routes
+| Endpoint | Method | Purpose |
+| --- | --- | --- |
+| `/api/health` | `GET` | Health check for the server and configured services |
+| `/api/villages` | `GET` | Search villages by name (`q`) or find nearest villages by coordinates (`lat`, `lon`) |
+| `/api/shops` | `GET` | Query nearby competitors, demand anchors, and village population from Supabase |
+| `/api/finance/plan` | `POST` | Calculate loan terms, payment schedule, and daily sales needed to repay |
+| `/api/finance/compare` | `POST` | Compare eligible government loan schemes side by side |
+| `/api/report` | `POST` | Generate and save a business report with checked AI or ready-made advice |
+| `/api/report/[id]` | `GET` | Load a saved report by ID |
+| `/api/chat` | `POST` | Answer user questions using calculated results and checked AI replies |
+| `/api/voice/extract` | `POST` | Extract structured planner inputs from a voice transcript |
 
 ## Run it
 *These commands work once Prince has merged the base.*
