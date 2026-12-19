@@ -16,14 +16,42 @@ Government schemes lend first-time rural entrepreneurs up to 90% of a business's
 2. **Traceable sources for every number**: Each figure is tied to its dataset or formula—Overture Maps Places stored in Supabase, DataMeet and WorldPop village data, or deterministic finance and scheme rules. User-entered numbers are kept separate from mapped data.
 3. **AI strictly for explanation, with checked fallbacks**: Google Gemini (`lib/advice/`, `lib/chat/`) is used only to explain calculated results, answer "what if" questions around our code's math, or extract structured planner inputs from voice transcripts. Replies pass validation checks (`lib/advice/check.js`, `lib/chat/shape.js`), and ready-made fallback replies (`ready-made.js`) are returned whenever Gemini is unavailable or a check fails.
 
-## Core Features
-- **Village lookup & GPS location**: Search villages or use high-accuracy browser geolocation to find the nearest mapped village.
-- **Nearby shop & POI analysis**: Counts nearby competitors and demand anchors within 5 km and 10 km, backed by Overture Maps Places data stored in Supabase.
-- **Financial roadmap & loan planner**: Estimates loan limits, monthly payment schedules, and daily sales needed to repay.
-- **Government scheme comparison**: Compares eligible loan schemes side by side using deterministic rules.
-- **AI chat helper & voice input**: Explains calculated numbers via Google Gemini with checked fallbacks, plus browser speech input (`SpeechRecognition`).
-- **Multilingual UI**: Available in English (`en`), Gujarati (`gu`), and Hindi (`hi`).
-- **PDF export**: Print-ready report export using the browser print dialog (`window.print()`).
+## Features & How They Work
+
+### 1. Village Lookup & High-Accuracy GPS Location
+- **Input**: Village name search query (`q`) or browser geolocation (`lat`, `lon`, `accuracy`).
+- **How it works**: `components/start/VillageStep.jsx` calls `navigator.geolocation.getCurrentPosition` with `{ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }` and warns if accuracy is coarser than `3000` m. `GET /api/villages` queries Supabase `villages` (with a bounding-box filter before `.limit(2000)`) or falls back to `data/villages_vadodara.csv`, sorting matches by ascending Haversine distance (`lib/geo/haversine.js`). Name searches fall back to Photon or Nominatim if local results are sparse.
+- **Output**: Matching village list with `village_code`, coordinates, and `distance_km`.
+
+### 2. Nearby Shop & Demand-Anchor Analysis
+- **Input**: Selected `village_code` or coordinates (`lat`, `lon`), business `category`, and optional user-entered count of similar shops.
+- **How it works**: `GET /api/shops` is Supabase-only (no live Overpass calls). It checks `region_geo_cache` first (exact `geo_hash`, then nearby `<= 3 km`), then queries `shops` (Overture Maps Places & Foursquare data) within a 10 km bounding box for competitors and demand anchors (`anchor_school`, `anchor_health`, `anchor_market`, plus legacy tags). It deduplicates POIs, partitions by 5 km and 10 km Haversine radius, runs DBSCAN clustering (`lib/geo/dbscan.js`), and attaches `people_5km`, `people_10km`, and `people_year` from `villages`.
+- **Output**: Mapped 5 km/10 km counts, demand anchors, map clusters, population estimates, and honest empty states (`"No shops on the map"` / `supabase_empty`), kept visually separate from user-entered counts.
+
+### 3. Financial Roadmap & Loan Planner
+- **Input**: Business category, savings, project cost, and optional sales/cost inputs.
+- **How it works**: `POST /api/finance/plan` validates input with `planInput` (Zod) and calls `buildPlan()` (`lib/finance/`), computing loan limits, interest rates, quarterly payment schedules, and the monthly/daily sales needed to repay.
+- **Output**: Structured loan summary, quarterly repayment schedule, and affordability/daily-sales targets.
+
+### 4. Government Scheme Comparison
+- **Input**: Project cost, own money (savings), and bank interest rate.
+- **How it works**: `POST /api/finance/compare` validates input with `compareInput` (Zod) and runs `compareSchemes()` (`lib/schemes/`) using deterministic rules for the configured schemes.
+- **Output**: Side-by-side comparison of eligible loan options and repayment terms.
+
+### 5. AI Chat Helper & Voice Input
+- **Input**: User question (including "what if" scenarios) or spoken transcript in `en`, `gu`, or `hi`.
+- **How it works**: Browser speech input uses `SpeechRecognition` / `webkitSpeechRecognition` (`components/start/speech.js`), and `POST /api/voice/extract` parses transcripts into structured planner inputs via `extractVoiceInputs()` (`lib/advice/voice.js`). `POST /api/chat` runs `answerChat()` (`lib/chat/`), pairing Gemini (`askGemini`) with deterministic calculations (`buildFacts`, `compareSchemes`, `lib/chat/what-if.js`), blank-filling (`fillBlanks`), and validation (`checkText`).
+- **Output**: Checked reply grounded in calculated numbers, or a ready-made fallback (`ready-made.js`) when Gemini is unavailable or a check fails.
+
+### 6. Multilingual UI (`en`, `gu`, `hi`)
+- **Input**: Selected language (`en`, `gu`, or `hi`).
+- **How it works**: UI strings, labels, and fallback messages are stored per language under `messages/en/`, `messages/gu/`, and `messages/hi/`, consumed via `components/language/`.
+- **Output**: Localized interface, area report labels, advice, and chat replies.
+
+### 7. Report Generation & Print-Ready PDF Export
+- **Input**: Full planner answers, language, and village details.
+- **How it works**: `POST /api/report` validates input with Zod, combines `buildPlan()`, `compareFor()`, `GET /api/shops`, `buildReport()` (`lib/advice/`), and saves the report via `saveReport()`. Saved reports load via `GET /api/report/[id]`. PDF export triggers `window.print()` (`components/extras/SavePdf.jsx`) with print styles (`app/print.css`).
+- **Output**: Shareable report ID/link, full business report, and print-ready PDF via the browser dialog.
 
 ## Tech Stack
 - **Web framework**: Next.js 16 (App Router), React 19, plain JavaScript & CSS
