@@ -11,6 +11,11 @@ Government schemes lend first-time rural entrepreneurs up to 90% of a business's
 - First-time small business owners and aspiring rural entrepreneurs in the Vadodara district (including areas using a basic Android phone and preferring Gujarati or Hindi, as well as English).
 - Mentors and advisors helping them compare loan options and plan a realistic shop or service business.
 
+## Our Approach
+1. **Deterministic calculations first**: Village and distance lookups (`lib/geo/`), nearby shop and demand-anchor counts, loan repayment schedules (`lib/finance/`), and government scheme rules (`lib/schemes/`) run in server-side JavaScript—never guessed by an LLM.
+2. **Traceable sources for every number**: Each figure is tied to its dataset or formula—Overture Maps Places stored in Supabase, DataMeet and WorldPop village data, or deterministic finance and scheme rules. User-entered numbers are kept separate from mapped data.
+3. **AI strictly for explanation, with checked fallbacks**: Google Gemini (`lib/advice/`, `lib/chat/`) is used only to explain calculated results, answer "what if" questions around our code's math, or extract structured planner inputs from voice transcripts. Replies pass validation checks (`lib/advice/check.js`, `lib/chat/shape.js`), and ready-made fallback replies (`ready-made.js`) are returned whenever Gemini is unavailable or a check fails.
+
 ## Core Features
 - **Village lookup & GPS location**: Search villages or use high-accuracy browser geolocation to find the nearest mapped village.
 - **Nearby shop & POI analysis**: Counts nearby competitors and demand anchors within 5 km and 10 km, backed by Overture Maps Places data stored in Supabase.
