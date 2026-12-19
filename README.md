@@ -53,6 +53,14 @@ Government schemes lend first-time rural entrepreneurs up to 90% of a business's
 - **How it works**: `POST /api/report` validates input with Zod, combines `buildPlan()`, `compareFor()`, `GET /api/shops`, `buildReport()` (`lib/advice/`), and saves the report via `saveReport()`. Saved reports load via `GET /api/report/[id]`. PDF export triggers `window.print()` (`components/extras/SavePdf.jsx`) with print styles (`app/print.css`).
 - **Output**: Shareable report ID/link, full business report, and print-ready PDF via the browser dialog.
 
+## User Journey
+1. **Pick a language** (`en`, `gu`, or `hi`) on `/`, or open a ready-made sample on `/examples`.
+2. **Choose a village** by searching its name or tapping **"Use my location"** (high-accuracy GPS, with a warning if the browser only returns an approximate network location).
+3. **Enter business details**—category, savings, project cost, and optional sales/cost figures (or speak them using voice input).
+4. **Review the Area Report** (`/report/area`) showing mapped competitors within 5 km and 10 km, demand anchors, population estimates, and your own shop count kept separate from map data.
+5. **Compare schemes & check repayment** (`/schemes`, `/report`) to see eligible loan options, quarterly payment schedules, and the daily sales needed to repay.
+6. **Generate, ask, and save** (`/report/full`): view the full report with checked Gemini or ready-made advice, ask follow-up "what if" questions in chat, and export a PDF via `window.print()`.
+
 ## Tech Stack
 - **Web framework**: Next.js 16 (App Router), React 19, plain JavaScript & CSS
 - **Database & cache**: Supabase (`@supabase/supabase-js`), Upstash Redis (`@upstash/redis`)
